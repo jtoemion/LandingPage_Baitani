@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { JEMAAT_MASTER, JemaatMember } from '@/data/jemaatData';
+import { JEMAAT_DUMMY } from '@/data/jemaatDummyData';
+import type { JemaatMember } from '@/data/jemaatData';
 
 export default function PortalSensusPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -10,12 +11,9 @@ export default function PortalSensusPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 12;
 
-  // Selected member for detail drawer (default to Axel Danilla Susilo JMT-0008)
+  // Selected member for detail drawer (default ke baris dummy pertama)
   const defaultSelected = useMemo(() => {
-    return (
-      JEMAAT_MASTER.find((j) => j.id === 'JMT-0008') ||
-      JEMAAT_MASTER[0]
-    );
+    return JEMAAT_DUMMY[0];
   }, []);
 
   const [selectedMember, setSelectedMember] = useState<JemaatMember>(defaultSelected);
@@ -31,7 +29,7 @@ export default function PortalSensusPage() {
   const [newPhone, setNewPhone] = useState('');
   const [newWali, setNewWali] = useState('');
 
-  const [membersList, setMembersList] = useState<JemaatMember[]>(JEMAAT_MASTER);
+  const [membersList, setMembersList] = useState<JemaatMember[]>(JEMAAT_DUMMY);
 
   const showNotification = (msg: string) => {
     setToastMsg(msg);
