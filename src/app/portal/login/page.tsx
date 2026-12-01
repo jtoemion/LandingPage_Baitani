@@ -8,7 +8,7 @@ import { usePortalAuth } from '@/context/PortalAuthContext';
 
 export default function PortalLoginPage() {
   const router = useRouter();
-  const { user, isLoadingAuth, login, switchRole } = usePortalAuth();
+  const { user, isLoadingAuth, login } = usePortalAuth();
 
   const [whatsapp, setWhatsapp] = useState('');
   const [pin, setPin] = useState('');
@@ -16,7 +16,6 @@ export default function PortalLoginPage() {
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [selectedDemoToast, setSelectedDemoToast] = useState('');
 
   // If already logged in, redirect straight to portal dashboard
   React.useEffect(() => {
@@ -44,19 +43,6 @@ export default function PortalLoginPage() {
       setErrorMessage('Terjadi kendala jaringan saat autentikasi.');
       setIsLoading(false);
     }
-  };
-
-  const handleQuickRoleAccess = (key: string, phone: string, demoPin: string, label: string) => {
-    setWhatsapp(phone);
-    setPin(demoPin);
-    setSelectedDemoToast(label);
-    switchRole(key);
-
-    // Auto login & navigate
-    setIsLoading(true);
-    setTimeout(() => {
-      router.push('/portal');
-    }, 600);
   };
 
   const promptResetPin = () => {
@@ -259,77 +245,6 @@ export default function PortalLoginPage() {
             </button>
           </form>
 
-          {/* Quick Role Access Buttons (Testing Simulation) */}
-          <div className="mt-6 pt-5 border-t border-[#eae1d9]">
-            <div className="flex items-center justify-between mb-2">
-              <p className="font-label-sm text-[11px] text-[#807666] flex items-center gap-1 uppercase tracking-wider font-semibold">
-                <span className="material-symbols-outlined text-[14px] text-[#785600]">shield_person</span>
-                <span>Akses Cepat Pengujian Role:</span>
-              </p>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#f6ece4] text-[#4e4637]">
-                1-Tap Login
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 text-left">
-              {/* Role 1: Gembala Sidang */}
-              <button
-                type="button"
-                onClick={() => handleQuickRoleAccess('kristianto', '81283164343', '120572', 'Pdt. Kristianto (Gembala Sidang)')}
-                className="p-2.5 rounded-xl bg-[#fbf2ea] hover:bg-[#f6ece4] transition-all text-left flex flex-col group border border-[#eae1d9]"
-              >
-                <span className="font-label-sm text-xs text-[#1f1b16] group-hover:text-[#785600] font-bold truncate">
-                  Pdt. Kristianto
-                </span>
-                <span className="text-[10px] text-[#665d52]">Gembala Sidang</span>
-              </button>
-
-              {/* Role 2: Guru Indria */}
-              <button
-                type="button"
-                onClick={() => handleQuickRoleAccess('cheren', '82210154946', '240391', 'Ibu Cheren (Guru Kelas Indria)')}
-                className="p-2.5 rounded-xl bg-[#fbf2ea] hover:bg-[#f6ece4] transition-all text-left flex flex-col group border border-[#eae1d9]"
-              >
-                <span className="font-label-sm text-xs text-[#1f1b16] group-hover:text-[#785600] font-bold truncate">
-                  Ibu Cheren
-                </span>
-                <span className="text-[10px] text-[#665d52]">Guru Kelas Indria</span>
-              </button>
-
-              {/* Role 3: Jemaat & Orang Tua */}
-              <button
-                type="button"
-                onClick={() => handleQuickRoleAccess('merla', '81214582962', '180986', 'Ibu Merla (Jemaat & Orang Tua)')}
-                className="p-2.5 rounded-xl bg-[#fbf2ea] hover:bg-[#f6ece4] transition-all text-left flex flex-col group border border-[#eae1d9]"
-              >
-                <span className="font-label-sm text-xs text-[#1f1b16] group-hover:text-[#785600] font-bold truncate">
-                  Ibu Merla
-                </span>
-                <span className="text-[10px] text-[#665d52]">Jemaat &amp; Wali Murid</span>
-              </button>
-
-              {/* Role 4: Sekretariat Gereja */}
-              <button
-                type="button"
-                onClick={() => handleQuickRoleAccess('sekretariat', '81295859490', '010195', 'Sekretariat GBI Baitani')}
-                className="p-2.5 rounded-xl bg-[#fbf2ea] hover:bg-[#f6ece4] transition-all text-left flex flex-col group border border-[#eae1d9]"
-              >
-                <span className="font-label-sm text-xs text-[#1f1b16] group-hover:text-[#785600] font-bold truncate">
-                  Sekretariat Gereja
-                </span>
-                <span className="text-[10px] text-[#665d52]">Admin Presensi &amp; Sensus</span>
-              </button>
-            </div>
-
-            {/* Selected Demo Toast Notification */}
-            {selectedDemoToast && (
-              <div className="mt-2 py-1.5 px-2.5 bg-[#ffdea5]/40 border border-[#eec067] rounded-lg text-center animate-fade-in">
-                <p className="font-body-sm text-xs text-[#5d4200]">
-                  Profil terpilih: <span className="font-bold text-[#785600]">{selectedDemoToast}</span>
-                </p>
-              </div>
-            )}
-          </div>
         </div>
 
         {/* Pastoral Support Link Footer */}
