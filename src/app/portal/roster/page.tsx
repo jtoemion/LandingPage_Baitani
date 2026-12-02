@@ -68,14 +68,14 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-07',
-      name: 'Sdr. Reginald',
+      name: 'Sdr. Jemaat Dummy 256',
       role: 'Electric Bass',
       roleGroup: 'music',
       confirmed: true,
     },
     {
       id: 'S-08',
-      name: 'Sdr. Yanes',
+      name: 'Sdr. Jemaat Dummy 296',
       role: 'Drums & Perkusi',
       roleGroup: 'music',
       confirmed: true,
@@ -92,7 +92,7 @@ export default function PortalRosterPage() {
     // Media
     {
       id: 'S-10',
-      name: 'Sdr. Reginald Pratama',
+      name: 'Sdr. Jemaat Dummy 256 Pratama',
       role: 'Sound Engineer / Mixing',
       roleGroup: 'media',
       confirmed: true,
@@ -106,7 +106,7 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-12',
-      name: 'Sdr. Kevin',
+      name: 'Sdr. Jemaat Dummy 297',
       role: 'Live Streaming & PTZ Camera',
       roleGroup: 'media',
       confirmed: true,

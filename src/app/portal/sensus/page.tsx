@@ -239,7 +239,7 @@ export default function PortalSensusPage() {
             <span className="text-2xl md:text-3xl font-bold text-[#785600]">151</span>
             <span className="text-xs text-[#665d52]">Jiwa Terdata</span>
           </div>
-          <span className="mt-1 text-[10px] text-[#807666]">100% Tercakup Triwulan IV</span>
+          <span className="mt-1 text-[10px] text-[#807666]">100% Tercakup Jemaat Dummy 318wulan IV</span>
         </div>
 
         <div className="flex flex-col p-4 rounded-xl bg-white shadow-sm border border-[#eae1d9]">
@@ -383,7 +383,7 @@ export default function PortalSensusPage() {
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[16px] text-[#785600]">table_chart</span>
                 <span className="font-bold text-[#1f1b16]">
-                  Skema Data Sensus Triwulan (Migrasi Tab 1 Google Sheets)
+                  Skema Data Sensus Jemaat Dummy 318wulan (Migrasi Tab 1 Google Sheets)
                 </span>
               </div>
               <span className="text-[#665d52] flex items-center gap-1 font-mono text-[11px]">
@@ -709,7 +709,7 @@ export default function PortalSensusPage() {
                   required
                   value={newFullName}
                   onChange={(e) => setNewFullName(e.target.value)}
-                  placeholder="Contoh: Jonathan Kevin Santoso"
+                  placeholder="Contoh: Jonathan Jemaat Dummy 297 Santoso"
                   className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                 />
               </div>
@@ -721,7 +721,7 @@ export default function PortalSensusPage() {
                     type="text"
                     value={newNickName}
                     onChange={(e) => setNewNickName(e.target.value)}
-                    placeholder="Contoh: Kevin"
+                    placeholder="Contoh: Jemaat Dummy 297"
                     className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                   />
                 </div>

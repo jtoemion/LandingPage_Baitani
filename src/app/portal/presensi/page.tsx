@@ -49,8 +49,8 @@ export default function PortalPresensiPage() {
     },
     {
       id: 'JMT-0010',
-      name: 'Benneth Evander Samuel',
-      nickname: 'Benneth',
+      name: 'Jemaat Dummy 109',
+      nickname: 'Jemaat Dummy 271',
       age: '6 Thn',
       birthDate: '15-09-2021',
       parent: 'Ibu Evita',
@@ -60,8 +60,8 @@ export default function PortalPresensiPage() {
     },
     {
       id: 'JMT-0011',
-      name: 'Clarissa Elvira Liu',
-      nickname: 'Clarissa',
+      name: 'Jemaat Dummy 157',
+      nickname: 'Jemaat Dummy 255',
       age: '5 Thn',
       birthDate: '26-02-2021',
       parent: 'Ibu Liu',
@@ -71,8 +71,8 @@ export default function PortalPresensiPage() {
     },
     {
       id: 'JMT-0012',
-      name: 'Doretta Serenity Xaviera',
-      nickname: 'Doretta',
+      name: 'Jemaat Dummy 76',
+      nickname: 'Jemaat Dummy 266',
       age: '4 Thn',
       birthDate: '19-01-2022',
       parent: 'Ibu Xaviera',
@@ -82,8 +82,8 @@ export default function PortalPresensiPage() {
     },
     {
       id: 'JMT-0013',
-      name: 'Eleanor Joycelin Kuncoro',
-      nickname: 'Eleanor',
+      name: 'Jemaat Dummy 71',
+      nickname: 'Jemaat Dummy 267',
       age: '6 Thn',
       birthDate: '06-12-2019',
       parent: 'Ibu Kuncoro',
@@ -93,8 +93,8 @@ export default function PortalPresensiPage() {
     },
     {
       id: 'JMT-0014',
-      name: 'Josie Eleanor Kristiawan',
-      nickname: 'Josie',
+      name: 'Jemaat Dummy 74',
+      nickname: 'Jemaat Dummy 301',
       age: '5 Thn',
       birthDate: '06-09-2021',
       parent: 'Ibu Kristiawan',
@@ -104,8 +104,8 @@ export default function PortalPresensiPage() {
     },
     {
       id: 'JMT-0015',
-      name: 'Luke Manuel Firmansyah',
-      nickname: 'Luke',
+      name: 'Jemaat Dummy 108',
+      nickname: 'Jemaat Dummy 311',
       age: '5 Thn',
       birthDate: '08-12-2020',
       parent: 'Bp. Firmansyah',
@@ -115,8 +115,8 @@ export default function PortalPresensiPage() {
     },
     {
       id: 'JMT-0016',
-      name: 'Wilhelmina Rylie Areyta',
-      nickname: 'Wilhelmina',
+      name: 'Jemaat Dummy 82',
+      nickname: 'Jemaat Dummy 247',
       age: '4 Thn',
       birthDate: '01-10-2022',
       parent: 'Ibu Areyta',
@@ -702,7 +702,7 @@ export default function PortalPresensiPage() {
             <div className="bg-[#fbf2ea] rounded-xl p-3 space-y-1.5 mb-3 text-xs border border-[#eae1d9]">
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">Diantar oleh:</span>
-                <span className="font-semibold text-[#1f1b16]">Doretta Xaviera</span>
+                <span className="font-semibold text-[#1f1b16]">Jemaat Dummy 266 Xaviera</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">Hubungan:</span>

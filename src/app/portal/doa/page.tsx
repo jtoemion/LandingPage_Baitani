@@ -33,7 +33,7 @@ export default function PortalDoaPage() {
   const [prayers, setPrayers] = useState<PrayerItem[]>([
     {
       id: 'DOA-101',
-      name: 'Bpk. S. Mulyadi',
+      name: 'Jemaat Dummy 14',
       category: 'Kesehatan & Pemulihan Medis',
       stream: 'stream2',
       subgroup: 'Dewasa Onsite',
