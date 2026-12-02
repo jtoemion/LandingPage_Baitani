@@ -64,7 +64,7 @@ export default function PortalPresensiPage() {
       nickname: 'Jemaat Dummy 255',
       age: '5 Thn',
       birthDate: '26-02-2021',
-      parent: 'Ibu Liu',
+      parent: 'Jemaat Dummy',
       contact: '0812-8686-xxxx',
       status: 'Hadir',
       note: 'Membawa teman baru (Jonathan Jemaat Dummy)',

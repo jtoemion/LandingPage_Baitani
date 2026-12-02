@@ -545,7 +545,7 @@ export default function PortalDoaPage() {
                   disabled={formAnonymous}
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  placeholder={formAnonymous ? 'Disembunyikan (Anonim)' : 'Contoh: Ibu Sandra / Kel. Bp. Rudi'}
+                  placeholder={formAnonymous ? 'Disembunyikan (Anonim)' : 'Contoh: Jemaat Dummy Sandra / Kel. Bp. Rudi'}
                   className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600] disabled:opacity-50"
                 />
               </div>
