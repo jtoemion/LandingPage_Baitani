@@ -30,14 +30,14 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-02',
-      name: 'Ibu Wiesye Mirnawati',
+      name: 'Jemaat Dummy 26 Mirnawati',
       role: 'Liturgis / Pemimpin Pujian (WL)',
       roleGroup: 'mimbar',
       confirmed: true,
     },
     {
       id: 'S-03',
-      name: 'Pdt. Salim Bastaman',
+      name: 'Pdt. Jemaat Dummy 22',
       role: 'Pendoa Syafaat & Pengurapan',
       roleGroup: 'mimbar',
       confirmed: true,
@@ -60,7 +60,7 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-06',
-      name: 'Bp. Daniel Dean Darmawan',
+      name: 'Jemaat Dummy 20',
       role: 'Gitar Akustik',
       roleGroup: 'music',
       confirmed: false,
@@ -115,7 +115,7 @@ export default function PortalRosterPage() {
     // Usher
     {
       id: 'S-13',
-      name: 'Ibu Susan Sudarma & Ibu Tenny',
+      name: 'Jemaat Dummy 23 & Jemaat Dummy 24',
       role: 'Pintu Masuk Utama & Salam',
       roleGroup: 'usher',
       confirmed: true,
@@ -129,7 +129,7 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-15',
-      name: 'Ibu Fung Jie & Ibu Mexy Juliana',
+      name: 'Jemaat Dummy 18 & Jemaat Dummy 16',
       role: 'Petugas Kolekte & Kantong',
       roleGroup: 'usher',
       confirmed: true,

@@ -71,7 +71,7 @@ export default function PortalDashboardPage() {
       present: 5,
       target: 5,
       ratio: '100%',
-      teachers: 'Ibu Mexy, Tri Lestari',
+      teachers: 'Jemaat Dummy 16, Jemaat Dummy 17',
       contactNote: '',
       offering: 'Rp 165.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -83,7 +83,7 @@ export default function PortalDashboardPage() {
       present: 11,
       target: 13,
       ratio: '85%',
-      teachers: 'Ibu Fung Jie',
+      teachers: 'Jemaat Dummy 18',
       contactNote: '',
       offering: 'Rp 290.000',
       badgeColor: 'bg-amber-100 text-amber-900',
@@ -95,7 +95,7 @@ export default function PortalDashboardPage() {
       present: 7,
       target: 8,
       ratio: '88%',
-      teachers: 'Ibu Febiola Sara Ardi',
+      teachers: 'Jemaat Dummy 19',
       contactNote: '',
       offering: 'Rp 240.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -107,7 +107,7 @@ export default function PortalDashboardPage() {
       present: 8,
       target: 10,
       ratio: '80%',
-      teachers: 'Bp. Daniel Dean, Mery Christina',
+      teachers: 'Jemaat Dummy 20, Jemaat Dummy 21',
       contactNote: '',
       offering: 'Rp 310.000',
       badgeColor: 'bg-amber-100 text-amber-900',
@@ -143,7 +143,7 @@ export default function PortalDashboardPage() {
       present: 12,
       target: 14,
       ratio: '86%',
-      teachers: 'Ibu Susan Sudarma, Ibu Tenny',
+      teachers: 'Jemaat Dummy 23, Jemaat Dummy 24',
       contactNote: '',
       offering: 'Rp 520.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -155,7 +155,7 @@ export default function PortalDashboardPage() {
       present: 29,
       target: 33,
       ratio: '88%',
-      teachers: 'Pdt. Hendi, Ibu Wiesye, Jemaat Dummy 15',
+      teachers: 'Jemaat Dummy 25, Jemaat Dummy 26, Jemaat Dummy 15',
       contactNote: '',
       offering: 'Rp 860.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -529,11 +529,11 @@ export default function PortalDashboardPage() {
             </p>
 
             <div className="flex flex-col gap-3">
-              {/* Member 1: Ibu Wiesye */}
+              {/* Member 1: Jemaat Dummy 26 */}
               <div className="p-3.5 rounded-xl bg-[#fbf2ea] flex flex-col gap-2.5 border border-[#eae1d9]">
                 <div className="flex items-start justify-between">
                   <div>
-                    <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Ibu Wiesye Mirnawati</h4>
+                    <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Jemaat Dummy 26 Mirnawati</h4>
                     <span className="font-body-sm text-[11px] text-[#665d52]">Senior 2 (Lansia) • HUT ke-72</span>
                   </div>
                   <span className="px-2 py-0.5 rounded bg-white text-[#785600] font-label-sm text-xs font-semibold border border-[#eae1d9]">
@@ -541,7 +541,7 @@ export default function PortalDashboardPage() {
                   </span>
                 </div>
                 <a
-                  href="https://wa.me/?text=Shalom%20Ibu%20Wiesye%20Mirnawati,%20Selamat%20Ulang%20Tahun%20ke-72.%20Tuhan%20Yesus%20memberkati%20senantiasa."
+                  href="https://wa.me/?text=Shalom%20Ibu%20Jemaat Dummy 26%20Mirnawati,%20Selamat%20Ulang%20Tahun%20ke-72.%20Tuhan%20Yesus%20memberkati%20senantiasa."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-emerald-700 text-white font-label-sm text-xs hover:bg-emerald-800 transition-colors shadow-xs"

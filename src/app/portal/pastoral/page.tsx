@@ -53,7 +53,7 @@ export default function PortalPastoralPage() {
       time: '10:30 WIB',
       name: 'Bp. Theodorus Lie',
       location: 'RS Hermina Sukabumi • Ruang 304',
-      team: 'Pdt. Hendi Gunawan & Ibu Susan',
+      team: 'Jemaat Dummy 25 Gunawan & Ibu Susan',
       summary: 'Doa pengurapan minyak sebelum tindakan katarak mata kanan. Operasi berjalan lancar keesokan harinya.',
       status: 'Sudah Pulang ke Rumah',
       badgeClass: 'bg-[#ffdea5]/50 text-[#785600]',
@@ -494,7 +494,7 @@ export default function PortalPastoralPage() {
                 <div className="flex items-center gap-2.5">
                   <span className="material-symbols-outlined text-[#785600] text-[22px]">elderly</span>
                   <div className="flex flex-col">
-                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Ibu Wiesye Mirnawati</span>
+                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 26 Mirnawati</span>
                     <span className="text-xs text-[#665d52]">Senior 2 • Genap 72 Tahun</span>
                   </div>
                 </div>
@@ -507,7 +507,7 @@ export default function PortalPastoralPage() {
                 <span className="text-[#665d52]">Status: Pelayanan Lansia Aktif</span>
                 <a
                   className="inline-flex items-center gap-1 text-[#785600] hover:underline font-bold"
-                  href="https://wa.me/?text=Syalom%20Ibu%20Wiesye%20Mirnawati%2C%20Gembala%20Sidang%20dan%20seluruh%20pengerja%20GBI%20Baitani%20Sukabumi%20mengucapkan%20selamat%20ulang%20tahun%20ke-72.%20Kiranya%20panjang%20umur%2C%20kekuatan%2C%20dan%20damai%20sejahtera%20Kristus%20senantiasa%20menyertai!"
+                  href="https://wa.me/?text=Syalom%20Ibu%20Jemaat Dummy 26%20Mirnawati%2C%20Gembala%20Sidang%20dan%20seluruh%20pengerja%20GBI%20Baitani%20Sukabumi%20mengucapkan%20selamat%20ulang%20tahun%20ke-72.%20Kiranya%20panjang%20umur%2C%20kekuatan%2C%20dan%20damai%20sejahtera%20Kristus%20senantiasa%20menyertai!"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -891,7 +891,7 @@ export default function PortalPastoralPage() {
                   className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                 >
                   <option>Pdt. Dummy, M.Th. (Gembala Sidang)</option>
-                  <option>Pdt. Hendi Gunawan</option>
+                  <option>Jemaat Dummy 25 Gunawan</option>
                   <option>Diaken Jemaat Dummy 15</option>
                   <option>Diaken Bp. Hendra</option>
                   <option>Ibu Susan (Tim Diakonia Lansia)</option>

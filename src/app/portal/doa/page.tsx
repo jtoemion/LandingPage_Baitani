@@ -70,7 +70,7 @@ export default function PortalDoaPage() {
     },
     {
       id: 'DOA-104',
-      name: 'Ibu Wiesye Mirnawati',
+      name: 'Jemaat Dummy 26 Mirnawati',
       category: 'Keluarga & Anak',
       stream: 'stream1',
       subgroup: 'Senior 2',
