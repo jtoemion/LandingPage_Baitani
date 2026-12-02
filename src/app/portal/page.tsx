@@ -54,7 +54,7 @@ export default function PortalDashboardPage() {
     },
     {
       code: 'KAT-03',
-      name: 'Gabungan Pratama',
+      name: 'Gabungan Jemaat Dummy',
       age: '7–9 thn',
       present: 10,
       target: 11,
@@ -551,10 +551,10 @@ export default function PortalDashboardPage() {
                 </a>
               </div>
 
-              {/* Member 2: Jemaat Dummy 279 Nathania */}
+              {/* Member 2: Jemaat Dummy 279 Jemaat Dummy */}
               <div className="p-3.5 rounded-xl bg-[#fbf2ea] flex items-center justify-between border border-[#eae1d9]">
                 <div className="flex flex-col">
-                  <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Jemaat Dummy 279 Nathania</h4>
+                  <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Jemaat Dummy 279 Jemaat Dummy</h4>
                   <span className="font-body-sm text-[11px] text-[#665d52]">Kelas Madya • HUT ke-11</span>
                 </div>
                 <span className="px-2 py-0.5 rounded bg-white text-[#665d52] font-label-sm text-xs border border-[#eae1d9]">

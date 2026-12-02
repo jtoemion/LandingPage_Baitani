@@ -40,7 +40,7 @@ export default function PortalPastoralPage() {
       id: 'LW-2026-101',
       date: '16 Okt 2026',
       time: '16:00 WIB',
-      name: 'Ibu Gouw Giok Lan',
+      name: 'Jemaat Dummy 40',
       location: 'Rumah Tinggal • Jl. Otista No. 12',
       team: 'Pdt. Dummy, M.Th. & Diaken Jemaat Dummy 27',
       summary: 'Doa penguatan pasca masa duka 40 hari. Keadaan keluarga tabah dan aktif mengikuti ibadah streaming.',
@@ -51,7 +51,7 @@ export default function PortalPastoralPage() {
       id: 'LW-2026-098',
       date: '13 Okt 2026',
       time: '10:30 WIB',
-      name: 'Bp. Theodorus Lie',
+      name: 'Jemaat Dummy 41',
       location: 'RS Hermina Sukabumi • Ruang 304',
       team: 'Jemaat Dummy 25& Jemaat Dummy 23',
       summary: 'Doa pengurapan minyak sebelum tindakan katarak mata kanan. Operasi berjalan lancar keesokan harinya.',
@@ -62,7 +62,7 @@ export default function PortalPastoralPage() {
       id: 'LW-2026-092',
       date: '09 Okt 2026',
       time: '14:15 WIB',
-      name: 'Keluarga Bp. Andreas Halim',
+      name: 'Jemaat Dummy 42',
       location: 'Kediaman • Cikole, Sukabumi',
       team: 'Diaken Jemaat Dummy 15& Tim Pembina Pemuda',
       summary: 'Persekutuan doa pentahbisan tempat usaha baru keluarga (Toko Roti & Kue Berkat). Doa syukur bersama.',
@@ -552,7 +552,7 @@ export default function PortalPastoralPage() {
                 <div className="flex items-center gap-2.5">
                   <span className="material-symbols-outlined text-[#785600] text-[22px]">school</span>
                   <div className="flex flex-col">
-                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 279 Nathania</span>
+                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 279 Jemaat Dummy</span>
                     <span className="text-xs text-[#665d52]">Kelas Madya • Genap 11 Tahun</span>
                   </div>
                 </div>
@@ -562,10 +562,10 @@ export default function PortalPastoralPage() {
                 </div>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-[#eae1d9] text-xs">
-                <span className="text-[#665d52]">Ortu: Bp. Samuel Tanudjaja</span>
+                <span className="text-[#665d52]">Ortu: Jemaat Dummy Tanudjaja</span>
                 <a
                   className="inline-flex items-center gap-1 text-[#785600] hover:underline font-bold"
-                  href="https://wa.me/?text=Syalom%20Bapak%20Samuel%2C%20selamat%20ulang%20tahun%20untuk%20Jemaat%20Dummy%20279%20Nathania..."
+                  href="https://wa.me/?text=Syalom%20Bapak%20Jemaat%20Dummy%2C%20selamat%20ulang%20tahun%20untuk%20Jemaat%20Dummy%20279%20Jemaat%20Dummy..."
                   target="_blank"
                   rel="noopener noreferrer"
                 >

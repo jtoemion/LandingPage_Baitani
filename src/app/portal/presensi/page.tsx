@@ -42,7 +42,7 @@ export default function PortalPresensiPage() {
       nickname: 'Dummy',
       age: '5 Thn',
       birthDate: '01-01-2021',
-      parent: 'Bp. Tarigan',
+      parent: 'Jemaat Dummy',
       contact: '0812-8534-xxxx',
       status: 'Hadir',
       note: 'Hadir bersama adik',
@@ -53,7 +53,7 @@ export default function PortalPresensiPage() {
       nickname: 'Jemaat Dummy 271',
       age: '6 Thn',
       birthDate: '15-09-2021',
-      parent: 'Ibu Evita',
+      parent: 'Jemaat Dummy 44',
       contact: '0895-3830-xxxx',
       status: 'Sakit',
       note: 'Demam sejak Jumat (Sudah didoakan di kelas)',
@@ -67,7 +67,7 @@ export default function PortalPresensiPage() {
       parent: 'Ibu Liu',
       contact: '0812-8686-xxxx',
       status: 'Hadir',
-      note: 'Membawa teman baru (Jonathan Christian)',
+      note: 'Membawa teman baru (Jonathan Jemaat Dummy)',
     },
     {
       id: 'JMT-0012',
@@ -75,7 +75,7 @@ export default function PortalPresensiPage() {
       nickname: 'Jemaat Dummy 266',
       age: '4 Thn',
       birthDate: '19-01-2022',
-      parent: 'Ibu Xaviera',
+      parent: 'Jemaat Dummy',
       contact: '0858-6162-xxxx',
       status: 'Hadir',
       note: 'Aktif menyanyi dan mewarnai',
@@ -86,7 +86,7 @@ export default function PortalPresensiPage() {
       nickname: 'Jemaat Dummy 267',
       age: '6 Thn',
       birthDate: '06-12-2019',
-      parent: 'Ibu Kuncoro',
+      parent: 'Jemaat Dummy',
       contact: '0877-6053-xxxx',
       status: 'Hadir',
       note: 'Hadir lengkap ayat hafalan',
@@ -97,7 +97,7 @@ export default function PortalPresensiPage() {
       nickname: 'Jemaat Dummy 301',
       age: '5 Thn',
       birthDate: '06-09-2021',
-      parent: 'Ibu Kristiawan',
+      parent: 'Jemaat Dummy',
       contact: '0857-9300-xxxx',
       status: 'Hadir',
       note: 'Diantar keluarga',
@@ -108,10 +108,10 @@ export default function PortalPresensiPage() {
       nickname: 'Jemaat Dummy 311',
       age: '5 Thn',
       birthDate: '08-12-2020',
-      parent: 'Bp. Firmansyah',
+      parent: 'Jemaat Dummy',
       contact: '0896-8277-xxxx',
       status: 'Hadir',
-      note: 'Datang bersama kakak kelas Pratama',
+      note: 'Datang bersama kakak kelas Jemaat Dummy',
     },
     {
       id: 'JMT-0016',
@@ -119,7 +119,7 @@ export default function PortalPresensiPage() {
       nickname: 'Jemaat Dummy 247',
       age: '4 Thn',
       birthDate: '01-10-2022',
-      parent: 'Ibu Areyta',
+      parent: 'Jemaat Dummy',
       contact: '0811-1118-xxxx',
       status: 'Izin',
       note: 'Acara keluarga di Bogor',
@@ -151,7 +151,7 @@ export default function PortalPresensiPage() {
       id: 'KAT-03',
       group: 'sm',
       code: 'KAT-03',
-      title: 'Gabungan Pratama (7–9 th)',
+      title: 'Gabungan Jemaat Dummy (7–9 th)',
       teachers: 'Guru: Jemaat Dummy 08, Jemaat Dummy 09',
       ratio: '91% Hadir',
       presentCount: '11 Murid (10 Hadir, 1 Izin)',
@@ -694,7 +694,7 @@ export default function PortalPresensiPage() {
                 JC
               </div>
               <div>
-                <h4 className="text-sm font-bold text-[#1f1b16] leading-tight">Jonathan Christian</h4>
+                <h4 className="text-sm font-bold text-[#1f1b16] leading-tight">Jonathan Jemaat Dummy</h4>
                 <p className="text-xs text-[#665d52]">Usia: 5 Tahun (Sekolah Minggu)</p>
               </div>
             </div>
@@ -702,7 +702,7 @@ export default function PortalPresensiPage() {
             <div className="bg-[#fbf2ea] rounded-xl p-3 space-y-1.5 mb-3 text-xs border border-[#eae1d9]">
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">Diantar oleh:</span>
-                <span className="font-semibold text-[#1f1b16]">Jemaat Dummy 266 Xaviera</span>
+                <span className="font-semibold text-[#1f1b16]">Jemaat Dummy 266 Jemaat Dummy</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">Hubungan:</span>
@@ -710,7 +710,7 @@ export default function PortalPresensiPage() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">Orang Tua:</span>
-                <span className="text-[#1f1b16]">Bp. Anton Christian</span>
+                <span className="text-[#1f1b16]">Jemaat Dummy 124</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">No. HP Wali:</span>
@@ -784,7 +784,7 @@ export default function PortalPresensiPage() {
           <div className="flex flex-wrap items-center gap-3">
             <div className="text-right hidden sm:block">
               <span className="text-[11px] text-[#665d52] block">Petugas Penerima:</span>
-              <span className="text-xs font-bold text-[#1f1b16]">Ibu Evita (Sekretaris / Bendahara)</span>
+              <span className="text-xs font-bold text-[#1f1b16]">Jemaat Dummy 44 (Sekretaris / Bendahara)</span>
             </div>
             <button
               type="button"

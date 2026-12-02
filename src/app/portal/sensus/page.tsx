@@ -72,7 +72,7 @@ export default function PortalSensusPage() {
           if (
             !m.kelas_kategorial.includes('Asuhan') &&
             !m.kelas_kategorial.includes('Indria') &&
-            !m.kelas_kategorial.includes('Pratama') &&
+            !m.kelas_kategorial.includes('Jemaat Dummy') &&
             !m.kelas_kategorial.includes('Madya')
           ) {
             return false;
@@ -287,7 +287,7 @@ export default function PortalSensusPage() {
             <span className="text-2xl md:text-3xl font-bold text-[#785600]">28</span>
             <span className="text-xs text-[#665d52]">Generasi Anak</span>
           </div>
-          <span className="mt-1 text-[10px] text-[#807666]">Indria, Batita, Pratama</span>
+          <span className="mt-1 text-[10px] text-[#807666]">Indria, Batita, Jemaat Dummy</span>
         </div>
       </section>
 
@@ -315,7 +315,7 @@ export default function PortalSensusPage() {
             {[
               { id: 'all', label: 'Semua (11 Kelas)' },
               { id: 'Indria', label: 'Indria (4-6 Thn)' },
-              { id: 'Pratama', label: 'Pratama' },
+              { id: 'Jemaat Dummy', label: 'Jemaat Dummy' },
               { id: 'Madya', label: 'Madya' },
               { id: 'Dewasa', label: 'Dewasa Onsite' },
               { id: 'Senior', label: 'Senior 1 & 2' },
@@ -709,7 +709,7 @@ export default function PortalSensusPage() {
                   required
                   value={newFullName}
                   onChange={(e) => setNewFullName(e.target.value)}
-                  placeholder="Contoh: Jonathan Jemaat Dummy 297 Santoso"
+                  placeholder="Contoh: Jonathan Jemaat Dummy 297 Jemaat Dummy"
                   className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                 />
               </div>
@@ -748,7 +748,7 @@ export default function PortalSensusPage() {
                   >
                     <option value="Asuhan (0-3 Tahun)">Asuhan (0-3 Tahun)</option>
                     <option value="Indria (4-6 Tahun)">Indria (4-6 Tahun)</option>
-                    <option value="Gabungan Pratama (7-9 Tahun)">Gabungan Pratama (7-9 Tahun)</option>
+                    <option value="Gabungan Jemaat Dummy (7-9 Tahun)">Gabungan Jemaat Dummy (7-9 Tahun)</option>
                     <option value="Madya (10-12 Tahun)">Madya (10-12 Tahun)</option>
                     <option value="Tunas Muda (13-15 Tahun)">Tunas Muda (13-15 Tahun)</option>
                     <option value="Remaja (16-19 Tahun)">Remaja (16-19 Tahun)</option>
