@@ -37,7 +37,7 @@ export default function PortalDoaPage() {
       category: 'Kesehatan & Pemulihan Medis',
       stream: 'stream2',
       subgroup: 'Dewasa Onsite',
-      contact: '0812-9811-1234',
+      contact: '0800-0000-0018',
       date: '16 Oktober 2026',
       content:
         'Mohon doa penggembalaan untuk pemulihan pasca operasi pemasangan ring jantung di RSUD Syamsudin Sukabumi. Kiranya Tuhan memberi kekuatan dan damai sejahtera bagi keluarga.',
@@ -50,7 +50,7 @@ export default function PortalDoaPage() {
       category: 'Pelayanan & Studi Anak',
       stream: 'stream1',
       subgroup: 'Guru Indria',
-      contact: '0822-1015-5678',
+      contact: '0800-0000-0019',
       date: '15 Oktober 2026',
       content:
         'Mendoakan 9 anak di Kelas Indria agar bertumbuh dalam pengenalan akan Tuhan Yesus sejak dini, serta memohon hikmat bagi seluruh guru dalam membimbing kelas setiap Minggu.',
@@ -62,7 +62,7 @@ export default function PortalDoaPage() {
       category: 'Pekerjaan & Usaha',
       stream: 'stream1',
       subgroup: 'Dewasa Onsite',
-      contact: '0816-4421-9012',
+      contact: '0800-0000-0020',
       date: '14 Oktober 2026',
       content:
         'Ucapan syukur pemulihan kesehatan keluarga & kelancaran usaha sembako jemaat di Sukabumi. Kiranya menjadi berkat bagi sesama jemaat.',
@@ -74,7 +74,7 @@ export default function PortalDoaPage() {
       category: 'Keluarga & Anak',
       stream: 'stream1',
       subgroup: 'Senior 2',
-      contact: '0813-1102-3456',
+      contact: '0800-0000-0021',
       date: '12 Oktober 2026',
       content:
         'Mendoakan cucu dan anak yang sedang merantau bekerja di Jakarta. Kiranya senantiasa setia beribadah dan dijauhkan dari marabahaya.',
@@ -86,7 +86,7 @@ export default function PortalDoaPage() {
       category: 'Pemulihan Luka Batin & Krisis',
       stream: 'stream2',
       subgroup: 'Dewasa',
-      contact: '0815-6677-7890',
+      contact: '0800-0000-0022',
       date: '10 Oktober 2026',
       content:
         'Bimbingan konseling pastoral pribadi menghadapi transisi hidup keluarga. Mohon topangan doa gembala secara berkala.',
