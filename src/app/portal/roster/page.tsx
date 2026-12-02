@@ -92,7 +92,7 @@ export default function PortalRosterPage() {
     // Media
     {
       id: 'S-10',
-      name: 'Sdr. Jemaat Dummy 256 Jemaat Dummy',
+      name: 'Sdr. Jemaat Dummy 256',
       role: 'Sound Engineer / Mixing',
       roleGroup: 'media',
       confirmed: true,

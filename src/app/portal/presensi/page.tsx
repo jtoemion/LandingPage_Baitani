@@ -43,7 +43,7 @@ export default function PortalPresensiPage() {
       age: '5 Thn',
       birthDate: '01-01-2021',
       parent: 'Jemaat Dummy',
-      contact: '0800-0000-0010',
+      contact: '0800-0000-0023',
       status: 'Hadir',
       note: 'Hadir bersama adik',
     },
@@ -702,7 +702,7 @@ export default function PortalPresensiPage() {
             <div className="bg-[#fbf2ea] rounded-xl p-3 space-y-1.5 mb-3 text-xs border border-[#eae1d9]">
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">Diantar oleh:</span>
-                <span className="font-semibold text-[#1f1b16]">Jemaat Dummy 266 Jemaat Dummy</span>
+                <span className="font-semibold text-[#1f1b16]">Jemaat Dummy 266</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">Hubungan:</span>

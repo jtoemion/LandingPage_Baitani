@@ -287,7 +287,7 @@ export default function PortalSensusPage() {
             <span className="text-2xl md:text-3xl font-bold text-[#785600]">28</span>
             <span className="text-xs text-[#665d52]">Generasi Anak</span>
           </div>
-          <span className="mt-1 text-[10px] text-[#807666]">Indria, Batita, Jemaat Dummy</span>
+          <span className="mt-1 text-[10px] text-[#807666]">Indria, Batita, Pratama</span>
         </div>
       </section>
 
@@ -709,7 +709,7 @@ export default function PortalSensusPage() {
                   required
                   value={newFullName}
                   onChange={(e) => setNewFullName(e.target.value)}
-                  placeholder="Contoh: Jemaat Dummy 297 Jemaat Dummy"
+                  placeholder="Contoh: Jemaat Dummy 297"
                   className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                 />
               </div>
