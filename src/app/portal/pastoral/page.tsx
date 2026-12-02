@@ -75,7 +75,7 @@ export default function PortalPastoralPage() {
       time: '17:00 WIB',
       name: 'Jemaat Dummy 01',
       location: 'Kediaman • Jl. Nyomplong No. 45',
-      team: 'Pdt. Dummy, M.Th. & Jemaat Dummy Gembala',
+      team: 'Pdt. Dummy, M.Th. & Ibu Gembala',
       summary: 'Perjamuan kudus di rumah edisi awal bulan Oktober. Penyerahan warta doa cetak ukuran huruf besar.',
       status: 'Perlu Lawatan Ulang Nov',
       badgeClass: 'bg-[#ffdad6] text-[#93000a]',
@@ -332,7 +332,7 @@ export default function PortalPastoralPage() {
                   <span>Jadwalkan Perjamuan Kudus di Rumah</span>
                 </button>
                 <a
-                  href="https://wa.me/6280000000001?text=Syalom%20Jemaat%20Dummy%2C%20salam%20kasih%20dari%20GBI%20Baitani.%20Kami%20rindu%20menanyakan%20kondisi%20Jemaat%20Dummy%2001..."
+                  href="https://wa.me/6280000000001?text=Syalom%20Ibu%2C%20salam%20kasih%20dari%20GBI%20Baitani.%20Kami%20rindu%20menanyakan%20kondisi%20Jemaat%20Dummy%2001..."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2] text-xs font-semibold transition-colors"
@@ -478,7 +478,7 @@ export default function PortalPastoralPage() {
                 <span className="text-[#665d52]">Ortu: Jemaat Dummy 03 (0800-0000-0010)</span>
                 <a
                   className="inline-flex items-center gap-1 text-[#785600] hover:underline font-bold"
-                  href="https://wa.me/6280000000002?text=Syalom%20Jemaat%20Dummy%20Jemaat%20Dummy%2003%2C%20Keluarga%20Besar%20GBI%20Baitani%20Sukabumi%20mengucapkan%20Selamat%20Ulang%20Tahun%20untuk%20Jemaat%20Dummy%2002%20yang%20ke-4.%20Kiranya%20Tuhan%20Yesus%20memberkati%2C%20tumbuh%20sehat%2C%20cerdas%2C%20dan%20menjadi%20anak%20yang%20takut%20akan%20Tuhan!"
+                  href="https://wa.me/6280000000002?text=Syalom%20Ibu%20Jemaat%20Dummy%2003%2C%20Keluarga%20Besar%20GBI%20Baitani%20Sukabumi%20mengucapkan%20Selamat%20Ulang%20Tahun%20untuk%20Jemaat%20Dummy%2002%20yang%20ke-4.%20Kiranya%20Tuhan%20Yesus%20memberkati%2C%20tumbuh%20sehat%2C%20cerdas%2C%20dan%20menjadi%20anak%20yang%20takut%20akan%20Tuhan!"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -507,7 +507,7 @@ export default function PortalPastoralPage() {
                 <span className="text-[#665d52]">Status: Pelayanan Lansia Aktif</span>
                 <a
                   className="inline-flex items-center gap-1 text-[#785600] hover:underline font-bold"
-                  href="https://wa.me/?text=Syalom%20Jemaat%20Dummy%20Jemaat%20Dummy%2026%2C%20Gembala%20Sidang%20dan%20seluruh%20pengerja%20GBI%20Baitani%20Sukabumi%20mengucapkan%20selamat%20ulang%20tahun%20ke-72.%20Kiranya%20panjang%20umur%2C%20kekuatan%2C%20dan%20damai%20sejahtera%20Kristus%20senantiasa%20menyertai!"
+                  href="https://wa.me/?text=Syalom%20Ibu%20Jemaat%20Dummy%2026%2C%20Gembala%20Sidang%20dan%20seluruh%20pengerja%20GBI%20Baitani%20Sukabumi%20mengucapkan%20selamat%20ulang%20tahun%20ke-72.%20Kiranya%20panjang%20umur%2C%20kekuatan%2C%20dan%20damai%20sejahtera%20Kristus%20senantiasa%20menyertai!"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
