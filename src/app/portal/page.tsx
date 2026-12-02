@@ -177,7 +177,7 @@ export default function PortalDashboardPage() {
               Shalom dalam Kasih Kristus, {user?.nama || 'Pdt. Dummy, M.Th.'} &amp; Tim Sekretariat
             </h1>
             <p className="font-body-md text-xs sm:text-sm text-[#665d52] leading-relaxed">
-              Minggu, 18 Oktober 2026 <span className="text-[#785600] font-bold">✦</span> Sensus Aktif Jemaat Dummy 318wulan IV:{' '}
+              Minggu, 18 Oktober 2026 <span className="text-[#785600] font-bold">✦</span> Sensus Aktif Triwulan IV:{' '}
               <strong className="text-[#1f1b16]">151 Jiwa (127 Keluarga)</strong>{' '}
               <span className="text-[#785600] font-bold">✦</span>{' '}
               <span className="italic font-headline-sm text-sm text-[#4e4637]">“Kasih yang Mempersatukan”</span>
@@ -250,7 +250,7 @@ export default function PortalDashboardPage() {
                 Kehadiran Hari Ini
               </span>
               <span className="font-title-sm text-sm text-[#1f1b16] font-bold mt-0.5">
-                Presensi Jemaat Dummy 318wulan IV
+                Presensi Triwulan IV
               </span>
             </div>
             <div className="w-10 h-10 rounded-xl bg-[#f6ece4] flex items-center justify-center text-[#785600]">
