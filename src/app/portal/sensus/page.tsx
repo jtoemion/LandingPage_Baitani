@@ -570,7 +570,7 @@ export default function PortalSensusPage() {
                 <div className="flex items-center justify-between">
                   <span className="text-[#665d52]">Kepala Keluarga / Wali:</span>
                   <span className="font-bold text-[#1f1b16]">
-                    {selectedMember.nama_wali || 'Ibu Merla Saputra'}
+                    {selectedMember.nama_wali || 'Jemaat Dummy 03'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">

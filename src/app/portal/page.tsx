@@ -35,7 +35,7 @@ export default function PortalDashboardPage() {
       present: 4,
       target: 4,
       ratio: '100%',
-      teachers: 'Pricilia Putri, Ibu Merla',
+      teachers: 'Pricilia Putri, Jemaat Dummy 03',
       contactNote: '(Kontak: Wali)',
       offering: '—',
       badgeColor: 'bg-green-100 text-green-800',
@@ -47,7 +47,7 @@ export default function PortalDashboardPage() {
       present: 8,
       target: 9,
       ratio: '89%',
-      teachers: 'Cheren Masria, Ibu Sandrawati',
+      teachers: 'Jemaat Dummy 04, Jemaat Dummy 05',
       contactNote: '',
       offering: 'Rp 185.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -356,7 +356,7 @@ export default function PortalDashboardPage() {
                 </div>
                 <p className="font-body-sm text-xs text-[#665d52] mt-1 leading-normal">
                   3 Jemaat Lansia absen 3 minggu berturut-turut:{' '}
-                  <strong className="text-[#1f1b16]">Ibu Tan Bok Nio (87 th)</strong>,{' '}
+                  <strong className="text-[#1f1b16]">Jemaat Dummy 01 (87 th)</strong>,{' '}
                   <strong className="text-[#1f1b16]">Bp. Herry (71 th)</strong>, dan{' '}
                   <strong className="text-[#1f1b16]">Ibu Suryani (69 th)</strong>. Jadwalkan lawatan tim diaken &amp; pastoral minggu ini.
                 </p>
@@ -562,10 +562,10 @@ export default function PortalDashboardPage() {
                 </span>
               </div>
 
-              {/* Member 3: Axel Danilla Susilo */}
+              {/* Member 3: Jemaat Dummy 02 */}
               <div className="p-3.5 rounded-xl bg-[#fbf2ea] flex items-center justify-between border border-[#eae1d9]">
                 <div className="flex flex-col">
-                  <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Axel Danilla Susilo</h4>
+                  <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Jemaat Dummy 02</h4>
                   <span className="font-body-sm text-[11px] text-[#665d52]">Kelas Indria • HUT ke-4</span>
                 </div>
                 <span className="px-2 py-0.5 rounded bg-white text-[#665d52] font-label-sm text-xs border border-[#eae1d9]">
@@ -616,7 +616,7 @@ export default function PortalDashboardPage() {
                   <span className="text-[10px] text-[#665d52]">Kemarin</span>
                 </div>
                 <p className="font-body-sm text-xs text-[#1f1b16]">
-                  <strong>Sdri. Cheren</strong> — Mohon doa untuk ujian kelulusan &amp; komitmen melayani anak Sekolah Minggu.
+                  <strong>Sdri. Jemaat Dummy 04</strong> — Mohon doa untuk ujian kelulusan &amp; komitmen melayani anak Sekolah Minggu.
                 </p>
               </div>
 

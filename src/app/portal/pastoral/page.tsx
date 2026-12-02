@@ -73,7 +73,7 @@ export default function PortalPastoralPage() {
       id: 'LW-2026-088',
       date: '03 Okt 2026',
       time: '17:00 WIB',
-      name: 'Ibu Tan Bok Nio',
+      name: 'Jemaat Dummy 01',
       location: 'Kediaman • Jl. Nyomplong No. 45',
       team: 'Pdt. Kristianto, M.Th. & Ibu Gembala',
       summary: 'Perjamuan kudus di rumah edisi awal bulan Oktober. Penyerahan warta doa cetak ukuran huruf besar.',
@@ -292,7 +292,7 @@ export default function PortalPastoralPage() {
 
           {/* Alert Items Container */}
           <div className="flex flex-col divide-y divide-[#eae1d9] mt-2">
-            {/* Item 1: Ibu Tan Bok Nio */}
+            {/* Item 1: Jemaat Dummy 01 */}
             <div className="py-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
@@ -301,7 +301,7 @@ export default function PortalPastoralPage() {
                   </div>
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
-                      <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Ibu Tan Bok Nio</span>
+                      <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 01</span>
                       <span className="text-[10px] px-2 py-0.5 rounded bg-[#f6ece4] text-[#665d52] font-semibold">
                         87 thn • Senior 2
                       </span>
@@ -332,7 +332,7 @@ export default function PortalPastoralPage() {
                   <span>Jadwalkan Perjamuan Kudus di Rumah</span>
                 </button>
                 <a
-                  href="https://wa.me/6281233449988?text=Syalom%20Ibu%2C%20salam%20kasih%20dari%20GBI%20Baitani.%20Kami%20rindu%20menanyakan%20kondisi%20Ibu%20Tan%20Bok%20Nio..."
+                  href="https://wa.me/6280000000001?text=Syalom%20Ibu%2C%20salam%20kasih%20dari%20GBI%20Baitani.%20Kami%20rindu%20menanyakan%20kondisi%20Jemaat%20Dummy%2001..."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2] text-xs font-semibold transition-colors"
@@ -463,7 +463,7 @@ export default function PortalPastoralPage() {
                 <div className="flex items-center gap-2.5">
                   <span className="material-symbols-outlined text-[#785600] text-[22px]">child_care</span>
                   <div className="flex flex-col">
-                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Axel Danilla Susilo</span>
+                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 02</span>
                     <span className="text-xs text-[#665d52]">Kelas Indria • Genap 4 Tahun</span>
                   </div>
                 </div>
@@ -475,10 +475,10 @@ export default function PortalPastoralPage() {
                 </div>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-[#eae1d9] text-xs">
-                <span className="text-[#665d52]">Ortu: Ibu Merla (0812-1458-2962)</span>
+                <span className="text-[#665d52]">Ortu: Jemaat Dummy 03 (0812-1458-2962)</span>
                 <a
                   className="inline-flex items-center gap-1 text-[#785600] hover:underline font-bold"
-                  href="https://wa.me/6281214582962?text=Syalom%20Ibu%20Merla%2C%20Keluarga%20Besar%20GBI%20Baitani%20Sukabumi%20mengucapkan%20Selamat%20Ulang%20Tahun%20untuk%20Axel%20Danilla%20Susilo%20yang%20ke-4.%20Kiranya%20Tuhan%20Yesus%20memberkati%2C%20tumbuh%20sehat%2C%20cerdas%2C%20dan%20menjadi%20anak%20yang%20takut%20akan%20Tuhan!"
+                  href="https://wa.me/6280000000002?text=Syalom%20Ibu%20Jemaat Dummy 03%2C%20Keluarga%20Besar%20GBI%20Baitani%20Sukabumi%20mengucapkan%20Selamat%20Ulang%20Tahun%20untuk%20Jemaat%20Dummy%2002%20yang%20ke-4.%20Kiranya%20Tuhan%20Yesus%20memberkati%2C%20tumbuh%20sehat%2C%20cerdas%2C%20dan%20menjadi%20anak%20yang%20takut%20akan%20Tuhan!"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -857,7 +857,7 @@ export default function PortalPastoralPage() {
                   required
                   value={scheduleName}
                   onChange={(e) => setScheduleName(e.target.value)}
-                  placeholder="Contoh: Ibu Tan Bok Nio / Kel. Bpk S"
+                  placeholder="Contoh: Jemaat Dummy 01 / Kel. Bpk S"
                   className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                 />
               </div>

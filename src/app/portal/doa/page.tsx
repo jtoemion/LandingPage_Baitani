@@ -46,7 +46,7 @@ export default function PortalDoaPage() {
     },
     {
       id: 'DOA-102',
-      name: 'Ibu Cheren Masria',
+      name: 'Ibu Jemaat Dummy 04',
       category: 'Pelayanan & Studi Anak',
       stream: 'stream1',
       subgroup: 'Guru Indria',

@@ -82,7 +82,7 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-09',
-      name: 'Sdri. Lily Siwalette & Sdri. Cheren Masria',
+      name: 'Sdri. Jemaat Dummy 08 & Sdri. Jemaat Dummy 04',
       role: 'Tim Singers / Backing Vocal',
       roleGroup: 'music',
       confirmed: true,
@@ -122,7 +122,7 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-14',
-      name: 'Bp. Natanael',
+      name: 'Jemaat Dummy 07',
       role: 'Pengatur Parkir & Tempat Duduk',
       roleGroup: 'usher',
       confirmed: true,

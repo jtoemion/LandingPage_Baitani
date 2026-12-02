@@ -27,11 +27,11 @@ export default function PortalPresensiPage() {
   const [roster, setRoster] = useState<PupilAttendance[]>([
     {
       id: 'JMT-0008',
-      name: 'Axel Danilla Susilo',
+      name: 'Jemaat Dummy 02',
       nickname: 'Axel',
       age: '4 Thn',
       birthDate: '29-10-2022',
-      parent: 'Ibu Merla',
+      parent: 'Jemaat Dummy 03',
       contact: '0812-1458-2962',
       status: 'Hadir',
       note: 'Datang tepat waktu & ceria',
@@ -132,7 +132,7 @@ export default function PortalPresensiPage() {
       group: 'sm',
       code: 'KAT-01',
       title: 'Kelas Asuhan (0–3 th)',
-      teachers: 'Guru: Pricilia Putri, Ibu Merla, Yessy Susanto',
+      teachers: 'Guru: Pricilia Putri, Jemaat Dummy 03, Jemaat Dummy 06',
       ratio: '100% Hadir',
       presentCount: '4 Terdaftar (4 Hadir)',
       offering: 'Rp 80.000',
@@ -142,7 +142,7 @@ export default function PortalPresensiPage() {
       group: 'sm',
       code: 'KAT-02',
       title: 'Kelas Indria (4–6 th)',
-      teachers: 'Guru: Cheren Masria, Ibu Sandrawati, Bp. Natanael',
+      teachers: 'Guru: Jemaat Dummy 04, Jemaat Dummy 05, Jemaat Dummy 07',
       ratio: '89% Hadir',
       presentCount: '9 Murid (8 Hadir, 1 Sakit)',
       offering: 'Rp 185.000',
@@ -152,7 +152,7 @@ export default function PortalPresensiPage() {
       group: 'sm',
       code: 'KAT-03',
       title: 'Gabungan Pratama (7–9 th)',
-      teachers: 'Guru: Laudia Siwalette (Sdri. Lily), Ibu Susi Mulyani',
+      teachers: 'Guru: Laudia Jemaat Dummy 08 (Sdri. Lily), Ibu Susi Mulyani',
       ratio: '91% Hadir',
       presentCount: '11 Murid (10 Hadir, 1 Izin)',
       offering: 'Rp 210.000',
@@ -656,7 +656,7 @@ export default function PortalPresensiPage() {
           <div className="p-4 bg-[#fbf2ea] border-t border-[#eae1d9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-[#665d52]">
               <span>
-                Guru Bertugas: <strong>Cheren Masria, Ibu Sandrawati, Bp. Natanael</strong>
+                Guru Bertugas: <strong>Jemaat Dummy 04, Jemaat Dummy 05, Jemaat Dummy 07</strong>
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -714,7 +714,7 @@ export default function PortalPresensiPage() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">No. HP Wali:</span>
-                <a className="text-[#785600] font-semibold hover:underline" href="tel:081911223344">
+                <a className="text-[#785600] font-semibold hover:underline" href="tel:080000000010">
                   0819-1122-3344
                 </a>
               </div>
@@ -737,7 +737,7 @@ export default function PortalPresensiPage() {
             <div className="pt-2 flex flex-col gap-2">
               <div className="flex items-center justify-between text-xs text-[#665d52]">
                 <span>PIC Follow-up:</span>
-                <strong className="text-[#1f1b16]">Sdri. Cheren Masria</strong>
+                <strong className="text-[#1f1b16]">Sdri. Jemaat Dummy 04</strong>
               </div>
               <button
                 type="button"
