@@ -22,7 +22,7 @@ export default function PortalRosterPage() {
     // Mimbar
     {
       id: 'S-01',
-      name: 'Pdt. Kristianto, M.Th.',
+      name: 'Pdt. Dummy, M.Th.',
       role: 'Pengkhotbah / Firman Tuhan',
       roleGroup: 'mimbar',
       tag: 'Utama',
@@ -30,21 +30,21 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-02',
-      name: 'Ibu Wiesye Mirnawati',
+      name: 'Jemaat Dummy 26 ',
       role: 'Liturgis / Pemimpin Pujian (WL)',
       roleGroup: 'mimbar',
       confirmed: true,
     },
     {
       id: 'S-03',
-      name: 'Pdt. Salim Bastaman',
+      name: 'Pdt. Jemaat Dummy 22',
       role: 'Pendoa Syafaat & Pengurapan',
       roleGroup: 'mimbar',
       confirmed: true,
     },
     {
       id: 'S-04',
-      name: 'Bp. Eddy Mulyadi & Bp. Thio Jan Fung',
+      name: 'Jemaat Dummy 14& Jemaat Dummy 15',
       role: 'Pelayan Meja Perjamuan Kudus',
       roleGroup: 'mimbar',
       confirmed: true,
@@ -60,7 +60,7 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-06',
-      name: 'Bp. Daniel Dean Darmawan',
+      name: 'Jemaat Dummy 20',
       role: 'Gitar Akustik',
       roleGroup: 'music',
       confirmed: false,
@@ -68,21 +68,21 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-07',
-      name: 'Sdr. Reginald',
+      name: 'Sdr. Jemaat Dummy 256',
       role: 'Electric Bass',
       roleGroup: 'music',
       confirmed: true,
     },
     {
       id: 'S-08',
-      name: 'Sdr. Yanes',
+      name: 'Sdr. Jemaat Dummy 296',
       role: 'Drums & Perkusi',
       roleGroup: 'music',
       confirmed: true,
     },
     {
       id: 'S-09',
-      name: 'Sdri. Lily Siwalette & Sdri. Cheren Masria',
+      name: 'Jemaat Dummy 08& Jemaat Dummy 04',
       role: 'Tim Singers / Backing Vocal',
       roleGroup: 'music',
       confirmed: true,
@@ -92,21 +92,21 @@ export default function PortalRosterPage() {
     // Media
     {
       id: 'S-10',
-      name: 'Sdr. Reginald Pratama',
+      name: 'Sdr. Jemaat Dummy 256',
       role: 'Sound Engineer / Mixing',
       roleGroup: 'media',
       confirmed: true,
     },
     {
       id: 'S-11',
-      name: 'Sdri. Pricilia',
+      name: 'Jemaat Dummy 10',
       role: 'Operator EasyWorship & Lirik',
       roleGroup: 'media',
       confirmed: true,
     },
     {
       id: 'S-12',
-      name: 'Sdr. Kevin',
+      name: 'Sdr. Jemaat Dummy 297',
       role: 'Live Streaming & PTZ Camera',
       roleGroup: 'media',
       confirmed: true,
@@ -115,21 +115,21 @@ export default function PortalRosterPage() {
     // Usher
     {
       id: 'S-13',
-      name: 'Ibu Susan Sudarma & Ibu Tenny',
+      name: 'Jemaat Dummy 23& Jemaat Dummy 24',
       role: 'Pintu Masuk Utama & Salam',
       roleGroup: 'usher',
       confirmed: true,
     },
     {
       id: 'S-14',
-      name: 'Bp. Natanael',
+      name: 'Jemaat Dummy 07',
       role: 'Pengatur Parkir & Tempat Duduk',
       roleGroup: 'usher',
       confirmed: true,
     },
     {
       id: 'S-15',
-      name: 'Ibu Fung Jie & Ibu Mexy Juliana',
+      name: 'Jemaat Dummy 18& Jemaat Dummy 16',
       role: 'Petugas Kolekte & Kantong',
       roleGroup: 'usher',
       confirmed: true,

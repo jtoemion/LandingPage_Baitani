@@ -25,7 +25,7 @@ export default function PortalPastoralPage() {
   const [scheduleName, setScheduleName] = useState('');
   const [scheduleDate, setScheduleDate] = useState('2026-10-25');
   const [scheduleTime, setScheduleTime] = useState('16:00');
-  const [scheduleMinister, setScheduleMinister] = useState('Pdt. Kristianto, M.Th. (Gembala Sidang)');
+  const [scheduleMinister, setScheduleMinister] = useState('Pdt. Dummy, M.Th. (Gembala Sidang)');
   const [scheduleCategory, setScheduleCategory] = useState('Perjamuan Kudus Rumah Tangga');
   const [scheduleNote, setScheduleNote] = useState('');
 
@@ -40,9 +40,9 @@ export default function PortalPastoralPage() {
       id: 'LW-2026-101',
       date: '16 Okt 2026',
       time: '16:00 WIB',
-      name: 'Ibu Gouw Giok Lan',
+      name: 'Jemaat Dummy 40',
       location: 'Rumah Tinggal • Jl. Otista No. 12',
-      team: 'Pdt. Kristianto, M.Th. & Diaken Bp. Hendra',
+      team: 'Pdt. Dummy, M.Th. & Diaken Jemaat Dummy 27',
       summary: 'Doa penguatan pasca masa duka 40 hari. Keadaan keluarga tabah dan aktif mengikuti ibadah streaming.',
       status: 'Perjamuan Bulan Depan',
       badgeClass: 'bg-[#f6ece4] text-[#1f1b16]',
@@ -51,9 +51,9 @@ export default function PortalPastoralPage() {
       id: 'LW-2026-098',
       date: '13 Okt 2026',
       time: '10:30 WIB',
-      name: 'Bp. Theodorus Lie',
+      name: 'Jemaat Dummy 41',
       location: 'RS Hermina Sukabumi • Ruang 304',
-      team: 'Pdt. Hendi Gunawan & Ibu Susan',
+      team: 'Jemaat Dummy 25& Jemaat Dummy 23',
       summary: 'Doa pengurapan minyak sebelum tindakan katarak mata kanan. Operasi berjalan lancar keesokan harinya.',
       status: 'Sudah Pulang ke Rumah',
       badgeClass: 'bg-[#ffdea5]/50 text-[#785600]',
@@ -62,9 +62,9 @@ export default function PortalPastoralPage() {
       id: 'LW-2026-092',
       date: '09 Okt 2026',
       time: '14:15 WIB',
-      name: 'Keluarga Bp. Andreas Halim',
+      name: 'Jemaat Dummy 42',
       location: 'Kediaman • Cikole, Sukabumi',
-      team: 'Diaken Bp. Thio Jan Fung & Tim Pembina Pemuda',
+      team: 'Diaken Jemaat Dummy 15& Tim Pembina Pemuda',
       summary: 'Persekutuan doa pentahbisan tempat usaha baru keluarga (Toko Roti & Kue Berkat). Doa syukur bersama.',
       status: 'Selesai Lengkap',
       badgeClass: 'bg-[#f6ece4] text-[#665d52]',
@@ -73,9 +73,9 @@ export default function PortalPastoralPage() {
       id: 'LW-2026-088',
       date: '03 Okt 2026',
       time: '17:00 WIB',
-      name: 'Ibu Tan Bok Nio',
+      name: 'Jemaat Dummy 01',
       location: 'Kediaman • Jl. Nyomplong No. 45',
-      team: 'Pdt. Kristianto, M.Th. & Ibu Gembala',
+      team: 'Pdt. Dummy, M.Th. & Ibu Gembala',
       summary: 'Perjamuan kudus di rumah edisi awal bulan Oktober. Penyerahan warta doa cetak ukuran huruf besar.',
       status: 'Perlu Lawatan Ulang Nov',
       badgeClass: 'bg-[#ffdad6] text-[#93000a]',
@@ -292,7 +292,7 @@ export default function PortalPastoralPage() {
 
           {/* Alert Items Container */}
           <div className="flex flex-col divide-y divide-[#eae1d9] mt-2">
-            {/* Item 1: Ibu Tan Bok Nio */}
+            {/* Item 1: Jemaat Dummy 01 */}
             <div className="py-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
@@ -301,7 +301,7 @@ export default function PortalPastoralPage() {
                   </div>
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
-                      <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Ibu Tan Bok Nio</span>
+                      <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 01</span>
                       <span className="text-[10px] px-2 py-0.5 rounded bg-[#f6ece4] text-[#665d52] font-semibold">
                         87 thn • Senior 2
                       </span>
@@ -311,7 +311,7 @@ export default function PortalPastoralPage() {
                       Terakhir hadir: 27 September 2026 (Absen 4 Minggu Berturut)
                     </span>
                     <p className="text-xs text-[#4e4637] mt-1">
-                      <span className="font-bold text-[#1f1b16]">Catatan Kondisi:</span> Sakit lutut menahun &amp; mobilitas sangat terbatas. Membutuhkan kursi roda.
+                      <span className="font-bold text-[#1f1b16]">Catatan Kondisi:</span> Memerlukan perhatian khusus & bantuan pensiun.
                     </p>
                     <p className="text-[11px] text-[#665d52] flex items-center gap-1 mt-0.5">
                       <span className="material-symbols-outlined text-[14px]">location_on</span>
@@ -324,7 +324,7 @@ export default function PortalPastoralPage() {
                 <button
                   type="button"
                   onClick={() =>
-                    showToast('Permintaan Perjamuan Kudus di Rumah didaftarkan ke Jadwal Pelayanan Pdt. Kristianto')
+                    showToast('Permintaan Perjamuan Kudus di Rumah didaftarkan ke Jadwal Pelayanan Pdt. Dummy')
                   }
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#785600] text-white text-xs font-bold hover:bg-[#5a4000] transition-colors"
                 >
@@ -332,18 +332,18 @@ export default function PortalPastoralPage() {
                   <span>Jadwalkan Perjamuan Kudus di Rumah</span>
                 </button>
                 <a
-                  href="https://wa.me/6281233449988?text=Syalom%20Ibu%2C%20salam%20kasih%20dari%20GBI%20Baitani.%20Kami%20rindu%20menanyakan%20kondisi%20Ibu%20Tan%20Bok%20Nio..."
+                  href="https://wa.me/6280000000001?text=Syalom%20Ibu%2C%20salam%20kasih%20dari%20GBI%20Baitani.%20Kami%20rindu%20menanyakan%20kondisi%20Jemaat%20Dummy%2001..."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2] text-xs font-semibold transition-colors"
                 >
                   <span className="material-symbols-outlined text-[16px] text-emerald-700">chat</span>
-                  <span>Hubungi Anak: 0812-3344-xxxx</span>
+                  <span>Hubungi Anak: 0800-0000-0001</span>
                 </a>
               </div>
             </div>
 
-            {/* Item 2: Bp. Herry */}
+            {/* Item 2: Jemaat Dummy 12 */}
             <div className="py-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
@@ -352,7 +352,7 @@ export default function PortalPastoralPage() {
                   </div>
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
-                      <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Bp. Herry</span>
+                      <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 12</span>
                       <span className="text-[10px] px-2 py-0.5 rounded bg-[#f6ece4] text-[#665d52] font-semibold">
                         71 thn • Senior 2
                       </span>
@@ -375,12 +375,12 @@ export default function PortalPastoralPage() {
                 <button
                   type="button"
                   onClick={() =>
-                    showToast('Disposisi lawatan diteruskan ke Diaken Bp. Thio Jan Fung melalui WhatsApp.')
+                    showToast('Disposisi lawatan diteruskan ke Diaken Jemaat Dummy 15 melalui WhatsApp.')
                   }
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2] text-xs font-semibold transition-colors"
                 >
                   <span className="material-symbols-outlined text-[16px]">assignment_ind</span>
-                  <span>Tugaskan Diaken Bp. Thio Jan Fung</span>
+                  <span>Tugaskan Diaken Jemaat Dummy 15</span>
                 </button>
                 <button
                   type="button"
@@ -393,7 +393,7 @@ export default function PortalPastoralPage() {
               </div>
             </div>
 
-            {/* Item 3: Ibu Suryani */}
+            {/* Item 3: Jemaat Dummy 13 */}
             <div className="py-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
@@ -402,7 +402,7 @@ export default function PortalPastoralPage() {
                   </div>
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
-                      <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Ibu Suryani</span>
+                      <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 13</span>
                       <span className="text-[10px] px-2 py-0.5 rounded bg-[#f6ece4] text-[#665d52] font-semibold">
                         69 thn • Senior 1
                       </span>
@@ -420,7 +420,7 @@ export default function PortalPastoralPage() {
               <div className="flex flex-wrap items-center gap-2 pl-0 sm:pl-13 mt-1">
                 <button
                   type="button"
-                  onClick={() => showToast('Menghubungi Ibu Suryani via Pastoral Line WhatsApp...')}
+                  onClick={() => showToast('Menghubungi Jemaat Dummy 13 via Pastoral Line WhatsApp...')}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#785600] text-white text-xs font-bold hover:bg-[#5a4000] transition-colors"
                 >
                   <span className="material-symbols-outlined text-[16px]">phone_enabled</span>
@@ -428,7 +428,7 @@ export default function PortalPastoralPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => showToast('Status Ibu Suryani ditandai sudah dipantau!')}
+                  onClick={() => showToast('Status Jemaat Dummy 13 ditandai sudah dipantau!')}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#fbf2ea] text-[#665d52] text-xs font-semibold hover:text-[#1f1b16] transition-colors"
                 >
                   <span className="material-symbols-outlined text-[16px]">check_circle</span>
@@ -463,7 +463,7 @@ export default function PortalPastoralPage() {
                 <div className="flex items-center gap-2.5">
                   <span className="material-symbols-outlined text-[#785600] text-[22px]">child_care</span>
                   <div className="flex flex-col">
-                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Axel Danilla Susilo</span>
+                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 02</span>
                     <span className="text-xs text-[#665d52]">Kelas Indria • Genap 4 Tahun</span>
                   </div>
                 </div>
@@ -475,10 +475,10 @@ export default function PortalPastoralPage() {
                 </div>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-[#eae1d9] text-xs">
-                <span className="text-[#665d52]">Ortu: Ibu Merla (0812-1458-2962)</span>
+                <span className="text-[#665d52]">Ortu: Jemaat Dummy 03 (0800-0000-0002)</span>
                 <a
                   className="inline-flex items-center gap-1 text-[#785600] hover:underline font-bold"
-                  href="https://wa.me/6281214582962?text=Syalom%20Ibu%20Merla%2C%20Keluarga%20Besar%20GBI%20Baitani%20Sukabumi%20mengucapkan%20Selamat%20Ulang%20Tahun%20untuk%20Axel%20Danilla%20Susilo%20yang%20ke-4.%20Kiranya%20Tuhan%20Yesus%20memberkati%2C%20tumbuh%20sehat%2C%20cerdas%2C%20dan%20menjadi%20anak%20yang%20takut%20akan%20Tuhan!"
+                  href="https://wa.me/6280000000002?text=Syalom%20Ibu%20Jemaat%20Dummy%2003%2C%20Keluarga%20Besar%20GBI%20Baitani%20Sukabumi%20mengucapkan%20Selamat%20Ulang%20Tahun%20untuk%20Jemaat%20Dummy%2002%20yang%20ke-4.%20Kiranya%20Tuhan%20Yesus%20memberkati%2C%20tumbuh%20sehat%2C%20cerdas%2C%20dan%20menjadi%20anak%20yang%20takut%20akan%20Tuhan!"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -494,7 +494,7 @@ export default function PortalPastoralPage() {
                 <div className="flex items-center gap-2.5">
                   <span className="material-symbols-outlined text-[#785600] text-[22px]">elderly</span>
                   <div className="flex flex-col">
-                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Ibu Wiesye Mirnawati</span>
+                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 26 </span>
                     <span className="text-xs text-[#665d52]">Senior 2 • Genap 72 Tahun</span>
                   </div>
                 </div>
@@ -507,7 +507,7 @@ export default function PortalPastoralPage() {
                 <span className="text-[#665d52]">Status: Pelayanan Lansia Aktif</span>
                 <a
                   className="inline-flex items-center gap-1 text-[#785600] hover:underline font-bold"
-                  href="https://wa.me/?text=Syalom%20Ibu%20Wiesye%20Mirnawati%2C%20Gembala%20Sidang%20dan%20seluruh%20pengerja%20GBI%20Baitani%20Sukabumi%20mengucapkan%20selamat%20ulang%20tahun%20ke-72.%20Kiranya%20panjang%20umur%2C%20kekuatan%2C%20dan%20damai%20sejahtera%20Kristus%20senantiasa%20menyertai!"
+                  href="https://wa.me/?text=Syalom%20Ibu%20Jemaat%20Dummy%2026%2C%20Gembala%20Sidang%20dan%20seluruh%20pengerja%20GBI%20Baitani%20Sukabumi%20mengucapkan%20selamat%20ulang%20tahun%20ke-72.%20Kiranya%20panjang%20umur%2C%20kekuatan%2C%20dan%20damai%20sejahtera%20Kristus%20senantiasa%20menyertai!"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -523,7 +523,7 @@ export default function PortalPastoralPage() {
                 <div className="flex items-center gap-2.5">
                   <span className="material-symbols-outlined text-[#785600] text-[22px]">person</span>
                   <div className="flex flex-col">
-                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Bp. Eddy Mulyadi</span>
+                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 14</span>
                     <span className="text-xs text-[#665d52]">Dewasa Onsite • Genap 51 Tahun</span>
                   </div>
                 </div>
@@ -536,7 +536,7 @@ export default function PortalPastoralPage() {
                 <span className="text-[#665d52]">Pelayan: Tim Mimbar &amp; Altar</span>
                 <a
                   className="inline-flex items-center gap-1 text-[#785600] hover:underline font-bold"
-                  href="https://wa.me/?text=Syalom%20Bp.%20Eddy%2C%20selamat%20ulang%20tahun%20dari%20keluarga%20GBI%20Baitani."
+                  href="https://wa.me/?text=Syalom%20Jemaat%20Dummy%2014%2C%20selamat%20ulang%20tahun%20dari%20keluarga%20GBI%20Baitani."
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -552,7 +552,7 @@ export default function PortalPastoralPage() {
                 <div className="flex items-center gap-2.5">
                   <span className="material-symbols-outlined text-[#785600] text-[22px]">school</span>
                   <div className="flex flex-col">
-                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Audrey Nathania</span>
+                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 279</span>
                     <span className="text-xs text-[#665d52]">Kelas Madya • Genap 11 Tahun</span>
                   </div>
                 </div>
@@ -562,10 +562,10 @@ export default function PortalPastoralPage() {
                 </div>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-[#eae1d9] text-xs">
-                <span className="text-[#665d52]">Ortu: Bp. Samuel Tanudjaja</span>
+                <span className="text-[#665d52]">Ortu: Jemaat Dummy 280</span>
                 <a
                   className="inline-flex items-center gap-1 text-[#785600] hover:underline font-bold"
-                  href="https://wa.me/?text=Syalom%20Bapak%20Samuel%2C%20selamat%20ulang%20tahun%20untuk%20Audrey%20Nathania..."
+                  href="https://wa.me/?text=Syalom%20Bapak%20Jemaat%20Dummy%2C%20selamat%20ulang%20tahun%20untuk%20Jemaat%20Dummy%20279..."
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -681,7 +681,7 @@ export default function PortalPastoralPage() {
                 </div>
                 <div className="flex items-center gap-2 mb-2">
                   <span className="material-symbols-outlined text-[#785600] text-[20px]">diversity_1</span>
-                  <h3 className="font-title-sm text-sm text-[#1f1b16] font-bold">Sdri. Mery</h3>
+                  <h3 className="font-title-sm text-sm text-[#1f1b16] font-bold">Jemaat Dummy 313</h3>
                   <span className="text-xs text-[#665d52]">(Komisi Pemuda)</span>
                 </div>
                 <p className="font-body-sm text-xs text-[#4e4637] leading-relaxed">
@@ -716,7 +716,7 @@ export default function PortalPastoralPage() {
                 </div>
                 <div className="flex items-center gap-2 mb-2">
                   <span className="material-symbols-outlined text-[#785600] text-[20px]">volunteer_activism</span>
-                  <h3 className="font-title-sm text-sm text-[#1f1b16] font-bold">Ibu Susan &amp; Tim Lansia</h3>
+                  <h3 className="font-title-sm text-sm text-[#1f1b16] font-bold">Jemaat Dummy 23&amp; Tim Lansia</h3>
                   <span className="text-xs text-[#665d52]">(Diakonia Sosial)</span>
                 </div>
                 <p className="font-body-sm text-xs text-[#4e4637] leading-relaxed">
@@ -857,7 +857,7 @@ export default function PortalPastoralPage() {
                   required
                   value={scheduleName}
                   onChange={(e) => setScheduleName(e.target.value)}
-                  placeholder="Contoh: Ibu Tan Bok Nio / Kel. Bpk S"
+                  placeholder="Contoh: Jemaat Dummy 01 / Kel. Bpk S"
                   className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                 />
               </div>
@@ -890,11 +890,11 @@ export default function PortalPastoralPage() {
                   onChange={(e) => setScheduleMinister(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                 >
-                  <option>Pdt. Kristianto, M.Th. (Gembala Sidang)</option>
-                  <option>Pdt. Hendi Gunawan</option>
-                  <option>Diaken Bp. Thio Jan Fung</option>
-                  <option>Diaken Bp. Hendra</option>
-                  <option>Ibu Susan (Tim Diakonia Lansia)</option>
+                  <option>Pdt. Dummy, M.Th. (Gembala Sidang)</option>
+                  <option>Jemaat Dummy 25 </option>
+                  <option>Diaken Jemaat Dummy 15</option>
+                  <option>Diaken Jemaat Dummy 27</option>
+                  <option>Jemaat Dummy 23 (Tim Diakonia Lansia)</option>
                 </select>
               </div>
 

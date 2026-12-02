@@ -35,7 +35,7 @@ export default function PortalDashboardPage() {
       present: 4,
       target: 4,
       ratio: '100%',
-      teachers: 'Pricilia Putri, Ibu Merla',
+      teachers: 'Jemaat Dummy 10, Jemaat Dummy 03',
       contactNote: '(Kontak: Wali)',
       offering: '—',
       badgeColor: 'bg-green-100 text-green-800',
@@ -47,7 +47,7 @@ export default function PortalDashboardPage() {
       present: 8,
       target: 9,
       ratio: '89%',
-      teachers: 'Cheren Masria, Ibu Sandrawati',
+      teachers: 'Jemaat Dummy 04, Jemaat Dummy 05',
       contactNote: '',
       offering: 'Rp 185.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -59,7 +59,7 @@ export default function PortalDashboardPage() {
       present: 10,
       target: 11,
       ratio: '91%',
-      teachers: 'Sdri. Lily, Ibu Susi',
+      teachers: 'Jemaat Dummy 08, Jemaat Dummy 09',
       contactNote: '',
       offering: 'Rp 210.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -71,7 +71,7 @@ export default function PortalDashboardPage() {
       present: 5,
       target: 5,
       ratio: '100%',
-      teachers: 'Ibu Mexy, Tri Lestari',
+      teachers: 'Jemaat Dummy 16, Jemaat Dummy 17',
       contactNote: '',
       offering: 'Rp 165.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -83,7 +83,7 @@ export default function PortalDashboardPage() {
       present: 11,
       target: 13,
       ratio: '85%',
-      teachers: 'Ibu Fung Jie',
+      teachers: 'Jemaat Dummy 18',
       contactNote: '',
       offering: 'Rp 290.000',
       badgeColor: 'bg-amber-100 text-amber-900',
@@ -95,7 +95,7 @@ export default function PortalDashboardPage() {
       present: 7,
       target: 8,
       ratio: '88%',
-      teachers: 'Ibu Febiola Sara Ardi',
+      teachers: 'Jemaat Dummy 19',
       contactNote: '',
       offering: 'Rp 240.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -107,7 +107,7 @@ export default function PortalDashboardPage() {
       present: 8,
       target: 10,
       ratio: '80%',
-      teachers: 'Bp. Daniel Dean, Mery Christina',
+      teachers: 'Jemaat Dummy 20, Jemaat Dummy 21',
       contactNote: '',
       offering: 'Rp 310.000',
       badgeColor: 'bg-amber-100 text-amber-900',
@@ -119,7 +119,7 @@ export default function PortalDashboardPage() {
       present: 14,
       target: 15,
       ratio: '93%',
-      teachers: 'Pdt. Kristianto, Bp. Eddy Mulyadi',
+      teachers: 'Pdt. Dummy, Jemaat Dummy 14',
       contactNote: '',
       offering: 'Rp 640.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -131,7 +131,7 @@ export default function PortalDashboardPage() {
       present: 5,
       target: 5,
       ratio: '100%',
-      teachers: 'Bp. Eddy (OL), Pdt. Salim',
+      teachers: 'Jemaat Dummy 14 (OL), Pdt. Jemaat Dummy 22',
       contactNote: '',
       offering: 'Transfer QRIS',
       badgeColor: 'bg-green-100 text-green-800',
@@ -143,7 +143,7 @@ export default function PortalDashboardPage() {
       present: 12,
       target: 14,
       ratio: '86%',
-      teachers: 'Ibu Susan Sudarma, Ibu Tenny',
+      teachers: 'Jemaat Dummy 23, Jemaat Dummy 24',
       contactNote: '',
       offering: 'Rp 520.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -155,7 +155,7 @@ export default function PortalDashboardPage() {
       present: 29,
       target: 33,
       ratio: '88%',
-      teachers: 'Pdt. Hendi, Ibu Wiesye, Bp. Thio Jan Fung',
+      teachers: 'Jemaat Dummy 25, Jemaat Dummy 26, Jemaat Dummy 15',
       contactNote: '',
       offering: 'Rp 860.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -174,7 +174,7 @@ export default function PortalDashboardPage() {
               <span>Ruang Kerja Gembala Sidang &amp; Tata Usaha Gereja</span>
             </div>
             <h1 className="font-headline-lg text-2xl md:text-3xl text-[#785600] tracking-tight font-bold">
-              Shalom dalam Kasih Kristus, {user?.nama || 'Pdt. Kristianto, M.Th.'} &amp; Tim Sekretariat
+              Shalom dalam Kasih Kristus, {user?.nama || 'Pdt. Dummy, M.Th.'} &amp; Tim Sekretariat
             </h1>
             <p className="font-body-md text-xs sm:text-sm text-[#665d52] leading-relaxed">
               Minggu, 18 Oktober 2026 <span className="text-[#785600] font-bold">✦</span> Sensus Aktif Triwulan IV:{' '}
@@ -356,9 +356,9 @@ export default function PortalDashboardPage() {
                 </div>
                 <p className="font-body-sm text-xs text-[#665d52] mt-1 leading-normal">
                   3 Jemaat Lansia absen 3 minggu berturut-turut:{' '}
-                  <strong className="text-[#1f1b16]">Ibu Tan Bok Nio (87 th)</strong>,{' '}
-                  <strong className="text-[#1f1b16]">Bp. Herry (71 th)</strong>, dan{' '}
-                  <strong className="text-[#1f1b16]">Ibu Suryani (69 th)</strong>. Jadwalkan lawatan tim diaken &amp; pastoral minggu ini.
+                  <strong className="text-[#1f1b16]">Jemaat Dummy 01 (87 th)</strong>,{' '}
+                  <strong className="text-[#1f1b16]">Jemaat Dummy 12 (71 th)</strong>, dan{' '}
+                  <strong className="text-[#1f1b16]">Jemaat Dummy 13 (69 th)</strong>. Jadwalkan lawatan tim diaken &amp; pastoral minggu ini.
                 </p>
               </div>
             </div>
@@ -529,11 +529,11 @@ export default function PortalDashboardPage() {
             </p>
 
             <div className="flex flex-col gap-3">
-              {/* Member 1: Ibu Wiesye */}
+              {/* Member 1: Jemaat Dummy 26 */}
               <div className="p-3.5 rounded-xl bg-[#fbf2ea] flex flex-col gap-2.5 border border-[#eae1d9]">
                 <div className="flex items-start justify-between">
                   <div>
-                    <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Ibu Wiesye Mirnawati</h4>
+                    <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Jemaat Dummy 26 </h4>
                     <span className="font-body-sm text-[11px] text-[#665d52]">Senior 2 (Lansia) • HUT ke-72</span>
                   </div>
                   <span className="px-2 py-0.5 rounded bg-white text-[#785600] font-label-sm text-xs font-semibold border border-[#eae1d9]">
@@ -541,7 +541,7 @@ export default function PortalDashboardPage() {
                   </span>
                 </div>
                 <a
-                  href="https://wa.me/?text=Shalom%20Ibu%20Wiesye%20Mirnawati,%20Selamat%20Ulang%20Tahun%20ke-72.%20Tuhan%20Yesus%20memberkati%20senantiasa."
+                  href="https://wa.me/?text=Shalom%20Ibu%20Jemaat%20Dummy%2026,%20Selamat%20Ulang%20Tahun%20ke-72.%20Tuhan%20Yesus%20memberkati%20senantiasa."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-emerald-700 text-white font-label-sm text-xs hover:bg-emerald-800 transition-colors shadow-xs"
@@ -551,10 +551,10 @@ export default function PortalDashboardPage() {
                 </a>
               </div>
 
-              {/* Member 2: Audrey Nathania */}
+              {/* Member 2: Jemaat Dummy 279 */}
               <div className="p-3.5 rounded-xl bg-[#fbf2ea] flex items-center justify-between border border-[#eae1d9]">
                 <div className="flex flex-col">
-                  <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Audrey Nathania</h4>
+                  <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Jemaat Dummy 279</h4>
                   <span className="font-body-sm text-[11px] text-[#665d52]">Kelas Madya • HUT ke-11</span>
                 </div>
                 <span className="px-2 py-0.5 rounded bg-white text-[#665d52] font-label-sm text-xs border border-[#eae1d9]">
@@ -562,10 +562,10 @@ export default function PortalDashboardPage() {
                 </span>
               </div>
 
-              {/* Member 3: Axel Danilla Susilo */}
+              {/* Member 3: Jemaat Dummy 02 */}
               <div className="p-3.5 rounded-xl bg-[#fbf2ea] flex items-center justify-between border border-[#eae1d9]">
                 <div className="flex flex-col">
-                  <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Axel Danilla Susilo</h4>
+                  <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Jemaat Dummy 02</h4>
                   <span className="font-body-sm text-[11px] text-[#665d52]">Kelas Indria • HUT ke-4</span>
                 </div>
                 <span className="px-2 py-0.5 rounded bg-white text-[#665d52] font-label-sm text-xs border border-[#eae1d9]">
@@ -616,7 +616,7 @@ export default function PortalDashboardPage() {
                   <span className="text-[10px] text-[#665d52]">Kemarin</span>
                 </div>
                 <p className="font-body-sm text-xs text-[#1f1b16]">
-                  <strong>Sdri. Cheren</strong> — Mohon doa untuk ujian kelulusan &amp; komitmen melayani anak Sekolah Minggu.
+                  <strong>Jemaat Dummy 04</strong> — Mohon doa untuk ujian kelulusan &amp; komitmen melayani anak Sekolah Minggu.
                 </p>
               </div>
 
@@ -629,7 +629,7 @@ export default function PortalDashboardPage() {
                   <span className="text-[10px] text-[#665d52]">Jumat</span>
                 </div>
                 <p className="font-body-sm text-xs text-[#1f1b16]">
-                  <strong>Bpk. Eddy</strong> — Ucapan syukur pemulihan kesehatan keluarga &amp; kelancaran usaha sembako.
+                  <strong>Jemaat Dummy 14</strong> — Ucapan syukur pemulihan kesehatan keluarga &amp; kelancaran usaha sembako.
                 </p>
               </div>
             </div>

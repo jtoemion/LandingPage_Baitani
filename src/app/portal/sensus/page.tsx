@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { JEMAAT_MASTER, JemaatMember } from '@/data/jemaatData';
+import { JEMAAT_DUMMY } from '@/data/jemaatDummyData';
+import type { JemaatMember } from '@/data/jemaatData';
 
 export default function PortalSensusPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -10,12 +11,9 @@ export default function PortalSensusPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 12;
 
-  // Selected member for detail drawer (default to Axel Danilla Susilo JMT-0008)
+  // Selected member for detail drawer (default ke baris dummy pertama)
   const defaultSelected = useMemo(() => {
-    return (
-      JEMAAT_MASTER.find((j) => j.id === 'JMT-0008') ||
-      JEMAAT_MASTER[0]
-    );
+    return JEMAAT_DUMMY[0];
   }, []);
 
   const [selectedMember, setSelectedMember] = useState<JemaatMember>(defaultSelected);
@@ -31,7 +29,7 @@ export default function PortalSensusPage() {
   const [newPhone, setNewPhone] = useState('');
   const [newWali, setNewWali] = useState('');
 
-  const [membersList, setMembersList] = useState<JemaatMember[]>(JEMAAT_MASTER);
+  const [membersList, setMembersList] = useState<JemaatMember[]>(JEMAAT_DUMMY);
 
   const showNotification = (msg: string) => {
     setToastMsg(msg);
@@ -317,7 +315,7 @@ export default function PortalSensusPage() {
             {[
               { id: 'all', label: 'Semua (11 Kelas)' },
               { id: 'Indria', label: 'Indria (4-6 Thn)' },
-              { id: 'Pratama', label: 'Pratama' },
+              { id: 'Pratama', label: 'Gabungan Pratama' },
               { id: 'Madya', label: 'Madya' },
               { id: 'Dewasa', label: 'Dewasa Onsite' },
               { id: 'Senior', label: 'Senior 1 & 2' },
@@ -572,13 +570,13 @@ export default function PortalSensusPage() {
                 <div className="flex items-center justify-between">
                   <span className="text-[#665d52]">Kepala Keluarga / Wali:</span>
                   <span className="font-bold text-[#1f1b16]">
-                    {selectedMember.nama_wali || 'Ibu Merla Saputra'}
+                    {selectedMember.nama_wali || 'Jemaat Dummy 03'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-[#665d52]">WhatsApp Akun Induk:</span>
                   <span className="font-bold text-[#785600]">
-                    {selectedMember.hp_wali || selectedMember.no_hp || '0812-1458-2962'}
+                    {selectedMember.hp_wali || selectedMember.no_hp || '0800-0000-0010'}
                   </span>
                 </div>
               </div>
@@ -628,7 +626,7 @@ export default function PortalSensusPage() {
               </button>
               <div className="grid grid-cols-2 gap-2">
                 <a
-                  href={`https://wa.me/62${(selectedMember.hp_wali || selectedMember.no_hp || '081295859490').replace(/\D/g, '')}?text=Syalom%20dari%20GBI%20Baitani%20Sukabumi.`}
+                  href={`https://wa.me/62${(selectedMember.hp_wali || selectedMember.no_hp || '08000000010').replace(/\D/g, '').replace(/^0/, '')}?text=Syalom%20dari%20GBI%20Baitani%20Sukabumi.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="py-2 px-2 rounded-xl bg-[#fbf2ea] text-[#1f1b16] text-xs font-semibold flex items-center justify-center gap-1 hover:bg-[#f6ece4] border border-[#d2c5b2] transition-colors"
@@ -711,7 +709,7 @@ export default function PortalSensusPage() {
                   required
                   value={newFullName}
                   onChange={(e) => setNewFullName(e.target.value)}
-                  placeholder="Contoh: Jonathan Kevin Santoso"
+                  placeholder="Contoh: Jemaat Dummy 297"
                   className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                 />
               </div>
@@ -723,7 +721,7 @@ export default function PortalSensusPage() {
                     type="text"
                     value={newNickName}
                     onChange={(e) => setNewNickName(e.target.value)}
-                    placeholder="Contoh: Kevin"
+                    placeholder="Contoh: Jemaat Dummy 297"
                     className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                   />
                 </div>

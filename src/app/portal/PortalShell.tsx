@@ -11,8 +11,7 @@ const emptySubscribe = () => () => {};
 export default function PortalShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, switchRole, demoProfiles, logout } = usePortalAuth();
-  const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
+  const { user, isLoadingAuth, logout } = usePortalAuth();
   const [searchQuery, setSearchQuery] = useState('');
 
   // Hydration-safe client detection (canonical React 18/19 pattern)
@@ -46,7 +45,7 @@ export default function PortalShell({ children }: { children: React.ReactNode })
   }
 
   // Consistent SSR & Hydration loading view (eliminates hydration mismatch)
-  if (!isClient || !user) {
+  if (!isClient || isLoadingAuth || !user) {
     return (
       <div className="min-h-screen bg-[#fff8f3] flex flex-col items-center justify-center p-6 text-center">
         <div className="w-10 h-10 border-3 border-[#785600] border-t-transparent rounded-full animate-spin mb-4" />
@@ -127,88 +126,28 @@ export default function PortalShell({ children }: { children: React.ReactNode })
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#785600] border-2 border-white"></span>
             </button>
 
-            {/* User Chip & Role Switcher Menu */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
-                className="flex items-center gap-2.5 py-1 px-2.5 rounded-full bg-[#fbf2ea] hover:bg-[#f0e7de] border border-[#d2c5b2]/60 transition-all text-left"
-              >
-                <div className="w-8 h-8 rounded-full bg-[#785600] text-white font-bold flex items-center justify-center text-xs shadow-xs">
-                  {user?.nama ? user.nama.slice(0, 2).toUpperCase() : 'PK'}
-                </div>
-                <div className="hidden sm:flex flex-col">
-                  <span className="font-label-md text-xs text-[#1f1b16] font-semibold leading-tight max-w-[130px] truncate">
-                    {user?.nama || 'Pdt. Kristianto'}
-                  </span>
-                  <span className="text-[10px] text-[#785600] font-medium leading-none">
-                    {user?.title || user?.role || 'Gembala Sidang'}
-                  </span>
-                </div>
-                <span className="material-symbols-outlined text-[16px] text-[#807666]">
-                  {isRoleDropdownOpen ? 'expand_less' : 'expand_more'}
+            {/* User Chip */}
+            <div className="flex items-center gap-2.5 py-1 px-2.5 rounded-full bg-[#fbf2ea] border border-[#d2c5b2]/60">
+              <div className="w-8 h-8 rounded-full bg-[#785600] text-white font-bold flex items-center justify-center text-xs shadow-xs">
+                {user?.nama ? user.nama.slice(0, 2).toUpperCase() : 'PK'}
+              </div>
+              <div className="hidden sm:flex flex-col">
+                <span className="font-label-md text-xs text-[#1f1b16] font-semibold leading-tight max-w-[130px] truncate">
+                  {user?.nama}
                 </span>
-              </button>
-
-              {/* Dropdown Menu */}
-              {isRoleDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-[#d2c5b2] p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                  <div className="px-3 py-2 border-b border-[#eae1d9] mb-1">
-                    <p className="text-[10px] font-bold text-[#807666] uppercase tracking-wider">
-                      Simulasi Peran / Role Switcher
-                    </p>
-                    <p className="text-xs text-[#1f1b16] font-semibold mt-0.5 truncate">
-                      {user?.nama} ({user?.role})
-                    </p>
-                  </div>
-
-                  <div className="space-y-1">
-                    {demoProfiles.map((p) => {
-                      const isCurrent = user?.id === p.id;
-                      return (
-                        <button
-                          key={p.key}
-                          type="button"
-                          onClick={() => {
-                            switchRole(p.key);
-                            setIsRoleDropdownOpen(false);
-                          }}
-                          className={`w-full flex items-center justify-between p-2 rounded-lg text-left text-xs transition-colors ${
-                            isCurrent
-                              ? 'bg-[#ffdea5]/40 text-[#5a4000] font-bold'
-                              : 'hover:bg-[#fbf2ea] text-[#1f1b16]'
-                          }`}
-                        >
-                          <div className="flex flex-col">
-                            <span className="font-semibold">{p.nama}</span>
-                            <span className="text-[10px] text-[#665d52]">{p.title}</span>
-                          </div>
-                          {isCurrent && (
-                            <span className="material-symbols-outlined text-[16px] text-[#785600]">
-                              check
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="mt-2 pt-2 border-t border-[#eae1d9] flex items-center justify-between px-1">
-                    <Link
-                      href="/portal/login"
-                      onClick={() => {
-                        logout();
-                        setIsRoleDropdownOpen(false);
-                      }}
-                      className="text-xs text-rose-700 hover:text-rose-900 font-medium flex items-center gap-1 py-1"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">logout</span>
-                      <span>Keluar Akun</span>
-                    </Link>
-                    <span className="text-[10px] text-[#807666]">Sensus 2026</span>
-                  </div>
-                </div>
-              )}
+                <span className="text-[10px] text-[#785600] font-medium leading-none">
+                  {user?.title || user?.role}
+                </span>
+              </div>
+              <Link
+                href="/portal/login"
+                onClick={logout}
+                className="p-1 rounded-full text-[#665d52] hover:bg-[#f6ece4] hover:text-rose-700 transition-colors"
+                title="Keluar Akun"
+                aria-label="Keluar Akun"
+              >
+                <span className="material-symbols-outlined text-[18px]">logout</span>
+              </Link>
             </div>
           </div>
         </div>

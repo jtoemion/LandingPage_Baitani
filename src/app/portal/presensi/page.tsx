@@ -27,100 +27,100 @@ export default function PortalPresensiPage() {
   const [roster, setRoster] = useState<PupilAttendance[]>([
     {
       id: 'JMT-0008',
-      name: 'Axel Danilla Susilo',
-      nickname: 'Axel',
+      name: 'Jemaat Dummy 02',
+      nickname: 'Dummy',
       age: '4 Thn',
-      birthDate: '29-10-2022',
-      parent: 'Ibu Merla',
-      contact: '0812-1458-2962',
+      birthDate: '01-01-2020',
+      parent: 'Jemaat Dummy 03',
+      contact: '0800-0000-0010',
       status: 'Hadir',
       note: 'Datang tepat waktu & ceria',
     },
     {
       id: 'JMT-0009',
-      name: 'Azka Pratama Tarigan',
-      nickname: 'Azka',
+      name: 'Jemaat Dummy 11',
+      nickname: 'Dummy',
       age: '5 Thn',
       birthDate: '01-01-2021',
-      parent: 'Bp. Tarigan',
-      contact: '0812-8534-xxxx',
+      parent: 'Jemaat Dummy',
+      contact: '0800-0000-0023',
       status: 'Hadir',
       note: 'Hadir bersama adik',
     },
     {
       id: 'JMT-0010',
-      name: 'Benneth Evander Samuel',
-      nickname: 'Benneth',
+      name: 'Jemaat Dummy 109',
+      nickname: 'Jemaat Dummy 271',
       age: '6 Thn',
       birthDate: '15-09-2021',
-      parent: 'Ibu Evita',
-      contact: '0895-3830-xxxx',
+      parent: 'Jemaat Dummy 44',
+      contact: '0800-0000-0011',
       status: 'Sakit',
       note: 'Demam sejak Jumat (Sudah didoakan di kelas)',
     },
     {
       id: 'JMT-0011',
-      name: 'Clarissa Elvira Liu',
-      nickname: 'Clarissa',
+      name: 'Jemaat Dummy 157',
+      nickname: 'Jemaat Dummy 255',
       age: '5 Thn',
       birthDate: '26-02-2021',
-      parent: 'Ibu Liu',
-      contact: '0812-8686-xxxx',
+      parent: 'Jemaat Dummy',
+      contact: '0800-0000-0012',
       status: 'Hadir',
-      note: 'Membawa teman baru (Jonathan Christian)',
+      note: 'Membawa teman baru (Jemaat Dummy)',
     },
     {
       id: 'JMT-0012',
-      name: 'Doretta Serenity Xaviera',
-      nickname: 'Doretta',
+      name: 'Jemaat Dummy 76',
+      nickname: 'Jemaat Dummy 266',
       age: '4 Thn',
       birthDate: '19-01-2022',
-      parent: 'Ibu Xaviera',
-      contact: '0858-6162-xxxx',
+      parent: 'Jemaat Dummy',
+      contact: '0800-0000-0013',
       status: 'Hadir',
       note: 'Aktif menyanyi dan mewarnai',
     },
     {
       id: 'JMT-0013',
-      name: 'Eleanor Joycelin Kuncoro',
-      nickname: 'Eleanor',
+      name: 'Jemaat Dummy 71',
+      nickname: 'Jemaat Dummy 267',
       age: '6 Thn',
       birthDate: '06-12-2019',
-      parent: 'Ibu Kuncoro',
-      contact: '0877-6053-xxxx',
+      parent: 'Jemaat Dummy',
+      contact: '0800-0000-0014',
       status: 'Hadir',
       note: 'Hadir lengkap ayat hafalan',
     },
     {
       id: 'JMT-0014',
-      name: 'Josie Eleanor Kristiawan',
-      nickname: 'Josie',
+      name: 'Jemaat Dummy 74',
+      nickname: 'Jemaat Dummy 301',
       age: '5 Thn',
       birthDate: '06-09-2021',
-      parent: 'Ibu Kristiawan',
-      contact: '0857-9300-xxxx',
+      parent: 'Jemaat Dummy',
+      contact: '0800-0000-0015',
       status: 'Hadir',
       note: 'Diantar keluarga',
     },
     {
       id: 'JMT-0015',
-      name: 'Luke Manuel Firmansyah',
-      nickname: 'Luke',
+      name: 'Jemaat Dummy 108',
+      nickname: 'Jemaat Dummy 311',
       age: '5 Thn',
       birthDate: '08-12-2020',
-      parent: 'Bp. Firmansyah',
-      contact: '0896-8277-xxxx',
+      parent: 'Jemaat Dummy',
+      contact: '0800-0000-0016',
       status: 'Hadir',
-      note: 'Datang bersama kakak kelas Pratama',
+      note: 'Datang bersama kakak kelas Jemaat Dummy',
     },
     {
       id: 'JMT-0016',
-      name: 'Wilhelmina Rylie Areyta',
-      nickname: 'Wilhelmina',
+      name: 'Jemaat Dummy 82',
+      nickname: 'Jemaat Dummy 247',
       age: '4 Thn',
       birthDate: '01-10-2022',
-      parent: 'Ibu Areyta',
-      contact: '0811-1118-xxxx',
+      parent: 'Jemaat Dummy',
+      contact: '0800-0000-0017',
       status: 'Izin',
       note: 'Acara keluarga di Bogor',
     },
@@ -132,7 +132,7 @@ export default function PortalPresensiPage() {
       group: 'sm',
       code: 'KAT-01',
       title: 'Kelas Asuhan (0–3 th)',
-      teachers: 'Guru: Pricilia Putri, Ibu Merla, Yessy Susanto',
+      teachers: 'Guru: Jemaat Dummy 10, Jemaat Dummy 03, Jemaat Dummy 06',
       ratio: '100% Hadir',
       presentCount: '4 Terdaftar (4 Hadir)',
       offering: 'Rp 80.000',
@@ -142,7 +142,7 @@ export default function PortalPresensiPage() {
       group: 'sm',
       code: 'KAT-02',
       title: 'Kelas Indria (4–6 th)',
-      teachers: 'Guru: Cheren Masria, Ibu Sandrawati, Bp. Natanael',
+      teachers: 'Guru: Jemaat Dummy 04, Jemaat Dummy 05, Jemaat Dummy 07',
       ratio: '89% Hadir',
       presentCount: '9 Murid (8 Hadir, 1 Sakit)',
       offering: 'Rp 185.000',
@@ -152,7 +152,7 @@ export default function PortalPresensiPage() {
       group: 'sm',
       code: 'KAT-03',
       title: 'Gabungan Pratama (7–9 th)',
-      teachers: 'Guru: Laudia Siwalette (Sdri. Lily), Ibu Susi Mulyani',
+      teachers: 'Guru: Jemaat Dummy 08, Jemaat Dummy 09',
       ratio: '91% Hadir',
       presentCount: '11 Murid (10 Hadir, 1 Izin)',
       offering: 'Rp 210.000',
@@ -162,7 +162,7 @@ export default function PortalPresensiPage() {
       group: 'sm',
       code: 'KAT-04',
       title: 'Kelas Madya (10–12 th)',
-      teachers: 'Guru: Mexy Juliana (Ibu Mexy), Tri Lestari',
+      teachers: 'Guru: Jemaat Dummy 16, Jemaat Dummy 17',
       ratio: '100% Hadir',
       presentCount: '5 Murid (5 Hadir)',
       offering: 'Rp 165.000',
@@ -172,7 +172,7 @@ export default function PortalPresensiPage() {
       group: 'youth',
       code: 'KAT-05',
       title: 'Tunas Muda (13–15 th)',
-      teachers: 'Guru: Ibu Fung Jie',
+      teachers: 'Guru: Jemaat Dummy 18',
       ratio: '85% Hadir',
       presentCount: '13 Murid (11 Hadir, 2 Sakit)',
       offering: 'Rp 290.000',
@@ -182,7 +182,7 @@ export default function PortalPresensiPage() {
       group: 'youth',
       code: 'KAT-06',
       title: 'Remaja PKRB (16–19 th)',
-      teachers: 'Guru: Ibu Febiola Sara Ardi',
+      teachers: 'Guru: Jemaat Dummy 19',
       ratio: '88% Hadir',
       presentCount: '8 Remaja (7 Hadir, 1 Izin)',
       offering: 'Rp 240.000',
@@ -192,7 +192,7 @@ export default function PortalPresensiPage() {
       group: 'youth',
       code: 'KAT-07',
       title: 'Pemuda PKMB (20–29 th)',
-      teachers: 'Guru: Bp. Daniel Dean Darmawan, Mery Christina',
+      teachers: 'Guru: Jemaat Dummy 20, Jemaat Dummy 21',
       ratio: '80% Hadir',
       presentCount: '10 Pemuda (8 Hadir, 2 Alpa)',
       offering: 'Rp 350.000',
@@ -202,7 +202,7 @@ export default function PortalPresensiPage() {
       group: 'adult',
       code: 'KAT-08',
       title: 'Dewasa Onsite (30–55 th)',
-      teachers: 'Koord: Pdt. Kristianto, Bp. Eddy Mulyadi',
+      teachers: 'Koord: Pdt. Dummy, Jemaat Dummy 14',
       ratio: '93% Hadir',
       presentCount: '15 Jemaat (14 Hadir, 1 Sakit)',
       offering: 'Rp 680.000',
@@ -212,7 +212,7 @@ export default function PortalPresensiPage() {
       group: 'adult',
       code: 'KAT-09',
       title: 'Dewasa Online (30–55 th)',
-      teachers: 'Fasilitator: Pdt. Salim Bastaman (OL)',
+      teachers: 'Fasilitator: Pdt. Jemaat Dummy 22 (OL)',
       ratio: 'Zoom/Live',
       presentCount: '5 Jemaat (100% Interaktif)',
       offering: 'Digital Transfer',
@@ -222,7 +222,7 @@ export default function PortalPresensiPage() {
       group: 'senior',
       code: 'KAT-10',
       title: 'Senior 1 Pra-Lansia (56–67 th)',
-      teachers: 'Pendamping: Ibu Susan Sudarma, Ibu Tenny',
+      teachers: 'Pendamping: Jemaat Dummy 23, Jemaat Dummy 24',
       ratio: '86% Hadir',
       presentCount: '14 Jemaat (12 Hadir, 2 Sakit)',
       offering: 'Rp 520.000',
@@ -232,7 +232,7 @@ export default function PortalPresensiPage() {
       group: 'senior',
       code: 'KAT-11',
       title: 'Senior 2 Lansia/Opa-Oma (68+ th)',
-      teachers: 'Pendamping: Pdt. Hendi, Ibu Wiesye, Bp. Thio Jan Fung',
+      teachers: 'Pendamping: Jemaat Dummy 25, Jemaat Dummy 26, Jemaat Dummy 15',
       ratio: '88% Hadir',
       presentCount: '33 Jemaat (29 Hadir, 3 Sakit, 1 Alpa)',
       offering: 'Rp 700.000',
@@ -608,7 +608,7 @@ export default function PortalPresensiPage() {
                       <td className="py-3 px-4">
                         <div className="font-medium text-[#1f1b16]">{pupil.parent}</div>
                         <a
-                          href={`https://wa.me/62${pupil.contact.replace(/\D/g, '')}`}
+                          href={`https://wa.me/62${pupil.contact.replace(/\D/g, '').replace(/^0/, '')}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-[#785600] hover:underline text-[11px] inline-flex items-center gap-0.5"
@@ -656,7 +656,7 @@ export default function PortalPresensiPage() {
           <div className="p-4 bg-[#fbf2ea] border-t border-[#eae1d9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-[#665d52]">
               <span>
-                Guru Bertugas: <strong>Cheren Masria, Ibu Sandrawati, Bp. Natanael</strong>
+                Guru Bertugas: <strong>Jemaat Dummy 04, Jemaat Dummy 05, Jemaat Dummy 07</strong>
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -694,7 +694,7 @@ export default function PortalPresensiPage() {
                 JC
               </div>
               <div>
-                <h4 className="text-sm font-bold text-[#1f1b16] leading-tight">Jonathan Christian</h4>
+                <h4 className="text-sm font-bold text-[#1f1b16] leading-tight">Jemaat Dummy</h4>
                 <p className="text-xs text-[#665d52]">Usia: 5 Tahun (Sekolah Minggu)</p>
               </div>
             </div>
@@ -702,7 +702,7 @@ export default function PortalPresensiPage() {
             <div className="bg-[#fbf2ea] rounded-xl p-3 space-y-1.5 mb-3 text-xs border border-[#eae1d9]">
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">Diantar oleh:</span>
-                <span className="font-semibold text-[#1f1b16]">Doretta Xaviera</span>
+                <span className="font-semibold text-[#1f1b16]">Jemaat Dummy 266</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">Hubungan:</span>
@@ -710,12 +710,12 @@ export default function PortalPresensiPage() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">Orang Tua:</span>
-                <span className="text-[#1f1b16]">Bp. Anton Christian</span>
+                <span className="text-[#1f1b16]">Jemaat Dummy 124</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">No. HP Wali:</span>
-                <a className="text-[#785600] font-semibold hover:underline" href="tel:081911223344">
-                  0819-1122-3344
+                <a className="text-[#785600] font-semibold hover:underline" href="tel:0800-0000-0010">
+                  0800-0000-0010
                 </a>
               </div>
             </div>
@@ -737,7 +737,7 @@ export default function PortalPresensiPage() {
             <div className="pt-2 flex flex-col gap-2">
               <div className="flex items-center justify-between text-xs text-[#665d52]">
                 <span>PIC Follow-up:</span>
-                <strong className="text-[#1f1b16]">Sdri. Cheren Masria</strong>
+                <strong className="text-[#1f1b16]">Jemaat Dummy 04</strong>
               </div>
               <button
                 type="button"
@@ -784,7 +784,7 @@ export default function PortalPresensiPage() {
           <div className="flex flex-wrap items-center gap-3">
             <div className="text-right hidden sm:block">
               <span className="text-[11px] text-[#665d52] block">Petugas Penerima:</span>
-              <span className="text-xs font-bold text-[#1f1b16]">Ibu Evita (Sekretaris / Bendahara)</span>
+              <span className="text-xs font-bold text-[#1f1b16]">Jemaat Dummy 44 (Sekretaris / Bendahara)</span>
             </div>
             <button
               type="button"
