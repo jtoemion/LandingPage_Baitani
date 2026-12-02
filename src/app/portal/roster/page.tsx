@@ -30,7 +30,7 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-02',
-      name: 'Jemaat Dummy 26 Mirnawati',
+      name: 'Jemaat Dummy 26 ',
       role: 'Liturgis / Pemimpin Pujian (WL)',
       roleGroup: 'mimbar',
       confirmed: true,
@@ -44,7 +44,7 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-04',
-      name: 'Jemaat Dummy 14 & Jemaat Dummy 15',
+      name: 'Jemaat Dummy 14& Jemaat Dummy 15',
       role: 'Pelayan Meja Perjamuan Kudus',
       roleGroup: 'mimbar',
       confirmed: true,
@@ -82,7 +82,7 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-09',
-      name: 'Jemaat Dummy 08 & Jemaat Dummy 04',
+      name: 'Jemaat Dummy 08& Jemaat Dummy 04',
       role: 'Tim Singers / Backing Vocal',
       roleGroup: 'music',
       confirmed: true,
@@ -115,7 +115,7 @@ export default function PortalRosterPage() {
     // Usher
     {
       id: 'S-13',
-      name: 'Jemaat Dummy 23 & Jemaat Dummy 24',
+      name: 'Jemaat Dummy 23& Jemaat Dummy 24',
       role: 'Pintu Masuk Utama & Salam',
       roleGroup: 'usher',
       confirmed: true,
@@ -129,7 +129,7 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-15',
-      name: 'Jemaat Dummy 18 & Jemaat Dummy 16',
+      name: 'Jemaat Dummy 18& Jemaat Dummy 16',
       role: 'Petugas Kolekte & Kantong',
       roleGroup: 'usher',
       confirmed: true,

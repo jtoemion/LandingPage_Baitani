@@ -42,7 +42,7 @@ export default function PortalPastoralPage() {
       time: '16:00 WIB',
       name: 'Ibu Gouw Giok Lan',
       location: 'Rumah Tinggal • Jl. Otista No. 12',
-      team: 'Pdt. Dummy, M.Th. & Diaken Bp. Hendra',
+      team: 'Pdt. Dummy, M.Th. & Diaken Bp. Jemaat Dummy 27',
       summary: 'Doa penguatan pasca masa duka 40 hari. Keadaan keluarga tabah dan aktif mengikuti ibadah streaming.',
       status: 'Perjamuan Bulan Depan',
       badgeClass: 'bg-[#f6ece4] text-[#1f1b16]',
@@ -53,7 +53,7 @@ export default function PortalPastoralPage() {
       time: '10:30 WIB',
       name: 'Bp. Theodorus Lie',
       location: 'RS Hermina Sukabumi • Ruang 304',
-      team: 'Jemaat Dummy 25 Gunawan & Ibu Susan',
+      team: 'Jemaat Dummy 25& Ibu Jemaat Dummy 23',
       summary: 'Doa pengurapan minyak sebelum tindakan katarak mata kanan. Operasi berjalan lancar keesokan harinya.',
       status: 'Sudah Pulang ke Rumah',
       badgeClass: 'bg-[#ffdea5]/50 text-[#785600]',
@@ -64,7 +64,7 @@ export default function PortalPastoralPage() {
       time: '14:15 WIB',
       name: 'Keluarga Bp. Andreas Halim',
       location: 'Kediaman • Cikole, Sukabumi',
-      team: 'Diaken Jemaat Dummy 15 & Tim Pembina Pemuda',
+      team: 'Diaken Jemaat Dummy 15& Tim Pembina Pemuda',
       summary: 'Persekutuan doa pentahbisan tempat usaha baru keluarga (Toko Roti & Kue Berkat). Doa syukur bersama.',
       status: 'Selesai Lengkap',
       badgeClass: 'bg-[#f6ece4] text-[#665d52]',
@@ -478,7 +478,7 @@ export default function PortalPastoralPage() {
                 <span className="text-[#665d52]">Ortu: Jemaat Dummy 03 (0800-0000-0010)</span>
                 <a
                   className="inline-flex items-center gap-1 text-[#785600] hover:underline font-bold"
-                  href="https://wa.me/6280000000002?text=Syalom%20Ibu%20Jemaat Dummy 03%2C%20Keluarga%20Besar%20GBI%20Baitani%20Sukabumi%20mengucapkan%20Selamat%20Ulang%20Tahun%20untuk%20Jemaat%20Dummy%2002%20yang%20ke-4.%20Kiranya%20Tuhan%20Yesus%20memberkati%2C%20tumbuh%20sehat%2C%20cerdas%2C%20dan%20menjadi%20anak%20yang%20takut%20akan%20Tuhan!"
+                  href="https://wa.me/6280000000002?text=Syalom%20Ibu%20Jemaat%20Dummy%2003%2C%20Keluarga%20Besar%20GBI%20Baitani%20Sukabumi%20mengucapkan%20Selamat%20Ulang%20Tahun%20untuk%20Jemaat%20Dummy%2002%20yang%20ke-4.%20Kiranya%20Tuhan%20Yesus%20memberkati%2C%20tumbuh%20sehat%2C%20cerdas%2C%20dan%20menjadi%20anak%20yang%20takut%20akan%20Tuhan!"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -494,7 +494,7 @@ export default function PortalPastoralPage() {
                 <div className="flex items-center gap-2.5">
                   <span className="material-symbols-outlined text-[#785600] text-[22px]">elderly</span>
                   <div className="flex flex-col">
-                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 26 Mirnawati</span>
+                    <span className="font-title-sm text-sm font-bold text-[#1f1b16]">Jemaat Dummy 26 </span>
                     <span className="text-xs text-[#665d52]">Senior 2 • Genap 72 Tahun</span>
                   </div>
                 </div>
@@ -507,7 +507,7 @@ export default function PortalPastoralPage() {
                 <span className="text-[#665d52]">Status: Pelayanan Lansia Aktif</span>
                 <a
                   className="inline-flex items-center gap-1 text-[#785600] hover:underline font-bold"
-                  href="https://wa.me/?text=Syalom%20Ibu%20Jemaat Dummy 26%20Mirnawati%2C%20Gembala%20Sidang%20dan%20seluruh%20pengerja%20GBI%20Baitani%20Sukabumi%20mengucapkan%20selamat%20ulang%20tahun%20ke-72.%20Kiranya%20panjang%20umur%2C%20kekuatan%2C%20dan%20damai%20sejahtera%20Kristus%20senantiasa%20menyertai!"
+                  href="https://wa.me/?text=Syalom%20Ibu%20Jemaat%20Dummy%2026%20Mirnawati%2C%20Gembala%20Sidang%20dan%20seluruh%20pengerja%20GBI%20Baitani%20Sukabumi%20mengucapkan%20selamat%20ulang%20tahun%20ke-72.%20Kiranya%20panjang%20umur%2C%20kekuatan%2C%20dan%20damai%20sejahtera%20Kristus%20senantiasa%20menyertai!"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -716,7 +716,7 @@ export default function PortalPastoralPage() {
                 </div>
                 <div className="flex items-center gap-2 mb-2">
                   <span className="material-symbols-outlined text-[#785600] text-[20px]">volunteer_activism</span>
-                  <h3 className="font-title-sm text-sm text-[#1f1b16] font-bold">Ibu Susan &amp; Tim Lansia</h3>
+                  <h3 className="font-title-sm text-sm text-[#1f1b16] font-bold">Ibu Jemaat Dummy 23&amp; Tim Lansia</h3>
                   <span className="text-xs text-[#665d52]">(Diakonia Sosial)</span>
                 </div>
                 <p className="font-body-sm text-xs text-[#4e4637] leading-relaxed">
@@ -891,10 +891,10 @@ export default function PortalPastoralPage() {
                   className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                 >
                   <option>Pdt. Dummy, M.Th. (Gembala Sidang)</option>
-                  <option>Jemaat Dummy 25 Gunawan</option>
+                  <option>Jemaat Dummy 25 </option>
                   <option>Diaken Jemaat Dummy 15</option>
-                  <option>Diaken Bp. Hendra</option>
-                  <option>Ibu Susan (Tim Diakonia Lansia)</option>
+                  <option>Diaken Bp. Jemaat Dummy 27</option>
+                  <option>Ibu Jemaat Dummy 23 (Tim Diakonia Lansia)</option>
                 </select>
               </div>
 
