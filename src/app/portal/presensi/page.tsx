@@ -151,7 +151,7 @@ export default function PortalPresensiPage() {
       id: 'KAT-03',
       group: 'sm',
       code: 'KAT-03',
-      title: 'Gabungan Jemaat Dummy (7–9 th)',
+      title: 'Gabungan Pratama (7–9 th)',
       teachers: 'Guru: Jemaat Dummy 08, Jemaat Dummy 09',
       ratio: '91% Hadir',
       presentCount: '11 Murid (10 Hadir, 1 Izin)',

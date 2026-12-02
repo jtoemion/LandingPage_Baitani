@@ -54,7 +54,7 @@ export default function PortalDashboardPage() {
     },
     {
       code: 'KAT-03',
-      name: 'Gabungan Jemaat Dummy',
+      name: 'Gabungan Pratama',
       age: '7–9 thn',
       present: 10,
       target: 11,
