@@ -626,7 +626,7 @@ export default function PortalSensusPage() {
               </button>
               <div className="grid grid-cols-2 gap-2">
                 <a
-                  href={`https://wa.me/62${(selectedMember.hp_wali || selectedMember.no_hp || '081295859490').replace(/\D/g, '')}?text=Syalom%20dari%20GBI%20Baitani%20Sukabumi.`}
+                  href={`https://wa.me/62${(selectedMember.hp_wali || selectedMember.no_hp || '08000000010').replace(/\D/g, '').replace(/^0/, '')}?text=Syalom%20dari%20GBI%20Baitani%20Sukabumi.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="py-2 px-2 rounded-xl bg-[#fbf2ea] text-[#1f1b16] text-xs font-semibold flex items-center justify-center gap-1 hover:bg-[#f6ece4] border border-[#d2c5b2] transition-colors"
@@ -709,7 +709,7 @@ export default function PortalSensusPage() {
                   required
                   value={newFullName}
                   onChange={(e) => setNewFullName(e.target.value)}
-                  placeholder="Contoh: Jonathan Jemaat Dummy 297 Jemaat Dummy"
+                  placeholder="Contoh: Jemaat Dummy 297 Jemaat Dummy"
                   className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                 />
               </div>
@@ -748,7 +748,7 @@ export default function PortalSensusPage() {
                   >
                     <option value="Asuhan (0-3 Tahun)">Asuhan (0-3 Tahun)</option>
                     <option value="Indria (4-6 Tahun)">Indria (4-6 Tahun)</option>
-                    <option value="Gabungan Jemaat Dummy (7-9 Tahun)">Gabungan Jemaat Dummy (7-9 Tahun)</option>
+                    <option value="Gabungan Pratama (7-9 Tahun)">Gabungan Pratama (7-9 Tahun)</option>
                     <option value="Madya (10-12 Tahun)">Madya (10-12 Tahun)</option>
                     <option value="Tunas Muda (13-15 Tahun)">Tunas Muda (13-15 Tahun)</option>
                     <option value="Remaja (16-19 Tahun)">Remaja (16-19 Tahun)</option>

@@ -311,7 +311,7 @@ export default function PortalPastoralPage() {
                       Terakhir hadir: 27 September 2026 (Absen 4 Minggu Berturut)
                     </span>
                     <p className="text-xs text-[#4e4637] mt-1">
-                      <span className="font-bold text-[#1f1b16]">Catatan Kondisi:</span> Sakit lutut menahun &amp; mobilitas sangat terbatas. Membutuhkan kursi roda.
+                      <span className="font-bold text-[#1f1b16]">Catatan Kondisi:</span> Memerlukan perhatian khusus & bantuan pensiun.
                     </p>
                     <p className="text-[11px] text-[#665d52] flex items-center gap-1 mt-0.5">
                       <span className="material-symbols-outlined text-[14px]">location_on</span>
@@ -338,7 +338,7 @@ export default function PortalPastoralPage() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2] text-xs font-semibold transition-colors"
                 >
                   <span className="material-symbols-outlined text-[16px] text-emerald-700">chat</span>
-                  <span>Hubungi Anak: 0812-3344-xxxx</span>
+                  <span>Hubungi Anak: 80000000001</span>
                 </a>
               </div>
             </div>
@@ -475,7 +475,7 @@ export default function PortalPastoralPage() {
                 </div>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-[#eae1d9] text-xs">
-                <span className="text-[#665d52]">Ortu: Jemaat Dummy 03 (0800-0000-0010)</span>
+                <span className="text-[#665d52]">Ortu: Jemaat Dummy 03 (80000000002)</span>
                 <a
                   className="inline-flex items-center gap-1 text-[#785600] hover:underline font-bold"
                   href="https://wa.me/6280000000002?text=Syalom%20Ibu%20Jemaat%20Dummy%2003%2C%20Keluarga%20Besar%20GBI%20Baitani%20Sukabumi%20mengucapkan%20Selamat%20Ulang%20Tahun%20untuk%20Jemaat%20Dummy%2002%20yang%20ke-4.%20Kiranya%20Tuhan%20Yesus%20memberkati%2C%20tumbuh%20sehat%2C%20cerdas%2C%20dan%20menjadi%20anak%20yang%20takut%20akan%20Tuhan!"

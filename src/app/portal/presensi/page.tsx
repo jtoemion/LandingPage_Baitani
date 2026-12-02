@@ -43,7 +43,7 @@ export default function PortalPresensiPage() {
       age: '5 Thn',
       birthDate: '01-01-2021',
       parent: 'Jemaat Dummy',
-      contact: '0812-8534-xxxx',
+      contact: '0812-8534-1234',
       status: 'Hadir',
       note: 'Hadir bersama adik',
     },
@@ -54,7 +54,7 @@ export default function PortalPresensiPage() {
       age: '6 Thn',
       birthDate: '15-09-2021',
       parent: 'Jemaat Dummy 44',
-      contact: '0895-3830-xxxx',
+      contact: '0895-3830-5678',
       status: 'Sakit',
       note: 'Demam sejak Jumat (Sudah didoakan di kelas)',
     },
@@ -65,9 +65,9 @@ export default function PortalPresensiPage() {
       age: '5 Thn',
       birthDate: '26-02-2021',
       parent: 'Jemaat Dummy',
-      contact: '0812-8686-xxxx',
+      contact: '0812-8686-9012',
       status: 'Hadir',
-      note: 'Membawa teman baru (Jonathan Jemaat Dummy)',
+      note: 'Membawa teman baru (Jemaat Dummy)',
     },
     {
       id: 'JMT-0012',
@@ -76,7 +76,7 @@ export default function PortalPresensiPage() {
       age: '4 Thn',
       birthDate: '19-01-2022',
       parent: 'Jemaat Dummy',
-      contact: '0858-6162-xxxx',
+      contact: '0858-6162-3456',
       status: 'Hadir',
       note: 'Aktif menyanyi dan mewarnai',
     },
@@ -87,7 +87,7 @@ export default function PortalPresensiPage() {
       age: '6 Thn',
       birthDate: '06-12-2019',
       parent: 'Jemaat Dummy',
-      contact: '0877-6053-xxxx',
+      contact: '0877-6053-7890',
       status: 'Hadir',
       note: 'Hadir lengkap ayat hafalan',
     },
@@ -98,7 +98,7 @@ export default function PortalPresensiPage() {
       age: '5 Thn',
       birthDate: '06-09-2021',
       parent: 'Jemaat Dummy',
-      contact: '0857-9300-xxxx',
+      contact: '0857-9300-1234',
       status: 'Hadir',
       note: 'Diantar keluarga',
     },
@@ -109,7 +109,7 @@ export default function PortalPresensiPage() {
       age: '5 Thn',
       birthDate: '08-12-2020',
       parent: 'Jemaat Dummy',
-      contact: '0896-8277-xxxx',
+      contact: '0896-8277-5678',
       status: 'Hadir',
       note: 'Datang bersama kakak kelas Jemaat Dummy',
     },
@@ -120,7 +120,7 @@ export default function PortalPresensiPage() {
       age: '4 Thn',
       birthDate: '01-10-2022',
       parent: 'Jemaat Dummy',
-      contact: '0811-1118-xxxx',
+      contact: '0811-1118-9012',
       status: 'Izin',
       note: 'Acara keluarga di Bogor',
     },
@@ -608,7 +608,7 @@ export default function PortalPresensiPage() {
                       <td className="py-3 px-4">
                         <div className="font-medium text-[#1f1b16]">{pupil.parent}</div>
                         <a
-                          href={`https://wa.me/62${pupil.contact.replace(/\D/g, '')}`}
+                          href={`https://wa.me/62${pupil.contact.replace(/\D/g, '').replace(/^0/, '')}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-[#785600] hover:underline text-[11px] inline-flex items-center gap-0.5"
@@ -694,7 +694,7 @@ export default function PortalPresensiPage() {
                 JC
               </div>
               <div>
-                <h4 className="text-sm font-bold text-[#1f1b16] leading-tight">Jonathan Jemaat Dummy</h4>
+                <h4 className="text-sm font-bold text-[#1f1b16] leading-tight">Jemaat Dummy</h4>
                 <p className="text-xs text-[#665d52]">Usia: 5 Tahun (Sekolah Minggu)</p>
               </div>
             </div>

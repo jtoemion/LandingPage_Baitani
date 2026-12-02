@@ -146,7 +146,7 @@ export default function PortalLoginPage() {
                   required
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
-                  placeholder="812 1458 2962"
+                  placeholder="0812xxxx"
                   className="w-full pl-20 pr-4 py-2.5 bg-[#fbf2ea] rounded-xl font-body-md text-sm text-[#1f1b16] placeholder:text-[#807666] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#785600]/30 border border-transparent focus:border-[#d2c5b2] transition-all"
                 />
               </div>
@@ -261,7 +261,7 @@ export default function PortalLoginPage() {
             >
               <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
               <span className="font-label-md text-xs font-semibold text-emerald-800">
-                Hubungi Sekretariat Gereja (0812-9585-9490)
+                Hubungi Sekretariat Gereja (0800-0000-0010)
               </span>
               <span className="material-symbols-outlined text-[16px] text-emerald-700">chat</span>
             </a>

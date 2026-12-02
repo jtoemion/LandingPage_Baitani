@@ -37,7 +37,7 @@ export default function PortalDoaPage() {
       category: 'Kesehatan & Pemulihan Medis',
       stream: 'stream2',
       subgroup: 'Dewasa Onsite',
-      contact: '0812-9811-xxxx',
+      contact: '0812-9811-1234',
       date: '16 Oktober 2026',
       content:
         'Mohon doa penggembalaan untuk pemulihan pasca operasi pemasangan ring jantung di RSUD Syamsudin Sukabumi. Kiranya Tuhan memberi kekuatan dan damai sejahtera bagi keluarga.',
@@ -50,7 +50,7 @@ export default function PortalDoaPage() {
       category: 'Pelayanan & Studi Anak',
       stream: 'stream1',
       subgroup: 'Guru Indria',
-      contact: '0822-1015-xxxx',
+      contact: '0822-1015-5678',
       date: '15 Oktober 2026',
       content:
         'Mendoakan 9 anak di Kelas Indria agar bertumbuh dalam pengenalan akan Tuhan Yesus sejak dini, serta memohon hikmat bagi seluruh guru dalam membimbing kelas setiap Minggu.',
@@ -62,7 +62,7 @@ export default function PortalDoaPage() {
       category: 'Pekerjaan & Usaha',
       stream: 'stream1',
       subgroup: 'Dewasa Onsite',
-      contact: '0816-4421-xxxx',
+      contact: '0816-4421-9012',
       date: '14 Oktober 2026',
       content:
         'Ucapan syukur pemulihan kesehatan keluarga & kelancaran usaha sembako jemaat di Sukabumi. Kiranya menjadi berkat bagi sesama jemaat.',
@@ -74,7 +74,7 @@ export default function PortalDoaPage() {
       category: 'Keluarga & Anak',
       stream: 'stream1',
       subgroup: 'Senior 2',
-      contact: '0813-1102-xxxx',
+      contact: '0813-1102-3456',
       date: '12 Oktober 2026',
       content:
         'Mendoakan cucu dan anak yang sedang merantau bekerja di Jakarta. Kiranya senantiasa setia beribadah dan dijauhkan dari marabahaya.',
@@ -82,11 +82,11 @@ export default function PortalDoaPage() {
     },
     {
       id: 'DOA-105',
-      name: 'Keluarga Bpk. H',
+      name: 'Keluarga Dummy H',
       category: 'Pemulihan Luka Batin & Krisis',
       stream: 'stream2',
       subgroup: 'Dewasa',
-      contact: '0815-6677-xxxx',
+      contact: '0815-6677-7890',
       date: '10 Oktober 2026',
       content:
         'Bimbingan konseling pastoral pribadi menghadapi transisi hidup keluarga. Mohon topangan doa gembala secara berkala.',
@@ -483,7 +483,7 @@ export default function PortalDoaPage() {
                   <div className="pl-2 pt-1 flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-2">
                       <a
-                        href={`https://wa.me/62${prayer.contact.replace(/\D/g, '')}?text=Syalom,%20kami%20dari%20GBI%20Baitani%20ikut%20mendoakan%20pokok%20doa%20Anda.`}
+                        href={`https://wa.me/62${prayer.contact.replace(/\D/g, '').replace(/^0/, '')}?text=Syalom,%20kami%20dari%20GBI%20Baitani%20ikut%20mendoakan%20pokok%20doa%20Anda.`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-3 py-1.5 rounded-lg bg-[#fbf2ea] hover:bg-[#f6ece4] text-[#1f1b16] font-semibold flex items-center gap-1 border border-[#d2c5b2] transition-colors"
@@ -545,7 +545,7 @@ export default function PortalDoaPage() {
                   disabled={formAnonymous}
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  placeholder={formAnonymous ? 'Disembunyikan (Anonim)' : 'Contoh: Ibu Sandra / Kel. Bp. Rudi'}
+                  placeholder={formAnonymous ? 'Disembunyikan (Anonim)' : 'Contoh: Ibu Dummy / Kel. Bp. Rudi'}
                   className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600] disabled:opacity-50"
                 />
               </div>
