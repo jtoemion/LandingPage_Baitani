@@ -714,8 +714,8 @@ export default function PortalPresensiPage() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">No. HP Wali:</span>
-                <a className="text-[#785600] font-semibold hover:underline" href="tel:080000000010">
-                  0800-0000-0011
+                <a className="text-[#785600] font-semibold hover:underline" href="tel:0800-0000-0010">
+                  0800-0000-0010
                 </a>
               </div>
             </div>
