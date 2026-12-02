@@ -475,7 +475,7 @@ export default function PortalPastoralPage() {
                 </div>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-[#eae1d9] text-xs">
-                <span className="text-[#665d52]">Ortu: Jemaat Dummy 03 (0812-1458-2962)</span>
+                <span className="text-[#665d52]">Ortu: Jemaat Dummy 03 (0800-0000-0010)</span>
                 <a
                   className="inline-flex items-center gap-1 text-[#785600] hover:underline font-bold"
                   href="https://wa.me/6280000000002?text=Syalom%20Ibu%20Jemaat Dummy 03%2C%20Keluarga%20Besar%20GBI%20Baitani%20Sukabumi%20mengucapkan%20Selamat%20Ulang%20Tahun%20untuk%20Jemaat%20Dummy%2002%20yang%20ke-4.%20Kiranya%20Tuhan%20Yesus%20memberkati%2C%20tumbuh%20sehat%2C%20cerdas%2C%20dan%20menjadi%20anak%20yang%20takut%20akan%20Tuhan!"

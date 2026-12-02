@@ -28,17 +28,17 @@ export default function PortalPresensiPage() {
     {
       id: 'JMT-0008',
       name: 'Jemaat Dummy 02',
-      nickname: 'Axel',
+      nickname: 'Dummy',
       age: '4 Thn',
-      birthDate: '29-10-2022',
+      birthDate: '01-01-2020',
       parent: 'Jemaat Dummy 03',
-      contact: '0812-1458-2962',
+      contact: '0800-0000-0010',
       status: 'Hadir',
       note: 'Datang tepat waktu & ceria',
     },
     {
       id: 'JMT-0009',
-      name: 'Azka Pratama Tarigan',
+      name: 'Jemaat Dummy 11',
       nickname: 'Azka',
       age: '5 Thn',
       birthDate: '01-01-2021',
@@ -132,7 +132,7 @@ export default function PortalPresensiPage() {
       group: 'sm',
       code: 'KAT-01',
       title: 'Kelas Asuhan (0–3 th)',
-      teachers: 'Guru: Pricilia Putri, Jemaat Dummy 03, Jemaat Dummy 06',
+      teachers: 'Guru: Jemaat Dummy 10, Jemaat Dummy 03, Jemaat Dummy 06',
       ratio: '100% Hadir',
       presentCount: '4 Terdaftar (4 Hadir)',
       offering: 'Rp 80.000',
@@ -152,7 +152,7 @@ export default function PortalPresensiPage() {
       group: 'sm',
       code: 'KAT-03',
       title: 'Gabungan Pratama (7–9 th)',
-      teachers: 'Guru: Laudia Jemaat Dummy 08 (Sdri. Lily), Ibu Susi Mulyani',
+      teachers: 'Guru: Jemaat Dummy 08 Jemaat Dummy 08 (Sdri. Jemaat Dummy 08), Ibu Jemaat Dummy 09',
       ratio: '91% Hadir',
       presentCount: '11 Murid (10 Hadir, 1 Izin)',
       offering: 'Rp 210.000',
@@ -715,7 +715,7 @@ export default function PortalPresensiPage() {
               <div className="flex items-center justify-between">
                 <span className="text-[#665d52]">No. HP Wali:</span>
                 <a className="text-[#785600] font-semibold hover:underline" href="tel:080000000010">
-                  0819-1122-3344
+                  0800-0000-0011
                 </a>
               </div>
             </div>

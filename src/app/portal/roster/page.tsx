@@ -99,7 +99,7 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-11',
-      name: 'Sdri. Pricilia',
+      name: 'Jemaat Dummy 10',
       role: 'Operator EasyWorship & Lirik',
       roleGroup: 'media',
       confirmed: true,

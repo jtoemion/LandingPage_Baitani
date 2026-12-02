@@ -576,7 +576,7 @@ export default function PortalSensusPage() {
                 <div className="flex items-center justify-between">
                   <span className="text-[#665d52]">WhatsApp Akun Induk:</span>
                   <span className="font-bold text-[#785600]">
-                    {selectedMember.hp_wali || selectedMember.no_hp || '0812-1458-2962'}
+                    {selectedMember.hp_wali || selectedMember.no_hp || '0800-0000-0010'}
                   </span>
                 </div>
               </div>
