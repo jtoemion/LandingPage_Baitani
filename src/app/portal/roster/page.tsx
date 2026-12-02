@@ -22,7 +22,7 @@ export default function PortalRosterPage() {
     // Mimbar
     {
       id: 'S-01',
-      name: 'Pdt. Kristianto, M.Th.',
+      name: 'Pdt. Dummy, M.Th.',
       role: 'Pengkhotbah / Firman Tuhan',
       roleGroup: 'mimbar',
       tag: 'Utama',
@@ -44,7 +44,7 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-04',
-      name: 'Bp. Eddy Mulyadi & Bp. Thio Jan Fung',
+      name: 'Jemaat Dummy 14 & Jemaat Dummy 15',
       role: 'Pelayan Meja Perjamuan Kudus',
       roleGroup: 'mimbar',
       confirmed: true,
@@ -82,7 +82,7 @@ export default function PortalRosterPage() {
     },
     {
       id: 'S-09',
-      name: 'Sdri. Jemaat Dummy 08 & Sdri. Jemaat Dummy 04',
+      name: 'Jemaat Dummy 08 & Jemaat Dummy 04',
       role: 'Tim Singers / Backing Vocal',
       roleGroup: 'music',
       confirmed: true,

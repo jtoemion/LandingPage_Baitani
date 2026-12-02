@@ -39,7 +39,7 @@ export default function PortalPresensiPage() {
     {
       id: 'JMT-0009',
       name: 'Jemaat Dummy 11',
-      nickname: 'Azka',
+      nickname: 'Dummy',
       age: '5 Thn',
       birthDate: '01-01-2021',
       parent: 'Bp. Tarigan',
@@ -152,7 +152,7 @@ export default function PortalPresensiPage() {
       group: 'sm',
       code: 'KAT-03',
       title: 'Gabungan Pratama (7–9 th)',
-      teachers: 'Guru: Jemaat Dummy 08 Jemaat Dummy 08 (Sdri. Jemaat Dummy 08), Ibu Jemaat Dummy 09',
+      teachers: 'Guru: Jemaat Dummy 08 (Jemaat Dummy 08), Jemaat Dummy 09',
       ratio: '91% Hadir',
       presentCount: '11 Murid (10 Hadir, 1 Izin)',
       offering: 'Rp 210.000',
@@ -202,7 +202,7 @@ export default function PortalPresensiPage() {
       group: 'adult',
       code: 'KAT-08',
       title: 'Dewasa Onsite (30–55 th)',
-      teachers: 'Koord: Pdt. Kristianto, Bp. Eddy Mulyadi',
+      teachers: 'Koord: Pdt. Dummy, Jemaat Dummy 14',
       ratio: '93% Hadir',
       presentCount: '15 Jemaat (14 Hadir, 1 Sakit)',
       offering: 'Rp 680.000',
@@ -232,7 +232,7 @@ export default function PortalPresensiPage() {
       group: 'senior',
       code: 'KAT-11',
       title: 'Senior 2 Lansia/Opa-Oma (68+ th)',
-      teachers: 'Pendamping: Pdt. Hendi, Ibu Wiesye, Bp. Thio Jan Fung',
+      teachers: 'Pendamping: Pdt. Hendi, Ibu Wiesye, Jemaat Dummy 15',
       ratio: '88% Hadir',
       presentCount: '33 Jemaat (29 Hadir, 3 Sakit, 1 Alpa)',
       offering: 'Rp 700.000',
@@ -737,7 +737,7 @@ export default function PortalPresensiPage() {
             <div className="pt-2 flex flex-col gap-2">
               <div className="flex items-center justify-between text-xs text-[#665d52]">
                 <span>PIC Follow-up:</span>
-                <strong className="text-[#1f1b16]">Sdri. Jemaat Dummy 04</strong>
+                <strong className="text-[#1f1b16]">Jemaat Dummy 04</strong>
               </div>
               <button
                 type="button"

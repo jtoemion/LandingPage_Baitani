@@ -46,7 +46,7 @@ export default function PortalDoaPage() {
     },
     {
       id: 'DOA-102',
-      name: 'Ibu Jemaat Dummy 04',
+      name: 'Jemaat Dummy 04',
       category: 'Pelayanan & Studi Anak',
       stream: 'stream1',
       subgroup: 'Guru Indria',
@@ -58,7 +58,7 @@ export default function PortalDoaPage() {
     },
     {
       id: 'DOA-103',
-      name: 'Bpk. Eddy Mulyadi',
+      name: 'Jemaat Dummy 14',
       category: 'Pekerjaan & Usaha',
       stream: 'stream1',
       subgroup: 'Dewasa Onsite',
@@ -296,7 +296,7 @@ export default function PortalDoaPage() {
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-[#1f1b16]">Stream 2: Khusus Pastoral Gembala Sidang</span>
                   </div>
-                  <span className="text-xs text-[#665d52]">Otoritas Eksklusif: Pdt. Kristianto, M.Th.</span>
+                  <span className="text-xs text-[#665d52]">Otoritas Eksklusif: Pdt. Dummy, M.Th.</span>
                 </div>
               </div>
               <span className="px-2 py-0.5 rounded-full bg-[#785600] text-white text-[10px] font-bold flex items-center gap-1">

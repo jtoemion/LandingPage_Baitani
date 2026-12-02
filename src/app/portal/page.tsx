@@ -59,7 +59,7 @@ export default function PortalDashboardPage() {
       present: 10,
       target: 11,
       ratio: '91%',
-      teachers: 'Sdri. Jemaat Dummy 08, Ibu Susi',
+      teachers: 'Jemaat Dummy 08, Jemaat Dummy 09',
       contactNote: '',
       offering: 'Rp 210.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -119,7 +119,7 @@ export default function PortalDashboardPage() {
       present: 14,
       target: 15,
       ratio: '93%',
-      teachers: 'Pdt. Kristianto, Bp. Eddy Mulyadi',
+      teachers: 'Pdt. Dummy, Jemaat Dummy 14',
       contactNote: '',
       offering: 'Rp 640.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -155,7 +155,7 @@ export default function PortalDashboardPage() {
       present: 29,
       target: 33,
       ratio: '88%',
-      teachers: 'Pdt. Hendi, Ibu Wiesye, Bp. Thio Jan Fung',
+      teachers: 'Pdt. Hendi, Ibu Wiesye, Jemaat Dummy 15',
       contactNote: '',
       offering: 'Rp 860.000',
       badgeColor: 'bg-green-100 text-green-800',
@@ -174,7 +174,7 @@ export default function PortalDashboardPage() {
               <span>Ruang Kerja Gembala Sidang &amp; Tata Usaha Gereja</span>
             </div>
             <h1 className="font-headline-lg text-2xl md:text-3xl text-[#785600] tracking-tight font-bold">
-              Shalom dalam Kasih Kristus, {user?.nama || 'Pdt. Kristianto, M.Th.'} &amp; Tim Sekretariat
+              Shalom dalam Kasih Kristus, {user?.nama || 'Pdt. Dummy, M.Th.'} &amp; Tim Sekretariat
             </h1>
             <p className="font-body-md text-xs sm:text-sm text-[#665d52] leading-relaxed">
               Minggu, 18 Oktober 2026 <span className="text-[#785600] font-bold">✦</span> Sensus Aktif Triwulan IV:{' '}
@@ -357,8 +357,8 @@ export default function PortalDashboardPage() {
                 <p className="font-body-sm text-xs text-[#665d52] mt-1 leading-normal">
                   3 Jemaat Lansia absen 3 minggu berturut-turut:{' '}
                   <strong className="text-[#1f1b16]">Jemaat Dummy 01 (87 th)</strong>,{' '}
-                  <strong className="text-[#1f1b16]">Bp. Herry (71 th)</strong>, dan{' '}
-                  <strong className="text-[#1f1b16]">Ibu Suryani (69 th)</strong>. Jadwalkan lawatan tim diaken &amp; pastoral minggu ini.
+                  <strong className="text-[#1f1b16]">Jemaat Dummy 12 (71 th)</strong>, dan{' '}
+                  <strong className="text-[#1f1b16]">Jemaat Dummy 13 (69 th)</strong>. Jadwalkan lawatan tim diaken &amp; pastoral minggu ini.
                 </p>
               </div>
             </div>
@@ -616,7 +616,7 @@ export default function PortalDashboardPage() {
                   <span className="text-[10px] text-[#665d52]">Kemarin</span>
                 </div>
                 <p className="font-body-sm text-xs text-[#1f1b16]">
-                  <strong>Sdri. Jemaat Dummy 04</strong> — Mohon doa untuk ujian kelulusan &amp; komitmen melayani anak Sekolah Minggu.
+                  <strong>Jemaat Dummy 04</strong> — Mohon doa untuk ujian kelulusan &amp; komitmen melayani anak Sekolah Minggu.
                 </p>
               </div>
 
