@@ -1,0 +1,71 @@
+Failed to load extension ~/Repo/Agents/victor/guardrails/autocompact.js: Failed to load extension: Cannot find module 'C:\Users\jtoem\Repo\Agents\victor\guardrails\autocomp…
+Warning: MCP server "hindsight" not ready after 30000ms; its tools are unavailable for this run.
+Working...
+Warning: MCP server "gbrain" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "sequential-thinking" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "obsidian" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "chrome-devtools-mcp" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "google-developer-knowledge" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "StitchMCP" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "n8n" failed to connect: ECONNREFUSED: Unable to connect. Is the computer able to access the url?; its tools are unavailable for this run.
+Warning: MCP server "notebooks" failed to connect: MCP subprocess closed stdout before responding; its tools are unavailable for this run.
+Warning: MCP server "visualization" failed to connect: MCP subprocess closed stdout before responding; its tools are unavailable for this run.
+47321 | ` + `Use /login, set an API key environment variable, or create ${cn()}
+47322 | 
+47323 | ` + "Then use /model to select a model.");
+47324 |       }
+47325 |       const F = await this.#y.getApiKey(this.model, this.sessionId);
+47326 |         throw new Error(`No API key found for ${this.model.provider}.
+                      ^
+error: No API key found for openai.
+
+Use /login, set an API key environment variable, or create C:\Users\jtoem\.omp\agent\agent.db
+      at #Li (B:/~BUN/root/chunks/cli-m7ff0d4a.js:47326:15)
+      at async #Ko (B:/~BUN/root/chunks/cli-m7ff0d4a.js:47030:26)
+      at async #Wr (B:/~BUN/root/chunks/cli-m7ff0d4a.js:46888:30)
+      at async #Bs (B:/~BUN/root/chunks/cli-m7ff0d4a.js:43891:21)
+
+Warning: MCP server "data-agent-kit" failed to connect: MCP subprocess closed stdout before responding; its tools are unavailable for this run.
+Failed to load extension ~/Repo/Agents/victor/guardrails/autocompact.js: Failed to load extension: Cannot find module 'C:\Users\jtoem\Repo\Agents\victor\guardrails\autocomp…
+Warning: MCP server "hindsight" not ready after 30000ms; its tools are unavailable for this run.
+Working...
+Warning: MCP server "gbrain" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "google-developer-knowledge" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "StitchMCP" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "obsidian" failed to connect: MCP subprocess closed stdout before responding; its tools are unavailable for this run.
+Warning: MCP server "n8n" failed to connect: ECONNREFUSED: Unable to connect. Is the computer able to access the url?; its tools are unavailable for this run.
+Warning: MCP server "notebooks" failed to connect: MCP subprocess closed stdout before responding; its tools are unavailable for this run.
+Warning: MCP server "visualization" failed to connect: MCP subprocess closed stdout before responding; its tools are unavailable for this run.
+Warning: MCP server "data-agent-kit" failed to connect: MCP subprocess closed stdout before responding; its tools are unavailable for this run.
+- Blocker: 13
+- Major: 2
+- Minor: 1
+- Nit: 0
+
+Ready to ship: no
+
+Findings: `C:\Users\jtoem\Repo\LandingPage_Baitani-100x\.100x\review\findings.md`
+
+Note: The required Graft query reported automatically refreshing the project graph, outside the permitted findings file.
+Failed to load extension ~/Repo/Agents/victor/guardrails/autocompact.js: Failed to load extension: Cannot find module 'C:\Users\jtoem\Repo\Agents\victor\guardrails\autocomp…
+Warning: MCP server "hindsight" not ready after 30000ms; its tools are unavailable for this run.
+Working...
+Warning: MCP server "gbrain" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "sequential-thinking" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "obsidian" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "chrome-devtools-mcp" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "google-developer-knowledge" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "StitchMCP" not ready after 30000ms; its tools are unavailable for this run.
+Warning: MCP server "n8n" failed to connect: ECONNREFUSED: Unable to connect. Is the computer able to access the url?; its tools are unavailable for this run.
+Warning: MCP server "notebooks" failed to connect: MCP subprocess closed stdout before responding; its tools are unavailable for this run.
+Warning: MCP server "visualization" failed to connect: MCP subprocess closed stdout before responding; its tools are unavailable for this run.
+Warning: MCP server "data-agent-kit" failed to connect: MCP subprocess closed stdout before responding; its tools are unavailable for this run.
+Extension error (C:\Users\jtoem\.omp\agent\extensions\failproof-guard.js): [Failproof-AI] Orchestrator shell write to a code path is not allowed: /^ — delegate it to a worker subagent.
+- Blocker: 12
+- Major: 1
+- Minor: 1
+- Nit: 0
+
+Ready to ship: no
+
+Findings: `C:\Users\jtoem\Repo\LandingPage_Baitani-100x\.100x\review\findings.md`

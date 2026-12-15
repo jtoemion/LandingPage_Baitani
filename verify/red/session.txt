@@ -1,0 +1,27 @@
+# made by 100x verify mutate
+# command: node verify/checks/session.ts
+# defect: src/lib/portal/session.ts:3 word: 'gbi_portal_session' becomes 'Gembala'
+# exit: 1
+# digest: ce8467be3a92ae69
+FAIL  session. a planted defect made the check fail at src/lib/portal/session.ts:3: word: 'gbi_portal_session' becomes 'Gembala' (exit 1)
+(node:23992) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/verify/checks/session.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <project>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok  signSession returns string with exactly one dot
+ok  roundtrip keeps uid and role, no extra claims
+ok  tampered payload byte → null
+ok  tampered signature → null
+ok  empty signature (body.) → null
+ok  undefined cookie → null
+ok  no dot → null
+ok  three parts → null
+ok  different secret → null
+ok  expired session (exp -1s) → null
+ok  live session (exp +60s) → accepted
+ok  PORTAL_SESSION_SECRET unset → signSession returns null
+ok  PORTAL_SESSION_SECRET unset → readSession returns null
+ok  signing same payload twice gives same string (deterministic)
+ok  role 'Admin' → null
+FAIL SESSION_COOKIE === gbi_portal_session — got: Gembala
+1 check(s) failed

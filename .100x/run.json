@@ -1,0 +1,14 @@
+{
+  "mustNotBreak": [
+    {
+      "kind": "screen-sizes",
+      "status": "pass",
+      "summary": "0 broken of 7100 elements across 15 viewports and 45 states"
+    },
+    {
+      "kind": "properties",
+      "status": "pass",
+      "summary": "4 properties hold in verify/ledger.tsv: session, roles, contract, privacy; each failed on a seeded defect"
+    }
+  ]
+}

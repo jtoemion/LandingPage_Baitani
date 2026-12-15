@@ -1,0 +1,91 @@
+$ node verify/checks/contract.ts
+mutate contract
+files scripts/mock-gas/server.mjs
+planted 50 of 432 possible edits (sampled, seed 1, at most 50).
+killed    28 (1 by a timeout). The check failed on a planted defect.
+survived  22. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     28 of 50 caught of the defects that ran, 56%. Without the 1 that only ran out of time: 27 of 50, 54%.
+
+survivors. Each is a defect the check did not notice.
+  scripts/mock-gas/server.mjs:23  condition: clean.startsWith('62') becomes true
+  scripts/mock-gas/server.mjs:23  number: 2 becomes 3
+  scripts/mock-gas/server.mjs:28  word: 'Content-Type' becomes '0'
+  scripts/mock-gas/server.mjs:42  compare: === becomes !==
+  scripts/mock-gas/server.mjs:65  logic: || becomes &&
+  scripts/mock-gas/server.mjs:67  logic: && becomes ||
+  scripts/mock-gas/server.mjs:72  condition: isGembala becomes false
+  scripts/mock-gas/server.mjs:86  condition: !j.tanggal_lahir becomes true
+  scripts/mock-gas/server.mjs:92  number: 60 becomes 61
+  scripts/mock-gas/server.mjs:94  condition: diffDays >= 0 && diffDays <= daysAhead becomes true
+  scripts/mock-gas/server.mjs:115  logic: || becomes &&
+  scripts/mock-gas/server.mjs:159  boolean: false becomes true
+  scripts/mock-gas/server.mjs:196  word: 'TMU-' becomes '0'
+  scripts/mock-gas/server.mjs:202  logic: || becomes &&
+  scripts/mock-gas/server.mjs:205  logic: || becomes &&
+  scripts/mock-gas/server.mjs:213  word: 'PSB-' becomes 'hex'
+  scripts/mock-gas/server.mjs:218  number: 0 becomes 1
+  scripts/mock-gas/server.mjs:227  number: 10 becomes 11
+  scripts/mock-gas/server.mjs:285  word: 'Gembala' becomes 'sha256'
+  scripts/mock-gas/server.mjs:291  logic: || becomes &&
+  scripts/mock-gas/server.mjs:297  arithmetic: + becomes -
+  scripts/mock-gas/server.mjs:349  number: 405 becomes 406
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    scripts/mock-gas/server.mjs:14  word: 'utf-8' becomes '62'. exit 1
+  killed    scripts/mock-gas/server.mjs:17  word: 'hex' becomes 'utf-8'. exit 1
+  survived  scripts/mock-gas/server.mjs:23  condition: clean.startsWith('62') becomes true
+  survived  scripts/mock-gas/server.mjs:23  number: 2 becomes 3
+  survived  scripts/mock-gas/server.mjs:28  word: 'Content-Type' becomes '0'
+  survived  scripts/mock-gas/server.mjs:42  compare: === becomes !==
+  survived  scripts/mock-gas/server.mjs:65  logic: || becomes &&
+  survived  scripts/mock-gas/server.mjs:67  logic: && becomes ||
+  survived  scripts/mock-gas/server.mjs:72  condition: isGembala becomes false
+  survived  scripts/mock-gas/server.mjs:86  condition: !j.tanggal_lahir becomes true
+  survived  scripts/mock-gas/server.mjs:92  number: 60 becomes 61
+  survived  scripts/mock-gas/server.mjs:94  condition: diffDays >= 0 && diffDays <= daysAhead becomes true
+  survived  scripts/mock-gas/server.mjs:115  logic: || becomes &&
+  killed    scripts/mock-gas/server.mjs:133  condition: user.pin_hash !== inputHash && user.pin_hash !== pin becomes true. exit 1
+  survived  scripts/mock-gas/server.mjs:159  boolean: false becomes true
+  survived  scripts/mock-gas/server.mjs:196  word: 'TMU-' becomes '0'
+  survived  scripts/mock-gas/server.mjs:202  logic: || becomes &&
+  survived  scripts/mock-gas/server.mjs:205  logic: || becomes &&
+  survived  scripts/mock-gas/server.mjs:213  word: 'PSB-' becomes 'hex'
+  survived  scripts/mock-gas/server.mjs:218  number: 0 becomes 1
+  survived  scripts/mock-gas/server.mjs:227  number: 10 becomes 11
+  killed    scripts/mock-gas/server.mjs:261  word: 'GET' becomes '62'. exit 1
+  killed    scripts/mock-gas/server.mjs:264  condition: action !== 'ping' && apiKey !== MOCK_GAS_KEY becomes true. exit 3221226505
+  killed    scripts/mock-gas/server.mjs:264  word: 'ping' becomes 'sha256'. exit 1
+  killed    scripts/mock-gas/server.mjs:264  word: 'ping' becomes '62'. exit 1
+  killed    scripts/mock-gas/server.mjs:272  word: 'getJemaat' becomes 'hex'. exit 1
+  killed    scripts/mock-gas/server.mjs:272  word: 'getJemaat' becomes '62'. exit 1
+  killed    scripts/mock-gas/server.mjs:275  word: 'getPresensi' becomes 'hex'. exit 1
+  killed    scripts/mock-gas/server.mjs:275  word: 'getPresensi' becomes '0'. exit 1
+  killed    scripts/mock-gas/server.mjs:281  word: 'getPersembahan' becomes 'local-dev-key'. exit 1
+  killed    scripts/mock-gas/server.mjs:281  word: 'getPersembahan' becomes '62'. exit 1
+  killed    scripts/mock-gas/server.mjs:284  word: 'getPokokDoa' becomes 'utf-8'. exit 1
+  survived  scripts/mock-gas/server.mjs:285  word: 'Gembala' becomes 'sha256'
+  killed    scripts/mock-gas/server.mjs:287  word: 'getRoster' becomes 'local-dev-key'. exit 1
+  killed    scripts/mock-gas/server.mjs:287  word: 'getRoster' becomes '62'. exit 1
+  killed    scripts/mock-gas/server.mjs:290  word: 'getBirthdays' becomes '62'. exit 3221226505
+  survived  scripts/mock-gas/server.mjs:291  logic: || becomes &&
+  survived  scripts/mock-gas/server.mjs:297  arithmetic: + becomes -
+  killed    scripts/mock-gas/server.mjs:303  word: 'data' becomes 'utf-8'. timed out after 36 s
+  killed    scripts/mock-gas/server.mjs:314  number: 401 becomes 402. exit 1
+  killed    scripts/mock-gas/server.mjs:318  logic: || becomes &&. exit 1
+  killed    scripts/mock-gas/server.mjs:321  word: 'authLogin' becomes 'hex'. exit 1
+  killed    scripts/mock-gas/server.mjs:321  word: 'authLogin' becomes '62'. exit 1
+  killed    scripts/mock-gas/server.mjs:327  word: 'submitPresensi' becomes 'local-dev-key'. exit 1
+  killed    scripts/mock-gas/server.mjs:327  word: 'submitPresensi' becomes 'utf-8'. exit 1
+  killed    scripts/mock-gas/server.mjs:327  word: 'submitPresensi' becomes '62'. exit 1
+  killed    scripts/mock-gas/server.mjs:330  word: 'submitTamu' becomes 'hex'. exit 1
+  killed    scripts/mock-gas/server.mjs:336  word: 'submitDoa' becomes 'utf-8'. exit 1
+  killed    scripts/mock-gas/server.mjs:339  word: 'confirmRoster' becomes '0'. exit 1
+  survived  scripts/mock-gas/server.mjs:349  number: 405 becomes 406

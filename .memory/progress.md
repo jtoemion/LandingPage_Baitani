@@ -1,0 +1,63 @@
+# Progress — Landing Page Baitani
+
+- [x] Initial Scaffolding (Next.js 16 + Tailwind CSS v4 + TypeScript)
+- [x] Component Primitives & Mock Data Models
+- [x] GMS Visual Overhaul & Interactive Hero Carousel
+- [x] Multi-Page Architecture (8 Dedicated Pages + Single-Page Homepage)
+- [x] Delegated UI Redesign & 3-Phase Anti-Slop Remediation:
+  - [x] Phase 1: Viewport & Token Hygiene (`min-h-dvh`, Cinzel & Plus Jakarta Sans)
+  - [x] Phase 2: Accessibility & WCAG AA Contrast (40%+ opacity, aria-labels, border-zinc-800)
+  - [x] Phase 3: Asymmetry, Rhythm & Token Hardening (0 arbitrary pixel units, tinted shadows, varied rhythm)
+- [x] Agent D Contract: Factual Content Cutover & Trust Integrity:
+  - [x] Identity: Gereja Baptis Indonesia Baitani, Sukabumi (Jl. R.E. Martadinata No. 86)
+  - [x] Ministry Terminology: KOI = Komunitas Iman
+  - [x] Leadership: Authentic Panitia Perancang 2025–2027 photo; purged fake pastoral bios
+  - [x] History & Age: HUT ke-63 (2026) & 1 Sept 1967 transparently cited from official Instagram
+  - [x] Forms & Inputs: Removed unbacked forms and mock success toasts
+  - [x] Agendas & Events: Cleaned unverified events (`eventsData.ts: []`)
+  - [x] Schedules & Hours: Cleaned unverified hours (`scheduleData.ts: []`) and renamed CTAs
+  - [x] Documentation & Testimonials: Purged stock photo documentation and fake testimonials
+  - [x] Official Pastoral Profile: Pdt. Kristianto & Ibu Mexy JT integrated with real photos and separated Panitia Perancang 2025–2027 section
+  - [x] Subagent Independent Verification: Verifier A (PASS) & Verifier B (PASS)
+- [x] Build Exit Code: 0 (11/11 static pages generated)
+- [x] ESLint: 0 errors
+- [x] Official Source Cutover & Historical Archives Integration (2026-10-18):
+  - [x] Canonical founding date: 1 September 1963 (58 charter signers) & HUT ke-63 (2026) "Disciple Maker"
+  - [x] Complete active schedules: Sunday 07.00 & 10.00 WIB, Wednesday Prayer 18.00 WIB, Seniors, Men, Women, Youth
+  - [x] 8 KOI groups directory published with coordinator Pdt. Hendi and privacy guard
+  - [x] Official ministry coordinators: Ibu Mexy, Sdri. Lily, Bpk. Ari, Pdt. Kristianto, Ibu Dhede
+  - [x] Giving channels (Cash, Bank Transfer, QRIS) with verification by Bp. Yulius (Treasurer)
+  - [x] Public secretariat contacts: WhatsApp 081295859490, email gerejabaitani232@gmail.com, hours Tue-Sun 08.00-16.00 WIB
+  - [x] 6-Era historical timeline & archival photo gallery (1963–2026) across `/tentang-kami` and `/sorotan`
+  - [x] Production build: Exit code 0 (11/11 static pages generated)
+  - [x] ESLint: 0 errors
+- [x] Visual Assets Overhaul & Authentic Photography Cutover (2026-10-18):
+  - [x] Ingested user photos: church exterior (`gedung-exterior.png`), kids group (`kids-ministry-group.png`), child praying (`kids-praying.jpg`)
+  - [x] Generated Warm-Sanctuary AI photos for `/gembala` cards (Bible on lectern, diakonia care)
+  - [x] Generated Warm-Sanctuary AI photos for Hero Carousel (sanctuary, prayer gathering, youth fellowship, KOI living room)
+  - [x] Ingested 6 authentic church WhatsApp photos: Diakonia (`diakonia-sembako.jpeg`, `diakonia-kegiatan.jpeg`), KOI (`koi-persekutuan.jpeg`), Youth & Kids (`youth-activity-1.jpeg`, `youth-activity-2.jpeg`), HUT ke-63 Ibadah Raya (`ibadah-raya.jpeg`)
+  - [x] 100% elimination of generic Unsplash placeholders across entire repository (0 remaining)
+  - [x] Ingested authentic Pemuridan photo: `pemuridan.jpeg` (Kelas Pendalaman Alkitab/Pemuridan bersama Ibu Mexy)
+  - [x] Ingested official GBI Baitani emblem logo: `logo-baitani.jpeg` and integrated into Navbar & Footer
+  - [x] Ingested congregation church facade photo: `acara-hero.jpeg` for `/acara` PageHero
+  - [x] Ingested 3 Mission Trip & Ministry photos: `mission-trip-1.jpeg`, `mission-trip-2.jpeg`, `mission-trip-3.jpeg`
+  - [x] Implemented interactive `AcaraActivitiesCarousel.tsx` featured in `/acara` center
+  - [x] Reinforced Delegation Protocol: Independent Verifier Subagent audit 100% PASS across 11 empirical criteria
+  - [x] Persembahan Card Header Enhancements: Attached compact small photo headers (`aspect-[16/9]` & `aspect-[16/10]`) on top of all 3 "Metode Persembahan Resmi" cards and all 4 "Dasar Memberi Bagi Tuhan" cards on `/persembahan`.
+  - [x] ESLint & Turbopack build: 0 errors, 0 warnings (11/11 static pages generated)
+- [x] Jemaat Portal & Factual Hardening (2026-10-19):
+  - [x] Official email updated to `gerejabaitani232@gmail.com`
+  - [x] Sunday schedule updated with Sekolah Minggu (08:30 WIB)
+  - [x] Multi-res RGBA `icon.png` & `favicon.ico` tab bar logo
+  - [x] Master Excel `GBI_Baitani_Database_Master.xlsx` generated with 151 jemaat and 127 user accounts across 7 tabs
+  - [x] Google Apps Script backend `Code.gs` and setup guide created
+  - [x] 7 Jemaat Portal modules implemented (`/portal/*`)
+  - [x] Hero carousel slide 1 updated to "RUMAH KASIH BAGI SETIAP JIWA"
+  - [x] Portal icon ligature display fixed with Google Fonts Material Symbols
+  - [x] Next.js hydration mismatch resolved via `useSyncExternalStore`
+  - [x] Portal public links hidden from Navbar and Footer for continued internal development
+  - [x] Production build: Exit code 0 (19/19 routes generated)
+  - [x] Merge & Publish to `master`: Merged `fitur-kamu` into `master` (commit `2979a4a`), validated with `npm run lint` (0 errors) and `npm run build` (exit code 0; 19/19 routes), and pushed to `origin/master`.
+
+## Master Cutover, Netlify CI/CD Secret Scan Resolution, Jemaat Portal Foundation, and Con... (2026-10-19)
+- [x] **Master Cutover, Netlify CI/CD Secret Scan Resolution, Jemaat Portal Foundation, and Con...** — - Master Branch Cutover: Clean fast-forward merge from `fitur-kamu` to `master` (commits `2979a4a`, `2d6a1b9`, `9b28103`, `16127eb`, `f7bf9ba`) and published to GitHub remote `origin/master`. - Production Build Verification: Next.js 16.3.6 (Turbopack) build verified with exit code 0; all 19 static routes compiled; ESLint 0 errors and 0 warnings. - Netlify CI/CD Secret Scanner Fix: Resolved Netlify Secrets Controller build failure (exit code 2) by creating `netlify.toml` with `SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_PORTAL_API_URL"`. - Jemaat Portal Stealth Mode: All navigation links to `/portal` hidden from public `Navbar.tsx` and `Footer.tsx` during development, while internal access remains active at `/portal/login` with 4 1-tap demo profiles. - Factual & Historical Hardening: Canonical email `gerejabaitani232@gmail.com` updated across code and Google Apps Script; Sunday schedule updated with Sekolah Minggu (08:30 WIB); 6-era historical timeline (1963-2026) verified with 58 charter signers. - Visual Assets & Branding: Converted official church emblem to multi-res RGBA `favicon.ico` and `icon.png`; replaced 100% of generic Unsplash placeholders with authentic church photos. - Master Database & Google Apps Script Backend: Generated 7-tab master workbook `GBI_Baitani_Database_Master.xlsx` (151 members, 127 families, 11 kategorial classes), CSV seeds, and `google-apps-script/Code.gs` backend. - Forensic Context Handoff: Generated comprehensive 6-section payload in `.docs/CONTEXT_HANDOFF.md` containing full schemas, sandboxed code, and 4 targeted diagnostic prompts.

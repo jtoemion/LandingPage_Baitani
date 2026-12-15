@@ -1,0 +1,8 @@
+{
+  "review": {
+    "grind": true
+  },
+  "polish": {
+    "passes": 1
+  }
+}

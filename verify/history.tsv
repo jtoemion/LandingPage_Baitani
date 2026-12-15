@@ -1,0 +1,121 @@
+ts	id	event	commit	hash	note	result
+2026-12-07T06:52:06Z	session	add	2cd978f	baeb9d162123ccde	HMAC session cookie sign/verify roundtrip preserves payload, rejects tampering, enforces expiry and valid roles	unchecked
+2026-12-07T06:52:12Z	roles	add	2cd978f	c3bd1715c29cb1c5	Role matrix READ_ROLES and WRITE_ROLES match CONTRACT.md: doa read Gembala only; sensus/stats read Gembala+Sekretariat; presensi/tamu/persembahan read +Guru; roster/birthdays all roles; roster write excludes Jemaat; doa/pin write all four	unchecked
+2026-12-07T06:52:18Z	contract	add	2cd978f	0eee53954897f5b5	Mock GAS server: ping keyless; all 13 other actions 401 without key; each of 14 actions returns success keys from Code.gs; authLogin valid PIN returns user with valid role; wrong PIN gives success:false; getSummaryStats.total_jemaat_terdata equals seed jemaat length	unchecked
+2026-12-07T06:52:22Z	session	run	2cd978f	baeb9d162123ccde	exit 0, 0.2 s	holds
+2026-12-07T06:52:22Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 0.2 s	holds
+2026-12-07T06:52:22Z	contract	run	2cd978f	0eee53954897f5b5	exit 0, 10.3 s	holds
+2026-12-07T06:52:47Z	session	mutate	2cd978f	baeb9d162123ccde	killed 23, survived 27, invalid 0. 50 planted of 214 possible, seed 1. Report in verify/mutation/session.txt	killed 23 of 50
+2026-12-07T06:53:09Z	roles	mutate	2cd978f	c3bd1715c29cb1c5	killed 35, survived 15, invalid 0. 50 planted of 364 possible, seed 1. Report in verify/mutation/roles.txt	killed 35 of 50
+2026-12-07T06:58:20Z	contract	mutate	2cd978f	0eee53954897f5b5	killed 28 (1 by a timeout), survived 22, invalid 0. 50 planted of 432 possible, seed 1. Report in verify/mutation/contract.txt	killed 28 of 50
+2026-12-07T06:58:30Z	session	sync	2cd978f	baeb9d162123ccde	All 15 session checks pass; mutate caught 23/50 defects (46%); red file shows SESSION_COOKIE check catches cookie name mutation	holds
+2026-12-07T06:58:35Z	roles	sync	2cd978f	c3bd1715c29cb1c5	All 32 role matrix checks pass; mutate caught 35/50 defects (70%); red file shows syntax error on invalid TypeScript catches malformed Record type	holds
+2026-12-07T06:58:43Z	contract	sync	2cd978f	0eee53954897f5b5	All 32 contract checks pass; mutate caught 28/50 defects (56%); red file shows server startup failure on invalid encoding catches seed.json read corruption	holds
+2026-12-07T06:58:48Z	session	run	2cd978f	baeb9d162123ccde	exit 0, 0.2 s	holds
+2026-12-07T06:58:48Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 0.2 s	holds
+2026-12-07T06:58:48Z	contract	run	2cd978f	0eee53954897f5b5	exit 0, 10.2 s	holds
+2026-12-07T07:51:13Z	session	run	2cd978f	baeb9d162123ccde	exit 1, 0.4 s	broken
+2026-12-07T07:51:14Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 1, 0.2 s	broken
+2026-12-07T07:51:14Z	contract	run	2cd978f	0eee53954897f5b5	exit 0, 10.3 s	holds
+2026-12-07T07:53:56Z	session	amend	2cd978f	baeb9d162123ccde	was {"property":"HMAC session cookie sign/verify roundtrip preserves payload, rejects tampering, enforces expiry and valid roles","covers":"src/lib/portal/session.ts","command":"node verify/checks/session.ts","level":"exhaustive"} evidence: TypeScript check files need tsx to run, not plain node	unchecked
+2026-12-07T07:54:02Z	roles	amend	2cd978f	c3bd1715c29cb1c5	was {"property":"Role matrix READ_ROLES and WRITE_ROLES match CONTRACT.md: doa read Gembala only; sensus/stats read Gembala+Sekretariat; presensi/tamu/persembahan read +Guru; roster/birthdays all roles; roster write excludes Jemaat; doa/pin write all four","covers":"src/lib/portal/roles.ts","command":"node verify/checks/roles.ts","level":"exhaustive"} evidence: TypeScript check files need tsx to run, not plain node	unchecked
+2026-12-07T07:54:19Z	session	run	2cd978f	baeb9d162123ccde	exit 0, 9.7 s	holds
+2026-12-07T07:54:35Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 6.6 s	holds
+2026-12-07T09:33:46Z	session	run	2cd978f	baeb9d162123ccde	exit 1, 7.1 s	broken
+2026-12-07T09:34:22Z	session	run	2cd978f	baeb9d162123ccde	exit 0, 7.2 s	holds
+2026-12-07T09:34:31Z	session	run	2cd978f	baeb9d162123ccde	exit 0, 7.3 s	holds
+2026-12-07T09:34:41Z	session	run	2cd978f	baeb9d162123ccde	exit 0, 7 s	holds
+2026-12-07T09:34:56Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 7.1 s	holds
+2026-12-07T09:35:06Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 8.5 s	holds
+2026-12-07T09:35:16Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 9 s	holds
+2026-12-07T09:35:52Z	session	mutate	2cd978f	baeb9d162123ccde	killed 1, survived 0, invalid 0. 1 planted of 214 possible, seed 1. Report in verify/mutation/session.txt	killed 1 of 1
+2026-12-07T09:36:20Z	roles	mutate	2cd978f	c3bd1715c29cb1c5	killed 1, survived 0, invalid 0. 1 planted of 364 possible, seed 1. Report in verify/mutation/roles.txt	killed 1 of 1
+2026-12-07T09:36:29Z	session	run	2cd978f	baeb9d162123ccde	exit 0, 7.6 s	holds
+2026-12-07T09:36:36Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 7.3 s	holds
+2026-12-07T09:36:43Z	contract	run	2cd978f	0eee53954897f5b5	exit 1, 11.4 s	broken
+2026-12-07T09:37:15Z	session	run	2cd978f	baeb9d162123ccde	exit 0, 7 s	holds
+2026-12-07T09:37:22Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 7.2 s	holds
+2026-12-07T09:37:29Z	contract	run	2cd978f	0eee53954897f5b5	exit 0, 10.3 s	holds
+2026-12-07T09:38:44Z	session	run	2cd978f	baeb9d162123ccde	exit 0, 7.1 s	holds
+2026-12-07T09:38:52Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 7.1 s	holds
+2026-12-07T09:38:59Z	contract	run	2cd978f	0eee53954897f5b5	exit 0, 10.3 s	holds
+2026-12-07T09:40:22Z	session	run	2cd978f	baeb9d162123ccde	exit 0, 7.8 s	holds
+2026-12-07T09:40:29Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 9.5 s	holds
+2026-12-07T09:40:39Z	contract	run	2cd978f	0eee53954897f5b5	exit 0, 10.5 s	holds
+2026-12-07T10:30:43Z	session	amend	2cd978f	baeb9d162123ccde	was {"property":"HMAC session cookie sign/verify roundtrip preserves payload, rejects tampering, enforces expiry and valid roles","covers":"src/lib/portal/session.ts","command":"npx tsx verify/checks/session.ts","level":"exhaustive"} evidence: check runs on plain node; tsx was an undeclared dependency	unchecked
+2026-12-07T10:30:56Z	roles	amend	2cd978f	c3bd1715c29cb1c5	was {"property":"Role matrix READ_ROLES and WRITE_ROLES match CONTRACT.md: doa read Gembala only; sensus/stats read Gembala+Sekretariat; presensi/tamu/persembahan read +Guru; roster/birthdays all roles; roster write excludes Jemaat; doa/pin write all four","covers":"src/lib/portal/roles.ts","command":"npx tsx verify/checks/roles.ts","level":"exhaustive"} evidence: check runs on plain node; tsx was an undeclared dependency	unchecked
+2026-12-07T10:46:36Z	session	run	2cd978f	baeb9d162123ccde	exit 0, 1 s	holds
+2026-12-07T10:46:37Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 1 s	holds
+2026-12-07T10:46:38Z	contract	run	2cd978f	1ae73a496f690298	exit 0, 11 s	holds
+2026-12-07T10:48:27Z	session	mutate	2cd978f	baeb9d162123ccde	killed 106, survived 108, invalid 0. 214 planted. Report in verify/mutation/session.txt	killed 106 of 214
+2026-12-07T10:50:07Z	roles	mutate	2cd978f	c3bd1715c29cb1c5	killed 215, survived 85, invalid 0. 300 planted of 364 possible, seed 1. Report in verify/mutation/roles.txt	killed 215 of 300
+2026-12-07T10:50:17Z	contract	sync	2cd978f	1ae73a496f690298	fixed server port handling to use env PORT	holds
+2026-12-07T10:50:26Z	session	run	2cd978f	baeb9d162123ccde	exit 0, 0.4 s	holds
+2026-12-07T10:50:26Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 0.5 s	holds
+2026-12-07T10:50:27Z	contract	run	2cd978f	1ae73a496f690298	exit 0, 10.4 s	holds
+2026-12-07T10:53:22Z	session	run	2cd978f	baeb9d162123ccde	exit 0, 0.5 s	holds
+2026-12-07T10:53:23Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 0.4 s	holds
+2026-12-07T10:53:23Z	contract	run	2cd978f	1ae73a496f690298	exit 0, 10.4 s	holds
+2026-12-07T13:06:00Z	privacy	add	2cd978f	a36e0b8539ad2526	No real PII (names, phones, NIKs from data/legacy) appears in any shipped file under src/, public/, .next/static/	unchecked
+2026-12-07T13:06:13Z	privacy	run	2cd978f	09905d41a601b1d0	exit 0, 1.8 s	holds
+2026-12-07T13:06:25Z	privacy	sync	2cd978f	09905d41a601b1d0	Clean run passes, planted test detected injected PII token	holds
+2026-12-07T13:30:27Z	session	run	2cd978f	df929dd911884f6d	exit 0, 0.3 s	holds
+2026-12-07T13:30:27Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 0.3 s	holds
+2026-12-07T13:30:27Z	contract	run	2cd978f	232c454c203cfa60	exit 0, 0.5 s	holds
+2026-12-07T13:30:28Z	privacy	run	2cd978f	26b907fad90a4f5f	exit 0, 0.9 s	holds
+2026-12-07T13:30:38Z	contract	amend	2cd978f	232c454c203cfa60	was {"property":"Mock GAS server: ping keyless; all 13 other actions 401 without key; each of 14 actions returns success keys from Code.gs; authLogin valid PIN returns user with valid role; wrong PIN gives success:false; getSummaryStats.total_jemaat_terdata equals seed jemaat length","covers":"scripts/mock-gas/server.mjs","command":"node verify/checks/contract.ts","level":"bounded"} evidence: contract check passes with 9 GET + 7 POST actions, Code.gs parses, birthday rollover works	unchecked
+2026-12-07T13:31:34Z	session	run	2cd978f	df929dd911884f6d	exit 0, 0.2 s	holds
+2026-12-07T13:31:35Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 0.2 s	holds
+2026-12-07T13:31:35Z	contract	run	2cd978f	232c454c203cfa60	exit 0, 0.5 s	holds
+2026-12-07T13:31:35Z	privacy	run	2cd978f	044b25a0f4d277ac	exit 0, 0.7 s	holds
+2026-12-07T13:33:58Z	privacy	run	2cd978f	6e40e24c39d9b069	exit 0, 0.7 s	holds
+2026-12-07T13:34:00Z	privacy	sync	2cd978f	6e40e24c39d9b069	Clean run passes, planted test detected injected PII token	holds
+2026-12-07T13:35:16Z	privacy	run	2cd978f	ca2d319ef35fc07c	exit 0, 1.9 s	holds
+2026-12-07T13:35:22Z	privacy	sync	2cd978f	ca2d319ef35fc07c	Clean run passes, planted test detected injected PII token	holds
+2026-12-07T14:16:10Z	session	run	2cd978f	758b21a6ca9fa826	exit 1, 0.3 s	broken
+2026-12-07T14:16:10Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 0.2 s	holds
+2026-12-07T14:16:11Z	contract	run	2cd978f	232c454c203cfa60	exit 0, 0.3 s	holds
+2026-12-07T14:16:11Z	privacy	run	2cd978f	2bb8c49f5f2e3745	exit 0, 0.6 s	holds
+2026-12-07T14:59:31Z	session	run	2cd978f	16f76f55cbbbca10	exit 0, 0.2 s	holds
+2026-12-07T14:59:31Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 0.3 s	holds
+2026-12-07T14:59:31Z	contract	run	2cd978f	232c454c203cfa60	exit 0, 0.5 s	holds
+2026-12-07T14:59:32Z	privacy	run	2cd978f	21f89378bdb6791d	exit 0, 0.9 s	holds
+2026-12-07T14:59:38Z	session	sync	2cd978f	16f76f55cbbbca10	isolated store via PORTAL_SESSION_STORE_PATH; 15 properties hold	holds
+2026-12-07T14:59:43Z	privacy	sync	2cd978f	21f89378bdb6791d	scan re-run on the current tree; counts only	holds
+2026-12-07T15:00:23Z	session	run	2cd978f	16f76f55cbbbca10	exit 0, 0.3 s	holds
+2026-12-07T15:00:23Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 0.3 s	holds
+2026-12-07T15:00:23Z	contract	run	2cd978f	232c454c203cfa60	exit 0, 0.6 s	holds
+2026-12-07T15:00:24Z	privacy	run	2cd978f	21f89378bdb6791d	exit 0, 0.9 s	holds
+2026-12-07T15:05:21Z	privacy	mutate	2cd978f	21f89378bdb6791d	killed 0, survived 300, invalid 0. 300 planted of 44525 possible, seed 1. Report in verify/mutation/privacy.txt	killed 0 of 300
+2026-12-07T15:05:21Z	session	run	2cd978f	16f76f55cbbbca10	exit 0, 0.3 s	holds
+2026-12-07T15:05:22Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 0.3 s	holds
+2026-12-07T15:05:22Z	contract	run	2cd978f	232c454c203cfa60	exit 0, 0.7 s	holds
+2026-12-07T15:05:23Z	privacy	run	2cd978f	21f89378bdb6791d	exit 0, 1 s	holds
+2026-12-07T15:07:45Z	privacy	mutate	2cd978f	21f89378bdb6791d	killed 0, survived 300, invalid 0. 300 planted of 44525 possible, seed 1. Report in verify/mutation/privacy.txt	killed 0 of 300
+2026-12-07T15:10:24Z	privacy	mutate	2cd978f	21f89378bdb6791d	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/privacy.txt	killed 1 of 1
+2026-12-07T15:10:44Z	privacy	mutate	2cd978f	21f89378bdb6791d	killed 0, survived 300, invalid 0. 300 planted of 44525 possible, seed 1. Report in verify/mutation/privacy.txt	killed 0 of 300
+2026-12-07T15:11:46Z	session	run	2cd978f	16f76f55cbbbca10	exit 0, 0.2 s	holds
+2026-12-07T15:11:47Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 0.2 s	holds
+2026-12-07T15:11:47Z	contract	run	2cd978f	232c454c203cfa60	exit 0, 0.4 s	holds
+2026-12-07T15:11:47Z	privacy	run	2cd978f	21f89378bdb6791d	exit 0, 0.7 s	holds
+2026-12-07T15:18:39Z	session	run	2cd978f	d371f2694f9abbb0	exit 0, 0.5 s	holds
+2026-12-07T15:18:39Z	roles	run	2cd978f	c3bd1715c29cb1c5	exit 0, 0.3 s	holds
+2026-12-07T15:18:39Z	contract	run	2cd978f	232c454c203cfa60	exit 0, 0.5 s	holds
+2026-12-07T15:18:40Z	privacy	run	2cd978f	04f31b640d95c8d8	exit 0, 1.4 s	holds
+2026-12-07T15:31:26Z	contract	run	2cd978f	232c454c203cfa60	exit 0, 0.5 s	holds
+2026-12-07T15:31:57Z	contract	run	2cd978f	232c454c203cfa60	exit 0, 0.4 s	holds
+2026-12-07T15:32:07Z	privacy	run	2cd978f	87d58db040949fef	exit 0, 1 s	holds
+2026-12-07T15:35:36Z	privacy	run	2cd978f	236e90e978b21560	exit 1, 1.5 s	broken
+2026-12-07T15:35:58Z	privacy	run	2cd978f	236e90e978b21560	exit 1, 1.3 s	broken
+2026-12-07T15:36:31Z	privacy	amend	2cd978f	0e11a7f09821c607	was {"property":"No real PII (names, phones, NIKs from data/legacy) appears in any shipped file under src/, public/, .next/static/","covers":"src,data/legacy","command":"node verify/checks/privacy.ts","level":"exhaustive"} evidence: Privacy check scans src, public, app, components, data/legacy, and .next/static; finds PII only in data/legacy (expected, real data); level bounded per brief F11	unchecked
+2026-12-07T15:36:52Z	privacy	run	2cd978f	f73cc02b639021f2	exit 1, 1.9 s	broken
+2026-12-08T01:46:30Z	privacy	amend	2cd978f	ca562ac9dad3c31d	was {"property":"No real PII (names, phones, NIKs from data/legacy) appears in any shipped file under src/, public/, .next/static/","covers":"src,data/legacy","command":"node verify/checks/privacy.ts","level":"bounded"} evidence: scan covers src, public, .next/static when built; data/legacy excluded by design and asserted unimported; 162 names + 128 phones scanned, 0 NIK fields exist in the source	unchecked
+2026-12-08T01:56:52Z	privacy	mutate	2cd978f	ca562ac9dad3c31d	killed 0, survived 5, invalid 0. 5 planted of 44730 possible, seed 1. Report in verify/mutation/privacy.txt	killed 0 of 5
+2026-12-08T01:56:52Z	session	run	2cd978f	d371f2694f9abbb0	exit 0, 0.2 s	holds
+2026-12-08T01:56:52Z	roles	run	2cd978f	e194868db66983b0	exit 0, 0.2 s	holds
+2026-12-08T01:56:52Z	contract	run	2cd978f	309c23ca881a9ee5	exit 0, 0.6 s	holds
+2026-12-08T01:56:53Z	privacy	run	2cd978f	ca562ac9dad3c31d	exit 0, 1.9 s	holds
+2026-12-08T01:57:27Z	session	sync	2cd978f	d371f2694f9abbb0	re-ran after the login version fix; 15 properties hold	holds
+2026-12-08T01:57:27Z	roles	sync	2cd978f	e194868db66983b0	re-ran after the write-role table gained doaStatus; 32 properties hold	holds
+2026-12-08T01:57:28Z	contract	sync	2cd978f	309c23ca881a9ee5	ephemeral port, 9 GET + 8 POST with parity against Code.gs	holds
+2026-12-08T01:57:28Z	privacy	sync	2cd978f	ca562ac9dad3c31d	shipped paths only, legacy asserted unimported, planted case recorded	holds

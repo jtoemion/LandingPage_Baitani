@@ -1,0 +1,341 @@
+$ node verify/checks/session.ts
+mutate session
+files src/lib/portal/session.ts
+planted 214 edits, every one this command can make here.
+killed    106. The check failed on a planted defect.
+survived  108. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     106 of 214 caught of the defects that ran, 49.5%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/portal/session.ts:6  number: 1 becomes 0
+  src/lib/portal/session.ts:9  word: 'Gembala' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:9  word: 'Gembala' becomes 'Sekretariat'
+  src/lib/portal/session.ts:9  word: 'Gembala' becomes 'Guru'
+  src/lib/portal/session.ts:9  word: 'Gembala' becomes 'Jemaat'
+  src/lib/portal/session.ts:9  word: 'Gembala' becomes 'string'
+  src/lib/portal/session.ts:9  word: 'Gembala' becomes 'base64'
+  src/lib/portal/session.ts:9  word: 'Sekretariat' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:9  word: 'Sekretariat' becomes 'Gembala'
+  src/lib/portal/session.ts:9  word: 'Sekretariat' becomes 'Guru'
+  src/lib/portal/session.ts:9  word: 'Sekretariat' becomes 'Jemaat'
+  src/lib/portal/session.ts:9  word: 'Sekretariat' becomes 'string'
+  src/lib/portal/session.ts:9  word: 'Sekretariat' becomes 'base64'
+  src/lib/portal/session.ts:9  word: 'Guru' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:9  word: 'Guru' becomes 'string'
+  src/lib/portal/session.ts:9  word: 'Guru' becomes 'base64'
+  src/lib/portal/session.ts:9  word: 'Jemaat' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:9  word: 'Jemaat' becomes 'Gembala'
+  src/lib/portal/session.ts:17  word: 'string' becomes 'Sekretariat'
+  src/lib/portal/session.ts:17  word: 'string' becomes 'Guru'
+  src/lib/portal/session.ts:17  word: 'string' becomes 'Jemaat'
+  src/lib/portal/session.ts:17  word: 'string' becomes 'base64'
+  src/lib/portal/session.ts:18  word: '-' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:18  word: '_' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:18  word: '_' becomes 'Gembala'
+  src/lib/portal/session.ts:23  number: 4 becomes 5
+  src/lib/portal/session.ts:23  arithmetic: - becomes +
+  src/lib/portal/session.ts:23  arithmetic: % becomes *
+  src/lib/portal/session.ts:23  number: 4 becomes 5
+  src/lib/portal/session.ts:23  arithmetic: % becomes *
+  src/lib/portal/session.ts:23  number: 4 becomes 5
+  src/lib/portal/session.ts:47  operand: delete !secret ||
+  src/lib/portal/session.ts:50  condition: parts.length !== 2 becomes false
+  src/lib/portal/session.ts:55  operand: delete !payloadBuf ||
+  src/lib/portal/session.ts:55  operand: delete || !sigBuf
+  src/lib/portal/session.ts:55  logic: || becomes &&
+  src/lib/portal/session.ts:67  condition: payload.v !== 1 || typeof payload.iat !== 'number' || typeof payload.exp !== 'number' becomes false
+  src/lib/portal/session.ts:67  operand: delete payload.v !== 1 ||
+  src/lib/portal/session.ts:67  operand: delete || typeof payload.iat !== 'number'
+  src/lib/portal/session.ts:67  operand: delete || typeof payload.exp !== 'number'
+  src/lib/portal/session.ts:67  logic: || becomes &&
+  src/lib/portal/session.ts:67  logic: || becomes &&
+  src/lib/portal/session.ts:68  compare: >= becomes >
+  src/lib/portal/session.ts:70  word: 'Sekretariat' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:70  word: 'Sekretariat' becomes 'Gembala'
+  src/lib/portal/session.ts:70  word: 'Sekretariat' becomes 'Guru'
+  src/lib/portal/session.ts:70  word: 'Sekretariat' becomes 'Jemaat'
+  src/lib/portal/session.ts:70  word: 'Sekretariat' becomes 'string'
+  src/lib/portal/session.ts:70  word: 'Sekretariat' becomes 'base64'
+  src/lib/portal/session.ts:70  word: 'Guru' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:70  word: 'Guru' becomes 'Gembala'
+  src/lib/portal/session.ts:70  word: 'Guru' becomes 'Sekretariat'
+  src/lib/portal/session.ts:70  word: 'Guru' becomes 'Jemaat'
+  src/lib/portal/session.ts:70  word: 'Guru' becomes 'string'
+  src/lib/portal/session.ts:70  word: 'Guru' becomes 'base64'
+  src/lib/portal/session.ts:70  word: 'Jemaat' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:70  word: 'Jemaat' becomes 'Gembala'
+  src/lib/portal/session.ts:70  word: 'Jemaat' becomes 'Sekretariat'
+  src/lib/portal/session.ts:70  word: 'Jemaat' becomes 'Guru'
+  src/lib/portal/session.ts:70  word: 'Jemaat' becomes 'string'
+  src/lib/portal/session.ts:70  word: 'Jemaat' becomes 'base64'
+  src/lib/portal/session.ts:78  condition: !value becomes true
+  src/lib/portal/session.ts:78  condition: !value becomes false
+  src/lib/portal/session.ts:80  compare: === becomes !==
+  src/lib/portal/session.ts:80  word: 'production' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:80  word: 'production' becomes 'Gembala'
+  src/lib/portal/session.ts:80  word: 'production' becomes 'Sekretariat'
+  src/lib/portal/session.ts:80  word: 'production' becomes 'Guru'
+  src/lib/portal/session.ts:80  word: 'production' becomes 'Jemaat'
+  src/lib/portal/session.ts:80  word: 'production' becomes 'string'
+  src/lib/portal/session.ts:85  boolean: true becomes false
+  src/lib/portal/session.ts:87  word: 'lax' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:87  word: 'lax' becomes 'Gembala'
+  src/lib/portal/session.ts:87  word: 'lax' becomes 'Sekretariat'
+  src/lib/portal/session.ts:87  word: 'lax' becomes 'Guru'
+  src/lib/portal/session.ts:87  word: 'lax' becomes 'Jemaat'
+  src/lib/portal/session.ts:87  word: 'lax' becomes 'string'
+  src/lib/portal/session.ts:88  number: 28800 becomes 28801
+  src/lib/portal/session.ts:99  boolean: true becomes false
+  src/lib/portal/session.ts:101  word: 'lax' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:101  word: 'lax' becomes 'Gembala'
+  src/lib/portal/session.ts:101  word: 'lax' becomes 'Sekretariat'
+  src/lib/portal/session.ts:101  word: 'lax' becomes 'Guru'
+  src/lib/portal/session.ts:101  word: 'lax' becomes 'Jemaat'
+  src/lib/portal/session.ts:101  word: 'lax' becomes 'string'
+  src/lib/portal/session.ts:102  number: 0 becomes 1
+  src/lib/portal/session.ts:103  compare: === becomes !==
+  src/lib/portal/session.ts:103  word: 'production' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:103  word: 'production' becomes 'Gembala'
+  src/lib/portal/session.ts:103  word: 'production' becomes 'Sekretariat'
+  src/lib/portal/session.ts:103  word: 'production' becomes 'Guru'
+  src/lib/portal/session.ts:103  word: 'production' becomes 'Jemaat'
+  src/lib/portal/session.ts:103  word: 'production' becomes 'string'
+  src/lib/portal/session.ts:109  word: 'role' becomes 'gbi_portal_session'
+  src/lib/portal/session.ts:109  word: 'role' becomes 'Gembala'
+  src/lib/portal/session.ts:109  word: 'role' becomes 'Sekretariat'
+  src/lib/portal/session.ts:109  word: 'role' becomes 'Guru'
+  src/lib/portal/session.ts:109  word: 'role' becomes 'Jemaat'
+  src/lib/portal/session.ts:109  word: 'role' becomes 'string'
+  src/lib/portal/session.ts:111  arithmetic: / becomes *
+  src/lib/portal/session.ts:111  number: 1000 becomes 1001
+  src/lib/portal/session.ts:113  number: 1 becomes 0
+  src/lib/portal/session.ts:120  arithmetic: + becomes -
+  src/lib/portal/session.ts:120  number: 8 becomes 9
+  src/lib/portal/session.ts:120  arithmetic: * becomes /
+  src/lib/portal/session.ts:120  number: 60 becomes 61
+  src/lib/portal/session.ts:120  arithmetic: * becomes /
+  src/lib/portal/session.ts:120  number: 60 becomes 61
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/portal/session.ts:3  word: 'gbi_portal_session' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/session.ts:3  word: 'gbi_portal_session' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/session.ts:3  word: 'gbi_portal_session' becomes 'Guru'. exit 1
+  killed    src/lib/portal/session.ts:3  word: 'gbi_portal_session' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/session.ts:3  word: 'gbi_portal_session' becomes 'string'. exit 1
+  killed    src/lib/portal/session.ts:3  word: 'gbi_portal_session' becomes 'base64'. exit 1
+  survived  src/lib/portal/session.ts:6  number: 1 becomes 0
+  survived  src/lib/portal/session.ts:9  word: 'Gembala' becomes 'gbi_portal_session'
+  survived  src/lib/portal/session.ts:9  word: 'Gembala' becomes 'Sekretariat'
+  survived  src/lib/portal/session.ts:9  word: 'Gembala' becomes 'Guru'
+  survived  src/lib/portal/session.ts:9  word: 'Gembala' becomes 'Jemaat'
+  survived  src/lib/portal/session.ts:9  word: 'Gembala' becomes 'string'
+  survived  src/lib/portal/session.ts:9  word: 'Gembala' becomes 'base64'
+  survived  src/lib/portal/session.ts:9  word: 'Sekretariat' becomes 'gbi_portal_session'
+  survived  src/lib/portal/session.ts:9  word: 'Sekretariat' becomes 'Gembala'
+  survived  src/lib/portal/session.ts:9  word: 'Sekretariat' becomes 'Guru'
+  survived  src/lib/portal/session.ts:9  word: 'Sekretariat' becomes 'Jemaat'
+  survived  src/lib/portal/session.ts:9  word: 'Sekretariat' becomes 'string'
+  survived  src/lib/portal/session.ts:9  word: 'Sekretariat' becomes 'base64'
+  survived  src/lib/portal/session.ts:9  word: 'Guru' becomes 'gbi_portal_session'
+  killed    src/lib/portal/session.ts:9  word: 'Guru' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/session.ts:9  word: 'Guru' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/session.ts:9  word: 'Guru' becomes 'Jemaat'. exit 1
+  survived  src/lib/portal/session.ts:9  word: 'Guru' becomes 'string'
+  survived  src/lib/portal/session.ts:9  word: 'Guru' becomes 'base64'
+  survived  src/lib/portal/session.ts:9  word: 'Jemaat' becomes 'gbi_portal_session'
+  survived  src/lib/portal/session.ts:9  word: 'Jemaat' becomes 'Gembala'
+  killed    src/lib/portal/session.ts:9  word: 'Jemaat' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/session.ts:9  word: 'Jemaat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/session.ts:9  word: 'Jemaat' becomes 'string'. exit 1
+  killed    src/lib/portal/session.ts:9  word: 'Jemaat' becomes 'base64'. exit 1
+  killed    src/lib/portal/session.ts:17  compare: === becomes !==. exit 1
+  killed    src/lib/portal/session.ts:17  word: 'string' becomes 'gbi_portal_session'. exit 1
+  killed    src/lib/portal/session.ts:17  word: 'string' becomes 'Gembala'. exit 1
+  survived  src/lib/portal/session.ts:17  word: 'string' becomes 'Sekretariat'
+  survived  src/lib/portal/session.ts:17  word: 'string' becomes 'Guru'
+  survived  src/lib/portal/session.ts:17  word: 'string' becomes 'Jemaat'
+  survived  src/lib/portal/session.ts:17  word: 'string' becomes 'base64'
+  killed    src/lib/portal/session.ts:18  word: 'base64' becomes 'gbi_portal_session'. exit 1
+  killed    src/lib/portal/session.ts:18  word: 'base64' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/session.ts:18  word: 'base64' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/session.ts:18  word: 'base64' becomes 'Guru'. exit 1
+  killed    src/lib/portal/session.ts:18  word: 'base64' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/session.ts:18  word: 'base64' becomes 'string'. exit 1
+  survived  src/lib/portal/session.ts:18  word: '-' becomes 'gbi_portal_session'
+  killed    src/lib/portal/session.ts:18  word: '-' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/session.ts:18  word: '-' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/session.ts:18  word: '-' becomes 'Guru'. exit 1
+  killed    src/lib/portal/session.ts:18  word: '-' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/session.ts:18  word: '-' becomes 'string'. exit 1
+  survived  src/lib/portal/session.ts:18  word: '_' becomes 'gbi_portal_session'
+  survived  src/lib/portal/session.ts:18  word: '_' becomes 'Gembala'
+  killed    src/lib/portal/session.ts:18  word: '_' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/session.ts:18  word: '_' becomes 'Guru'. exit 1
+  killed    src/lib/portal/session.ts:18  word: '_' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/session.ts:18  word: '_' becomes 'string'. exit 1
+  killed    src/lib/portal/session.ts:23  arithmetic: + becomes -. exit 1
+  survived  src/lib/portal/session.ts:23  number: 4 becomes 5
+  survived  src/lib/portal/session.ts:23  arithmetic: - becomes +
+  survived  src/lib/portal/session.ts:23  arithmetic: % becomes *
+  survived  src/lib/portal/session.ts:23  number: 4 becomes 5
+  survived  src/lib/portal/session.ts:23  arithmetic: % becomes *
+  survived  src/lib/portal/session.ts:23  number: 4 becomes 5
+  killed    src/lib/portal/session.ts:24  word: 'base64' becomes 'gbi_portal_session'. exit 1
+  killed    src/lib/portal/session.ts:24  word: 'base64' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/session.ts:24  word: 'base64' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/session.ts:24  word: 'base64' becomes 'Guru'. exit 1
+  killed    src/lib/portal/session.ts:24  word: 'base64' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/session.ts:24  word: 'base64' becomes 'string'. exit 1
+  killed    src/lib/portal/session.ts:37  condition: !secret becomes true. exit 1
+  killed    src/lib/portal/session.ts:37  condition: !secret becomes false. exit 1
+  killed    src/lib/portal/session.ts:40  word: 'sha256' becomes 'gbi_portal_session'. exit 1
+  killed    src/lib/portal/session.ts:40  word: 'sha256' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/session.ts:40  word: 'sha256' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/session.ts:40  word: 'sha256' becomes 'Guru'. exit 1
+  killed    src/lib/portal/session.ts:40  word: 'sha256' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/session.ts:40  word: 'sha256' becomes 'string'. exit 1
+  killed    src/lib/portal/session.ts:47  condition: !secret || !cookieValue becomes true. exit 1
+  killed    src/lib/portal/session.ts:47  condition: !secret || !cookieValue becomes false. exit 1
+  survived  src/lib/portal/session.ts:47  operand: delete !secret ||
+  killed    src/lib/portal/session.ts:47  operand: delete || !cookieValue. exit 1
+  killed    src/lib/portal/session.ts:47  logic: || becomes &&. exit 1
+  killed    src/lib/portal/session.ts:50  condition: parts.length !== 2 becomes true. exit 1
+  survived  src/lib/portal/session.ts:50  condition: parts.length !== 2 becomes false
+  killed    src/lib/portal/session.ts:50  compare: !== becomes ===. exit 1
+  killed    src/lib/portal/session.ts:50  number: 2 becomes 3. exit 1
+  killed    src/lib/portal/session.ts:55  condition: !payloadBuf || !sigBuf || sigBuf.length !== 32 becomes true. exit 1
+  killed    src/lib/portal/session.ts:55  condition: !payloadBuf || !sigBuf || sigBuf.length !== 32 becomes false. exit 1
+  survived  src/lib/portal/session.ts:55  operand: delete !payloadBuf ||
+  survived  src/lib/portal/session.ts:55  operand: delete || !sigBuf
+  killed    src/lib/portal/session.ts:55  operand: delete || sigBuf.length !== 32. exit 1
+  survived  src/lib/portal/session.ts:55  logic: || becomes &&
+  killed    src/lib/portal/session.ts:55  logic: || becomes &&. exit 1
+  killed    src/lib/portal/session.ts:55  compare: !== becomes ===. exit 1
+  killed    src/lib/portal/session.ts:55  number: 32 becomes 33. exit 1
+  killed    src/lib/portal/session.ts:57  word: 'sha256' becomes 'gbi_portal_session'. exit 1
+  killed    src/lib/portal/session.ts:57  word: 'sha256' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/session.ts:57  word: 'sha256' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/session.ts:57  word: 'sha256' becomes 'Guru'. exit 1
+  killed    src/lib/portal/session.ts:57  word: 'sha256' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/session.ts:57  word: 'sha256' becomes 'string'. exit 1
+  killed    src/lib/portal/session.ts:58  condition: !timingSafeEqual(sigBuf, expectedSig) becomes true. exit 1
+  killed    src/lib/portal/session.ts:58  condition: !timingSafeEqual(sigBuf, expectedSig) becomes false. exit 1
+  killed    src/lib/portal/session.ts:62  word: 'utf-8' becomes 'gbi_portal_session'. exit 1
+  killed    src/lib/portal/session.ts:62  word: 'utf-8' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/session.ts:62  word: 'utf-8' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/session.ts:62  word: 'utf-8' becomes 'Guru'. exit 1
+  killed    src/lib/portal/session.ts:62  word: 'utf-8' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/session.ts:62  word: 'utf-8' becomes 'string'. exit 1
+  killed    src/lib/portal/session.ts:67  condition: payload.v !== 1 || typeof payload.iat !== 'number' || typeof payload.exp !== 'number' becomes true. exit 1
+  survived  src/lib/portal/session.ts:67  condition: payload.v !== 1 || typeof payload.iat !== 'number' || typeof payload.exp !== 'number' becomes false
+  survived  src/lib/portal/session.ts:67  operand: delete payload.v !== 1 ||
+  survived  src/lib/portal/session.ts:67  operand: delete || typeof payload.iat !== 'number'
+  survived  src/lib/portal/session.ts:67  operand: delete || typeof payload.exp !== 'number'
+  killed    src/lib/portal/session.ts:67  compare: !== becomes ===. exit 1
+  killed    src/lib/portal/session.ts:67  number: 1 becomes 0. exit 1
+  survived  src/lib/portal/session.ts:67  logic: || becomes &&
+  killed    src/lib/portal/session.ts:67  compare: !== becomes ===. exit 1
+  killed    src/lib/portal/session.ts:67  word: 'number' becomes 'gbi_portal_session'. exit 1
+  killed    src/lib/portal/session.ts:67  word: 'number' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/session.ts:67  word: 'number' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/session.ts:67  word: 'number' becomes 'Guru'. exit 1
+  killed    src/lib/portal/session.ts:67  word: 'number' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/session.ts:67  word: 'number' becomes 'string'. exit 1
+  survived  src/lib/portal/session.ts:67  logic: || becomes &&
+  killed    src/lib/portal/session.ts:67  compare: !== becomes ===. exit 1
+  killed    src/lib/portal/session.ts:67  word: 'number' becomes 'gbi_portal_session'. exit 1
+  killed    src/lib/portal/session.ts:67  word: 'number' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/session.ts:67  word: 'number' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/session.ts:67  word: 'number' becomes 'Guru'. exit 1
+  killed    src/lib/portal/session.ts:67  word: 'number' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/session.ts:67  word: 'number' becomes 'string'. exit 1
+  killed    src/lib/portal/session.ts:68  condition: Date.now() >= payload.exp * 1000 becomes true. exit 1
+  killed    src/lib/portal/session.ts:68  condition: Date.now() >= payload.exp * 1000 becomes false. exit 1
+  survived  src/lib/portal/session.ts:68  compare: >= becomes >
+  killed    src/lib/portal/session.ts:68  arithmetic: * becomes /. exit 1
+  killed    src/lib/portal/session.ts:68  number: 1000 becomes 1001. exit 1
+  killed    src/lib/portal/session.ts:70  word: 'Gembala' becomes 'gbi_portal_session'. exit 1
+  killed    src/lib/portal/session.ts:70  word: 'Gembala' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/session.ts:70  word: 'Gembala' becomes 'Guru'. exit 1
+  killed    src/lib/portal/session.ts:70  word: 'Gembala' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/session.ts:70  word: 'Gembala' becomes 'string'. exit 1
+  killed    src/lib/portal/session.ts:70  word: 'Gembala' becomes 'base64'. exit 1
+  survived  src/lib/portal/session.ts:70  word: 'Sekretariat' becomes 'gbi_portal_session'
+  survived  src/lib/portal/session.ts:70  word: 'Sekretariat' becomes 'Gembala'
+  survived  src/lib/portal/session.ts:70  word: 'Sekretariat' becomes 'Guru'
+  survived  src/lib/portal/session.ts:70  word: 'Sekretariat' becomes 'Jemaat'
+  survived  src/lib/portal/session.ts:70  word: 'Sekretariat' becomes 'string'
+  survived  src/lib/portal/session.ts:70  word: 'Sekretariat' becomes 'base64'
+  survived  src/lib/portal/session.ts:70  word: 'Guru' becomes 'gbi_portal_session'
+  survived  src/lib/portal/session.ts:70  word: 'Guru' becomes 'Gembala'
+  survived  src/lib/portal/session.ts:70  word: 'Guru' becomes 'Sekretariat'
+  survived  src/lib/portal/session.ts:70  word: 'Guru' becomes 'Jemaat'
+  survived  src/lib/portal/session.ts:70  word: 'Guru' becomes 'string'
+  survived  src/lib/portal/session.ts:70  word: 'Guru' becomes 'base64'
+  survived  src/lib/portal/session.ts:70  word: 'Jemaat' becomes 'gbi_portal_session'
+  survived  src/lib/portal/session.ts:70  word: 'Jemaat' becomes 'Gembala'
+  survived  src/lib/portal/session.ts:70  word: 'Jemaat' becomes 'Sekretariat'
+  survived  src/lib/portal/session.ts:70  word: 'Jemaat' becomes 'Guru'
+  survived  src/lib/portal/session.ts:70  word: 'Jemaat' becomes 'string'
+  survived  src/lib/portal/session.ts:70  word: 'Jemaat' becomes 'base64'
+  killed    src/lib/portal/session.ts:71  condition: !validRoles.includes(payload.role) becomes true. exit 1
+  killed    src/lib/portal/session.ts:71  condition: !validRoles.includes(payload.role) becomes false. exit 1
+  killed    src/lib/portal/session.ts:76  compare: < becomes <=. exit 1
+  killed    src/lib/portal/session.ts:76  compare: > becomes >=. exit 1
+  survived  src/lib/portal/session.ts:78  condition: !value becomes true
+  survived  src/lib/portal/session.ts:78  condition: !value becomes false
+  survived  src/lib/portal/session.ts:80  compare: === becomes !==
+  survived  src/lib/portal/session.ts:80  word: 'production' becomes 'gbi_portal_session'
+  survived  src/lib/portal/session.ts:80  word: 'production' becomes 'Gembala'
+  survived  src/lib/portal/session.ts:80  word: 'production' becomes 'Sekretariat'
+  survived  src/lib/portal/session.ts:80  word: 'production' becomes 'Guru'
+  survived  src/lib/portal/session.ts:80  word: 'production' becomes 'Jemaat'
+  survived  src/lib/portal/session.ts:80  word: 'production' becomes 'string'
+  survived  src/lib/portal/session.ts:85  boolean: true becomes false
+  survived  src/lib/portal/session.ts:87  word: 'lax' becomes 'gbi_portal_session'
+  survived  src/lib/portal/session.ts:87  word: 'lax' becomes 'Gembala'
+  survived  src/lib/portal/session.ts:87  word: 'lax' becomes 'Sekretariat'
+  survived  src/lib/portal/session.ts:87  word: 'lax' becomes 'Guru'
+  survived  src/lib/portal/session.ts:87  word: 'lax' becomes 'Jemaat'
+  survived  src/lib/portal/session.ts:87  word: 'lax' becomes 'string'
+  survived  src/lib/portal/session.ts:88  number: 28800 becomes 28801
+  killed    src/lib/portal/session.ts:94  compare: < becomes <=. exit 1
+  killed    src/lib/portal/session.ts:94  compare: > becomes >=. exit 1
+  survived  src/lib/portal/session.ts:99  boolean: true becomes false
+  survived  src/lib/portal/session.ts:101  word: 'lax' becomes 'gbi_portal_session'
+  survived  src/lib/portal/session.ts:101  word: 'lax' becomes 'Gembala'
+  survived  src/lib/portal/session.ts:101  word: 'lax' becomes 'Sekretariat'
+  survived  src/lib/portal/session.ts:101  word: 'lax' becomes 'Guru'
+  survived  src/lib/portal/session.ts:101  word: 'lax' becomes 'Jemaat'
+  survived  src/lib/portal/session.ts:101  word: 'lax' becomes 'string'
+  survived  src/lib/portal/session.ts:102  number: 0 becomes 1
+  survived  src/lib/portal/session.ts:103  compare: === becomes !==
+  survived  src/lib/portal/session.ts:103  word: 'production' becomes 'gbi_portal_session'
+  survived  src/lib/portal/session.ts:103  word: 'production' becomes 'Gembala'
+  survived  src/lib/portal/session.ts:103  word: 'production' becomes 'Sekretariat'
+  survived  src/lib/portal/session.ts:103  word: 'production' becomes 'Guru'
+  survived  src/lib/portal/session.ts:103  word: 'production' becomes 'Jemaat'
+  survived  src/lib/portal/session.ts:103  word: 'production' becomes 'string'
+  survived  src/lib/portal/session.ts:109  word: 'role' becomes 'gbi_portal_session'
+  survived  src/lib/portal/session.ts:109  word: 'role' becomes 'Gembala'
+  survived  src/lib/portal/session.ts:109  word: 'role' becomes 'Sekretariat'
+  survived  src/lib/portal/session.ts:109  word: 'role' becomes 'Guru'
+  survived  src/lib/portal/session.ts:109  word: 'role' becomes 'Jemaat'
+  survived  src/lib/portal/session.ts:109  word: 'role' becomes 'string'
+  survived  src/lib/portal/session.ts:111  arithmetic: / becomes *
+  survived  src/lib/portal/session.ts:111  number: 1000 becomes 1001
+  survived  src/lib/portal/session.ts:113  number: 1 becomes 0
+  survived  src/lib/portal/session.ts:120  arithmetic: + becomes -
+  survived  src/lib/portal/session.ts:120  number: 8 becomes 9
+  survived  src/lib/portal/session.ts:120  arithmetic: * becomes /
+  survived  src/lib/portal/session.ts:120  number: 60 becomes 61
+  survived  src/lib/portal/session.ts:120  arithmetic: * becomes /
+  survived  src/lib/portal/session.ts:120  number: 60 becomes 61

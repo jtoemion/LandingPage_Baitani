@@ -1,0 +1,8 @@
+=== PLANTED PII LEAK TEST ===
+Command: node verify/checks/privacy.ts --planted --planted-dir=C:\Users\jtoem\Repo\LandingPage_Baitani-100x\.100x\planted-tmp
+Date: 2026-12-08T01:57:19.150Z
+Tokens loaded: 162 names, 128 phones, 0 NIKs
+Files scanned: 96
+Findings: 1
+
+FAIL planted name in C:\Users\jtoem\Repo\LandingPage_Baitani-100x\.100x\planted-tmp\leak.ts

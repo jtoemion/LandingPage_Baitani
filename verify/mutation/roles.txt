@@ -1,0 +1,404 @@
+$ node verify/checks/roles.ts
+mutate roles
+files src/lib/portal/roles.ts
+planted 300 of 364 possible edits (sampled, seed 1, at most 300).
+killed    215. The check failed on a planted defect.
+survived  85. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     215 of 300 caught of the defects that ran, 71.7%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/portal/roles.ts:1  word: 'Gembala' becomes 'Guru'
+  src/lib/portal/roles.ts:1  word: 'Gembala' becomes 'Jemaat'
+  src/lib/portal/roles.ts:1  word: 'Gembala' becomes 'sensus'
+  src/lib/portal/roles.ts:1  word: 'Gembala' becomes 'presensi'
+  src/lib/portal/roles.ts:1  word: 'Gembala' becomes 'tamu'
+  src/lib/portal/roles.ts:1  word: 'Sekretariat' becomes 'Gembala'
+  src/lib/portal/roles.ts:1  word: 'Sekretariat' becomes 'Guru'
+  src/lib/portal/roles.ts:1  word: 'Sekretariat' becomes 'Jemaat'
+  src/lib/portal/roles.ts:1  word: 'Sekretariat' becomes 'sensus'
+  src/lib/portal/roles.ts:1  word: 'Sekretariat' becomes 'presensi'
+  src/lib/portal/roles.ts:1  word: 'Guru' becomes 'Gembala'
+  src/lib/portal/roles.ts:1  word: 'Guru' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:1  word: 'Guru' becomes 'presensi'
+  src/lib/portal/roles.ts:1  word: 'Guru' becomes 'tamu'
+  src/lib/portal/roles.ts:1  word: 'Jemaat' becomes 'Gembala'
+  src/lib/portal/roles.ts:1  word: 'Jemaat' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:1  word: 'Jemaat' becomes 'Guru'
+  src/lib/portal/roles.ts:1  word: 'Jemaat' becomes 'sensus'
+  src/lib/portal/roles.ts:1  word: 'Jemaat' becomes 'presensi'
+  src/lib/portal/roles.ts:4  word: 'sensus' becomes 'Gembala'
+  src/lib/portal/roles.ts:4  word: 'sensus' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:4  word: 'sensus' becomes 'Guru'
+  src/lib/portal/roles.ts:4  word: 'sensus' becomes 'Jemaat'
+  src/lib/portal/roles.ts:4  word: 'sensus' becomes 'presensi'
+  src/lib/portal/roles.ts:4  word: 'sensus' becomes 'tamu'
+  src/lib/portal/roles.ts:5  word: 'presensi' becomes 'Gembala'
+  src/lib/portal/roles.ts:5  word: 'presensi' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:5  word: 'presensi' becomes 'Guru'
+  src/lib/portal/roles.ts:5  word: 'presensi' becomes 'Jemaat'
+  src/lib/portal/roles.ts:5  word: 'presensi' becomes 'tamu'
+  src/lib/portal/roles.ts:6  word: 'tamu' becomes 'Gembala'
+  src/lib/portal/roles.ts:6  word: 'tamu' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:6  word: 'tamu' becomes 'Guru'
+  src/lib/portal/roles.ts:6  word: 'tamu' becomes 'Jemaat'
+  src/lib/portal/roles.ts:6  word: 'tamu' becomes 'presensi'
+  src/lib/portal/roles.ts:7  word: 'persembahan' becomes 'Gembala'
+  src/lib/portal/roles.ts:7  word: 'persembahan' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:7  word: 'persembahan' becomes 'Guru'
+  src/lib/portal/roles.ts:7  word: 'persembahan' becomes 'Jemaat'
+  src/lib/portal/roles.ts:7  word: 'persembahan' becomes 'sensus'
+  src/lib/portal/roles.ts:7  word: 'persembahan' becomes 'presensi'
+  src/lib/portal/roles.ts:8  word: 'doa' becomes 'Guru'
+  src/lib/portal/roles.ts:8  word: 'doa' becomes 'Jemaat'
+  src/lib/portal/roles.ts:8  word: 'doa' becomes 'sensus'
+  src/lib/portal/roles.ts:9  word: 'roster' becomes 'Gembala'
+  src/lib/portal/roles.ts:9  word: 'roster' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:9  word: 'roster' becomes 'Guru'
+  src/lib/portal/roles.ts:9  word: 'roster' becomes 'Jemaat'
+  src/lib/portal/roles.ts:9  word: 'roster' becomes 'sensus'
+  src/lib/portal/roles.ts:9  word: 'roster' becomes 'presensi'
+  src/lib/portal/roles.ts:10  word: 'stats' becomes 'Gembala'
+  src/lib/portal/roles.ts:10  word: 'stats' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:10  word: 'stats' becomes 'Guru'
+  src/lib/portal/roles.ts:10  word: 'stats' becomes 'Jemaat'
+  src/lib/portal/roles.ts:11  word: 'birthdays' becomes 'Gembala'
+  src/lib/portal/roles.ts:11  word: 'birthdays' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:11  word: 'birthdays' becomes 'Guru'
+  src/lib/portal/roles.ts:11  word: 'birthdays' becomes 'sensus'
+  src/lib/portal/roles.ts:11  word: 'birthdays' becomes 'presensi'
+  src/lib/portal/roles.ts:14  word: 'presensi' becomes 'Gembala'
+  src/lib/portal/roles.ts:14  word: 'presensi' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:14  word: 'presensi' becomes 'Jemaat'
+  src/lib/portal/roles.ts:14  word: 'presensi' becomes 'sensus'
+  src/lib/portal/roles.ts:14  word: 'presensi' becomes 'tamu'
+  src/lib/portal/roles.ts:15  word: 'tamu' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:15  word: 'tamu' becomes 'Jemaat'
+  src/lib/portal/roles.ts:15  word: 'tamu' becomes 'sensus'
+  src/lib/portal/roles.ts:15  word: 'tamu' becomes 'presensi'
+  src/lib/portal/roles.ts:16  word: 'persembahan' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:16  word: 'persembahan' becomes 'Jemaat'
+  src/lib/portal/roles.ts:16  word: 'persembahan' becomes 'sensus'
+  src/lib/portal/roles.ts:16  word: 'persembahan' becomes 'presensi'
+  src/lib/portal/roles.ts:17  word: 'doa' becomes 'Gembala'
+  src/lib/portal/roles.ts:17  word: 'doa' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:17  word: 'doa' becomes 'Guru'
+  src/lib/portal/roles.ts:17  word: 'doa' becomes 'sensus'
+  src/lib/portal/roles.ts:17  word: 'doa' becomes 'presensi'
+  src/lib/portal/roles.ts:18  word: 'pin' becomes 'Gembala'
+  src/lib/portal/roles.ts:18  word: 'pin' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:18  word: 'pin' becomes 'presensi'
+  src/lib/portal/roles.ts:19  word: 'roster' becomes 'Gembala'
+  src/lib/portal/roles.ts:19  word: 'roster' becomes 'Sekretariat'
+  src/lib/portal/roles.ts:19  word: 'roster' becomes 'Guru'
+  src/lib/portal/roles.ts:19  word: 'roster' becomes 'sensus'
+  src/lib/portal/roles.ts:19  word: 'roster' becomes 'presensi'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/portal/roles.ts:1  word: 'Gembala' becomes 'Guru'
+  survived  src/lib/portal/roles.ts:1  word: 'Gembala' becomes 'Jemaat'
+  survived  src/lib/portal/roles.ts:1  word: 'Gembala' becomes 'sensus'
+  survived  src/lib/portal/roles.ts:1  word: 'Gembala' becomes 'presensi'
+  survived  src/lib/portal/roles.ts:1  word: 'Gembala' becomes 'tamu'
+  survived  src/lib/portal/roles.ts:1  word: 'Sekretariat' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:1  word: 'Sekretariat' becomes 'Guru'
+  survived  src/lib/portal/roles.ts:1  word: 'Sekretariat' becomes 'Jemaat'
+  survived  src/lib/portal/roles.ts:1  word: 'Sekretariat' becomes 'sensus'
+  survived  src/lib/portal/roles.ts:1  word: 'Sekretariat' becomes 'presensi'
+  survived  src/lib/portal/roles.ts:1  word: 'Guru' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:1  word: 'Guru' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:1  word: 'Guru' becomes 'presensi'
+  survived  src/lib/portal/roles.ts:1  word: 'Guru' becomes 'tamu'
+  survived  src/lib/portal/roles.ts:1  word: 'Jemaat' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:1  word: 'Jemaat' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:1  word: 'Jemaat' becomes 'Guru'
+  survived  src/lib/portal/roles.ts:1  word: 'Jemaat' becomes 'sensus'
+  survived  src/lib/portal/roles.ts:1  word: 'Jemaat' becomes 'presensi'
+  survived  src/lib/portal/roles.ts:4  word: 'sensus' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:4  word: 'sensus' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:4  word: 'sensus' becomes 'Guru'
+  survived  src/lib/portal/roles.ts:4  word: 'sensus' becomes 'Jemaat'
+  survived  src/lib/portal/roles.ts:4  word: 'sensus' becomes 'presensi'
+  survived  src/lib/portal/roles.ts:4  word: 'sensus' becomes 'tamu'
+  survived  src/lib/portal/roles.ts:5  word: 'presensi' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:5  word: 'presensi' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:5  word: 'presensi' becomes 'Guru'
+  survived  src/lib/portal/roles.ts:5  word: 'presensi' becomes 'Jemaat'
+  survived  src/lib/portal/roles.ts:5  word: 'presensi' becomes 'tamu'
+  survived  src/lib/portal/roles.ts:6  word: 'tamu' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:6  word: 'tamu' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:6  word: 'tamu' becomes 'Guru'
+  survived  src/lib/portal/roles.ts:6  word: 'tamu' becomes 'Jemaat'
+  survived  src/lib/portal/roles.ts:6  word: 'tamu' becomes 'presensi'
+  survived  src/lib/portal/roles.ts:7  word: 'persembahan' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:7  word: 'persembahan' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:7  word: 'persembahan' becomes 'Guru'
+  survived  src/lib/portal/roles.ts:7  word: 'persembahan' becomes 'Jemaat'
+  survived  src/lib/portal/roles.ts:7  word: 'persembahan' becomes 'sensus'
+  survived  src/lib/portal/roles.ts:7  word: 'persembahan' becomes 'presensi'
+  survived  src/lib/portal/roles.ts:8  word: 'doa' becomes 'Guru'
+  survived  src/lib/portal/roles.ts:8  word: 'doa' becomes 'Jemaat'
+  survived  src/lib/portal/roles.ts:8  word: 'doa' becomes 'sensus'
+  survived  src/lib/portal/roles.ts:9  word: 'roster' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:9  word: 'roster' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:9  word: 'roster' becomes 'Guru'
+  survived  src/lib/portal/roles.ts:9  word: 'roster' becomes 'Jemaat'
+  survived  src/lib/portal/roles.ts:9  word: 'roster' becomes 'sensus'
+  survived  src/lib/portal/roles.ts:9  word: 'roster' becomes 'presensi'
+  survived  src/lib/portal/roles.ts:10  word: 'stats' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:10  word: 'stats' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:10  word: 'stats' becomes 'Guru'
+  survived  src/lib/portal/roles.ts:10  word: 'stats' becomes 'Jemaat'
+  survived  src/lib/portal/roles.ts:11  word: 'birthdays' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:11  word: 'birthdays' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:11  word: 'birthdays' becomes 'Guru'
+  survived  src/lib/portal/roles.ts:11  word: 'birthdays' becomes 'sensus'
+  survived  src/lib/portal/roles.ts:11  word: 'birthdays' becomes 'presensi'
+  survived  src/lib/portal/roles.ts:14  word: 'presensi' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:14  word: 'presensi' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:14  word: 'presensi' becomes 'Jemaat'
+  survived  src/lib/portal/roles.ts:14  word: 'presensi' becomes 'sensus'
+  survived  src/lib/portal/roles.ts:14  word: 'presensi' becomes 'tamu'
+  survived  src/lib/portal/roles.ts:15  word: 'tamu' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:15  word: 'tamu' becomes 'Jemaat'
+  survived  src/lib/portal/roles.ts:15  word: 'tamu' becomes 'sensus'
+  survived  src/lib/portal/roles.ts:15  word: 'tamu' becomes 'presensi'
+  survived  src/lib/portal/roles.ts:16  word: 'persembahan' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:16  word: 'persembahan' becomes 'Jemaat'
+  survived  src/lib/portal/roles.ts:16  word: 'persembahan' becomes 'sensus'
+  survived  src/lib/portal/roles.ts:16  word: 'persembahan' becomes 'presensi'
+  survived  src/lib/portal/roles.ts:17  word: 'doa' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:17  word: 'doa' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:17  word: 'doa' becomes 'Guru'
+  survived  src/lib/portal/roles.ts:17  word: 'doa' becomes 'sensus'
+  survived  src/lib/portal/roles.ts:17  word: 'doa' becomes 'presensi'
+  survived  src/lib/portal/roles.ts:18  word: 'pin' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:18  word: 'pin' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:18  word: 'pin' becomes 'presensi'
+  survived  src/lib/portal/roles.ts:19  word: 'roster' becomes 'Gembala'
+  survived  src/lib/portal/roles.ts:19  word: 'roster' becomes 'Sekretariat'
+  survived  src/lib/portal/roles.ts:19  word: 'roster' becomes 'Guru'
+  survived  src/lib/portal/roles.ts:19  word: 'roster' becomes 'sensus'
+  survived  src/lib/portal/roles.ts:19  word: 'roster' becomes 'presensi'
+  killed    src/lib/portal/roles.ts:21  compare: < becomes <=. exit 1
+  killed    src/lib/portal/roles.ts:21  compare: > becomes >=. exit 1
+  killed    src/lib/portal/roles.ts:22  word: 'Gembala' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:22  word: 'Gembala' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:22  word: 'Gembala' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:22  word: 'Gembala' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:22  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:22  word: 'Gembala' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:22  word: 'Sekretariat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:22  word: 'Sekretariat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:22  word: 'Sekretariat' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:22  word: 'Sekretariat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:22  word: 'Sekretariat' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:22  word: 'Sekretariat' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Gembala' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Gembala' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Gembala' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Gembala' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Sekretariat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Sekretariat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Sekretariat' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Sekretariat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Sekretariat' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Guru' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Guru' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Guru' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Guru' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:23  word: 'Guru' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Gembala' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Gembala' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Gembala' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Sekretariat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Sekretariat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Sekretariat' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Sekretariat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Guru' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Guru' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Guru' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Guru' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Guru' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:24  word: 'Guru' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Gembala' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Gembala' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Gembala' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Gembala' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Sekretariat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Sekretariat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Sekretariat' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Sekretariat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Sekretariat' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Sekretariat' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Guru' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Guru' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Guru' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:25  word: 'Guru' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:26  word: 'Gembala' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:26  word: 'Gembala' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:26  word: 'Gembala' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:26  word: 'Gembala' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:26  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:26  word: 'Gembala' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Gembala' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Gembala' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Gembala' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Sekretariat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Sekretariat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Sekretariat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Sekretariat' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Sekretariat' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Guru' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Guru' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Guru' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Guru' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Guru' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Jemaat' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Jemaat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Jemaat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Jemaat' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:27  word: 'Jemaat' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:28  word: 'Gembala' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:28  word: 'Gembala' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:28  word: 'Gembala' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:28  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:28  word: 'Sekretariat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:28  word: 'Sekretariat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:28  word: 'Sekretariat' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:28  word: 'Sekretariat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:28  word: 'Sekretariat' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:28  word: 'Sekretariat' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Gembala' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Gembala' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Gembala' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Sekretariat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Sekretariat' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Sekretariat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Sekretariat' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Guru' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Guru' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Guru' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Guru' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Guru' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Jemaat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Jemaat' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Jemaat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Jemaat' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:29  word: 'Jemaat' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:32  compare: < becomes <=. exit 1
+  killed    src/lib/portal/roles.ts:32  compare: > becomes >=. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Gembala' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Gembala' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Gembala' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Gembala' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Sekretariat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Sekretariat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Sekretariat' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Sekretariat' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Guru' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Guru' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Guru' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Guru' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:33  word: 'Guru' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Gembala' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Gembala' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Gembala' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Gembala' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Sekretariat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Sekretariat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Sekretariat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Sekretariat' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Guru' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Guru' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Guru' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Guru' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Guru' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:34  word: 'Guru' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Gembala' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Gembala' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Sekretariat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Sekretariat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Sekretariat' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Sekretariat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Sekretariat' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Sekretariat' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Guru' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Guru' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Guru' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Guru' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:35  word: 'Guru' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Gembala' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Gembala' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Gembala' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Gembala' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Gembala' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Sekretariat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Sekretariat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Sekretariat' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Sekretariat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Sekretariat' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Guru' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Guru' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Guru' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Guru' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Guru' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Guru' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Jemaat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Jemaat' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Jemaat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Jemaat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Jemaat' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:36  word: 'Jemaat' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Gembala' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Gembala' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Gembala' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Gembala' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Sekretariat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Sekretariat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Sekretariat' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Sekretariat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Sekretariat' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Guru' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Guru' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Guru' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Guru' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Guru' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Guru' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Jemaat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Jemaat' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Jemaat' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Jemaat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Jemaat' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:37  word: 'Jemaat' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Gembala' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Gembala' becomes 'Guru'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Gembala' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Gembala' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Sekretariat' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Sekretariat' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Sekretariat' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Sekretariat' becomes 'tamu'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Guru' becomes 'Gembala'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Guru' becomes 'Sekretariat'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Guru' becomes 'Jemaat'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Guru' becomes 'sensus'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Guru' becomes 'presensi'. exit 1
+  killed    src/lib/portal/roles.ts:38  word: 'Guru' becomes 'tamu'. exit 1

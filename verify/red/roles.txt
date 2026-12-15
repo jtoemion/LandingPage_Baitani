@@ -1,0 +1,35 @@
+# made by 100x verify mutate
+# command: node verify/checks/roles.ts
+# defect: src/lib/portal/roles.ts:21 compare: < becomes <=
+# exit: 1
+# digest: 25dd45996cc46dae
+FAIL  roles. a planted defect made the check fail at src/lib/portal/roles.ts:21: compare: < becomes <= (exit 1)
+(node:18976) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/verify/checks/roles.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <project>\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+<project>\src\lib\portal\roles.ts:21
+
+export const READ_ROLES: Record<=ResourceName, Role[]> = {
+                                ^
+  sensus: ['Gembala', 'Sekretariat'],
+
+SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Unexpected token `=`. Expected an identifier, void, yield, null, await, break, a string literal, a numeric literal, true, false, `, -, import, this, typeof, {, [, (
+    at parseTypeScript (node:internal/modules/typescript:72:36)
+    at processTypeScriptCode (node:internal/modules/typescript:146:42)
+    at stripTypeScriptModuleTypes (node:internal/modules/typescript:209:22)
+    at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:148:26)
+    at defaultGetFormat (node:internal/modules/esm/get_format:211:36)
+    at defaultLoadSync (node:internal/modules/esm/load:158:16)
+    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:795:12)
+    at #loadSync (node:internal/modules/esm/loader:815:49)
+    at ModuleLoader.load (node:internal/modules/esm/loader:780:26)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:526:31) {
+  code: 'ERR_INVALID_TYPESCRIPT_SYNTAX'
+}
+
+Node.js v24.13.0
