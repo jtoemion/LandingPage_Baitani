@@ -691,7 +691,7 @@ export default function PortalDashboardPage() {
 
       {/* Doa Syafaat List */}
       <section className="bg-white rounded-2xl shadow-sm border border-[#eae1d9] overflow-hidden">
-        <div className="p-4 md:p-6 border-b border-[#eae1d9] flex items-center justify-between">
+        <div className="p-4 md:p-6 border-b border-[#eae1d9] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-[20px] text-[#785600]">auto_awesome</span>
             <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Pokok Doa Syafaat Minggu Ini</h2>

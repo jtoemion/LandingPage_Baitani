@@ -116,7 +116,7 @@ export default function PortalPresensiPage() {
       const existing = grouped.get(row.kelas_kategorial) || {
         code: row.kelas_kategorial,
         rows: [],
-        teachers: row.guru_pencatat || '&mdash;',
+        teachers: row.guru_pencatat || '—',
       };
       existing.rows.push(row);
       grouped.set(row.kelas_kategorial, existing);
@@ -137,7 +137,7 @@ export default function PortalPresensiPage() {
         presentCount,
         targetCount,
         ratio,
-        offering: '&mdash;', // not in presensi data
+        offering: '—', // not in presensi data
       };
     });
   }, [presensiRows]);
@@ -161,10 +161,10 @@ export default function PortalPresensiPage() {
       id: row.id,
       name: row.nama_jemaat,
       nickname: row.nama_jemaat, // backend doesn't have nickname
-      age: '&mdash;', // not in backend
-      birthDate: '&mdash;', // not in backend
-      parent: '&mdash;', // not in backend
-      contact: '&mdash;', // not in backend
+      age: '—', // not in backend
+      birthDate: '—', // not in backend
+      parent: '—', // not in backend
+      contact: '—', // not in backend
       status: editedStatus[row.jemaat_id] || row.status_kehadiran,
       note: row.guru_pencatat ? `Catat: ${row.guru_pencatat}` : '',
     }));
@@ -288,10 +288,10 @@ export default function PortalPresensiPage() {
     return tamuRows.map(t => ({
       id: t.id,
       nama: t.nama_tamu,
-      usia: '&mdash;',
+      usia: '—',
       diantar_oleh: t.diantar_oleh,
-      hubungan: '&mdash;',
-      wali_nama: '&mdash;',
+      hubungan: '—',
+      wali_nama: '—',
       wali_hp: t.no_hp,
       status_tindak_lanjut: t.status_followup,
       pic_followup: t.guru_pencatat,
@@ -437,7 +437,7 @@ export default function PortalPresensiPage() {
       </section>
 
       {/* Stats Summary Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 [&>div]:min-w-0">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 [&>div]:min-w-0">
         <div className="bg-white p-3 sm:p-5 rounded-2xl shadow-sm border border-[#eae1d9] flex items-center gap-3 sm:gap-4 min-w-0">
           <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
             <span className="material-symbols-outlined text-[24px]">groups</span>
@@ -531,6 +531,7 @@ export default function PortalPresensiPage() {
               </select>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
+              <label className="flex items-center gap-2">
               <span className="text-xs text-[#665d52]">Grup:</span>
               <select
                 value={filterGroup}
@@ -543,7 +544,9 @@ export default function PortalPresensiPage() {
                 <option value="adult">Dewasa (KAT-07 sd 09)</option>
                 <option value="senior">Lansia (KAT-10 sd 11)</option>
               </select>
-              <span className="text-xs text-[#665d52] ml-4">Status:</span>
+              </label>
+              <label className="flex items-center gap-2">
+              <span className="text-xs text-[#665d52]">Status:</span>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value as 'all' | 'hadir' | 'sakit' | 'izin' | 'alpa')}
@@ -555,6 +558,7 @@ export default function PortalPresensiPage() {
                 <option value="izin">Izin</option>
                 <option value="alpa">Alpa</option>
               </select>
+              </label>
             </div>
           </div>
         </div>
@@ -633,7 +637,7 @@ export default function PortalPresensiPage() {
                       <select
                         value={pupil.status}
                         onChange={(e) => handleStatusChange(pupil.id, e.target.value as AttendanceStatus)}
-                        className="w-full px-2 py-1.5 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-xs focus:outline-none focus:ring-1 focus:ring-[#785600] cursor-pointer"
+                        className="w-full min-w-24 px-2 py-1.5 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-xs focus:outline-none focus:ring-1 focus:ring-[#785600] cursor-pointer"
                       >
                         <option value="Hadir">Hadir</option>
                         <option value="Sakit">Sakit</option>

@@ -35,6 +35,7 @@ export default function PortalShell({ children }: { children: React.ReactNode })
   const router = useRouter();
   const { user, isLoadingAuth, logout } = usePortalAuth();
   const [searchQuery, setSearchQuery] = useState('');
+  const navRef = React.useRef<HTMLElement>(null);
 
   // Hydration-safe client detection (canonical React 18/19 pattern)
   const isClient = React.useSyncExternalStore(
@@ -68,6 +69,20 @@ export default function PortalShell({ children }: { children: React.ReactNode })
       router.replace('/portal');
     }
   }, [isClient, isLoginPage, isLoadingAuth, user, pathname, router]);
+
+  React.useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const revealCurrent = () => nav.querySelector('[aria-current="page"]')?.scrollIntoView({
+      block: 'nearest',
+      behavior: 'instant',
+      inline: 'nearest',
+    });
+    revealCurrent();
+    const observer = new ResizeObserver(revealCurrent);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [pathname, user]);
 
   if (isLoginPage) {
     return <>{children}</>;
@@ -214,7 +229,7 @@ export default function PortalShell({ children }: { children: React.ReactNode })
 
         {/* Row 2: Sub-nav Tabs */}
         <div className="h-12 w-full px-4 sm:px-8 bg-[#fbf2ea]/90 border-t border-[#eae1d9] flex items-center justify-between max-w-7xl mx-auto">
-          <nav className="flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto py-1 no-scrollbar" aria-label="Portal Navigation">
+          <nav ref={navRef} className="flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto py-1 no-scrollbar" aria-label="Portal Navigation">
             {visibleNavLinks.map((item) => {
               const isActive = item.exact
                 ? pathname === item.href
@@ -224,6 +239,7 @@ export default function PortalShell({ children }: { children: React.ReactNode })
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`px-4 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all min-h-[44px] flex items-center ${
                     isActive
                       ? 'bg-[#785600] text-white shadow-sm font-bold'
@@ -236,7 +252,7 @@ export default function PortalShell({ children }: { children: React.ReactNode })
             })}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-1.5 font-label-sm text-xs text-[#665d52]">
+          <div className="hidden xl:flex shrink-0 items-center gap-1.5 pl-4 font-label-sm text-xs text-[#665d52]">
             <span className="material-symbols-outlined text-[16px] text-[#785600]">verified_user</span>
             <span className="font-semibold">Gabungan Gereja Baptis Indonesia (GGBI)</span>
           </div>

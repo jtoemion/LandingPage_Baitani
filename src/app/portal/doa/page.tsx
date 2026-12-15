@@ -347,7 +347,7 @@ export default function PortalDoaPage() {
               Didoakan serempak bersama seluruh jemaat, pengerja, dan tim pendoa syafaat tetap. Pokok doa umum meliputi bangsa, gereja lokal, anak sekolah minggu, dan kesembuhan warga.
             </p>
           </div>
-          <div className="mt-4 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-xs text-[#665d52]">
+          <div className="mt-4 pt-3 border-t border-[#eae1d9] flex flex-wrap items-center justify-between gap-2 text-xs text-[#665d52]">
             <span className="flex items-center gap-1 font-semibold text-[#1f1b16]">
               <span className="w-2 h-2 rounded-full bg-[#785600]"></span> {prayers.filter((p) => p.stream === 'stream1' && p.status === 'active').length} Pokok Doa Terjadwal Pekan Ini
             </span>
@@ -387,7 +387,7 @@ export default function PortalDoaPage() {
               Pergumulan sensitif (keluarga, pemulihan luka batin, sakit kritis, dan konseling pastoral pribadi). Sepenuhnya dirahasiakan, tidak dipublikasikan ke pendoa awam, dilayani tatap muka.
             </p>
           </div>
-          <div className="mt-4 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-xs text-[#665d52]">
+          <div className="mt-4 pt-3 border-t border-[#eae1d9] flex flex-wrap items-center justify-between gap-2 text-xs text-[#665d52]">
             <span className="flex items-center gap-1.5 font-bold text-rose-800">
               <span className="w-2 h-2 rounded-full bg-rose-600 animate-pulse"></span> {prayers.filter((p) => p.stream === 'stream2' && p.status !== 'answered').length} Permohonan Khusus Menunggu Respon
             </span>
@@ -406,7 +406,7 @@ export default function PortalDoaPage() {
           <div className="bg-white rounded-2xl p-5 shadow-sm border border-[#eae1d9] flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Search Bar */}
-              <div className="relative flex-1 min-w-0 sm:min-w-[240px]">
+              <div className="relative flex-1 min-w-full sm:min-w-[240px]">
                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#807666] text-[18px]">
                   search
                 </span>

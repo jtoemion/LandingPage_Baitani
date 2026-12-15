@@ -155,7 +155,7 @@ export default function PortalRosterPage() {
             </div>
             <div className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#fff5f5] text-[#c0392b] font-label-sm text-xs">
               <span className="material-symbols-outlined text-[16px]">hourglass_empty</span>
-              <span>{pendingCount} Menunggu</span>
+              <span>{pendingCount} Belum/Tidak Hadir</span>
             </div>
             <button
               onClick={async () => { await reload(); showToast('Data roster diperbarui dari server', 'success'); }}

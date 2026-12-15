@@ -28,13 +28,13 @@ interface DoaRow {
   status: string;
 }
 
-// Actual backend payload: Array<{ id, tanggal_ibadah, sesi_ibadah, posisi_pelayanan, nama_pelayan, no_hp, status_konfirmasi, waktu_konfirmasi }>
+// Normalized payload from /api/portal/data/roster
 interface RosterRow {
   id: string;
   tanggal_ibadah: string;
-  sesi_ibadah: string;
-  posisi_pelayanan: string;
-  nama_pelayan: string;
+  waktu_ibadah: string;
+  peran: string;
+  nama_lengkap: string;
   no_hp: string;
   status_konfirmasi: string;
   waktu_konfirmasi: string;
@@ -266,11 +266,11 @@ export default function PortalPastoralPage() {
       visitations.push(...rosterRows.map(r => ({
         id: r.id,
         date: r.tanggal_ibadah,
-        time: r.sesi_ibadah,
-        name: r.nama_pelayan,
+        time: r.waktu_ibadah,
+        name: r.nama_lengkap,
         location: 'GBI Baitani',
-        team: r.posisi_pelayanan,
-        summary: `Pelayan ${r.posisi_pelayanan} pada sesi ${r.sesi_ibadah}`,
+        team: r.peran,
+        summary: `Pelayan ${r.peran} pada sesi ${r.waktu_ibadah}`,
         status: r.status_konfirmasi,
         badgeClass: r.status_konfirmasi === 'Hadir' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800',
       })));
@@ -310,11 +310,11 @@ export default function PortalPastoralPage() {
     const visitations = rosterRows ? rosterRows.map(r => ({
       id: r.id,
       date: r.tanggal_ibadah,
-      time: r.sesi_ibadah,
-      name: r.nama_pelayan,
+      time: r.waktu_ibadah,
+      name: r.nama_lengkap,
       location: 'GBI Baitani',
-      team: r.posisi_pelayanan,
-      summary: `Pelayan ${r.posisi_pelayanan} pada sesi ${r.sesi_ibadah}`,
+      team: r.peran,
+      summary: `Pelayan ${r.peran} pada sesi ${r.waktu_ibadah}`,
       status: r.status_konfirmasi,
       badgeClass: r.status_konfirmasi === 'Hadir' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800',
     })) : [];
@@ -485,7 +485,7 @@ export default function PortalPastoralPage() {
       </section>
 
       {/* Metric Quick Tiles (4 cards) */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* Card 1 */}
         <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#eae1d9] flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-[#ffdad6]/60 flex items-center justify-center text-[#93000a] shrink-0">
@@ -537,7 +537,7 @@ export default function PortalPastoralPage() {
             <span className="text-xs text-[#665d52] truncate font-medium">Konseling Terproteksi</span>
             <div className="flex items-baseline gap-2 mt-0.5">
               <span className="text-xl font-bold text-[#1f1b16]">{stats.konselingTerproteksi} Kasus</span>
-              <span className="text-[11px] font-bold text-rose-700">Enkripsi Aktif</span>
+              <span className="text-[11px] font-bold text-rose-700">Akses Gembala</span>
             </div>
           </div>
         </div>
@@ -552,6 +552,9 @@ export default function PortalPastoralPage() {
           </div>
           <span className="text-xs text-[#665d52]">{perhatianPastoral.length} jemaat</span>
         </div>
+        {perhatianPastoral.length === 0 ? (
+          <p className="p-8 text-center text-[#665d52]">Tidak ada jemaat yang butuh perhatian khusus saat ini</p>
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -565,14 +568,7 @@ export default function PortalPastoralPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#eae1d9]">
-              {perhatianPastoral.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="p-8 text-center text-[#665d52]">
-                    Tidak ada jemaat yang butuh perhatian khusus saat ini
-                  </td>
-                </tr>
-              ) : (
-                perhatianPastoral.map((p) => (
+              {perhatianPastoral.map((p) => (
                   <tr key={p.id} className="hover:bg-[#fbfaf8] transition-colors">
                     <td className="p-3 font-body-md text-sm font-medium text-[#1f1b16]">{p.nama}</td>
                     <td className="p-3 text-xs text-[#665d52]">{p.kelas}</td>
@@ -589,11 +585,11 @@ export default function PortalPastoralPage() {
                       </button>
                     </td>
                   </tr>
-                ))
-              )}
+              ))}
             </tbody>
           </table>
         </div>
+        )}
       </section>
 
       {/* Ulang Tahun & Tamu Section */}
@@ -776,7 +772,7 @@ export default function PortalPastoralPage() {
                 ) : (
                   filteredVisitations.map((v) => (
                     <tr key={v.id} className="hover:bg-[#fbfaf8] transition-colors">
-                      <td className="p-3 text-xs text-[#665d52]">{v.date} {v.time}</td>
+                      <td className="p-3 text-xs text-[#665d52]">{v.date}<br />{v.time}</td>
                       <td className="p-3 font-body-md text-sm text-[#1f1b16]">{v.name}</td>
                       <td className="p-3 text-xs text-[#665d52]">{v.team}</td>
                       <td className="p-3 text-xs text-[#665d52] max-w-xs truncate">{v.summary}</td>
