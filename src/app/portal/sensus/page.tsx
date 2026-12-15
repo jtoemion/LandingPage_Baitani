@@ -323,7 +323,7 @@ export default function PortalSensusPage() {
             <span className="material-symbols-outlined text-[24px]">groups</span>
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-xs text-[#665d52] truncate font-medium">Total Terdaftar</span>
+            <span className="text-xs text-[#665d52] font-medium">Total Terdaftar</span>
             <div className="flex items-baseline gap-2 mt-0.5">
               <span className="text-xl font-bold text-[#1f1b16]">{membersList.length} Jiwa</span>
               <span className="text-[11px] font-bold text-[#785600]">Sinkron Aktif</span>
@@ -336,7 +336,7 @@ export default function PortalSensusPage() {
             <span className="material-symbols-outlined text-[24px]">verified</span>
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-xs text-[#665d52] truncate font-medium">Sudah Baptis</span>
+            <span className="text-xs text-[#665d52] font-medium">Sudah Baptis</span>
             <div className="flex items-baseline gap-2 mt-0.5">
               <span className="text-xl font-bold text-[#1f1b16]">{membersList.filter((m) => m.is_baptis).length}</span>
               <span className="text-[11px] font-bold text-emerald-700">Lengkap</span>
@@ -349,7 +349,7 @@ export default function PortalSensusPage() {
             <span className="material-symbols-outlined text-[24px]">pending</span>
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-xs text-[#665d52] truncate font-medium">Belum Baptis</span>
+            <span className="text-xs text-[#665d52] font-medium">Belum Baptis</span>
             <div className="flex items-baseline gap-2 mt-0.5">
               <span className="text-xl font-bold text-[#1f1b16]">{membersList.filter((m) => !m.is_baptis).length}</span>
               <span className="text-[11px] font-bold text-amber-800">Butuh Pendampingan</span>
@@ -362,7 +362,7 @@ export default function PortalSensusPage() {
             <span className="material-symbols-outlined text-[24px]">school</span>
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-xs text-[#665d52] truncate font-medium">Kelas Kategorial</span>
+            <span className="text-xs text-[#665d52] font-medium">Kelas Kategorial</span>
             <div className="flex items-baseline gap-2 mt-0.5">
               <span className="text-xl font-bold text-[#1f1b16]">{categories.length}</span>
               <span className="text-[11px] font-bold text-[#665d52]">Aktif</span>
@@ -374,7 +374,7 @@ export default function PortalSensusPage() {
       {/* Main Content: Filter Bar + Table */}
       <section className="bg-white rounded-2xl shadow-sm border border-[#eae1d9] overflow-hidden">
         {/* Filter Bar */}
-        <div className="p-4 md:p-6 border-b border-[#eae1d9] flex flex-col md:flex-row md:items-center gap-4">
+        <div className="p-4 md:p-6 border-b border-[#eae1d9] flex flex-col lg:flex-row lg:items-center gap-4">
           {/* Search */}
           <div className="relative flex-1 max-w-md">
             <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#807666] text-[18px]">search</span>
@@ -382,7 +382,8 @@ export default function PortalSensusPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari nama, panggilan, kelas, HP..."
+              aria-label="Cari nama, panggilan, kelas, atau nomor HP"
+              placeholder="Cari jemaat"
               className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#fbf2ea] text-[#1f1b16] placeholder:text-[#807666] text-xs border border-transparent focus:outline-none focus:ring-2 focus:ring-[#785600]/40"
             />
           </div>
@@ -425,9 +426,9 @@ export default function PortalSensusPage() {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto w-full">
-          <table className="w-full text-left border-collapse">
-            <thead>
+        <div className="w-full md:overflow-x-auto" role="region" aria-label="Daftar jemaat">
+          <table className="block w-full text-left border-collapse md:table">
+            <thead className="hidden md:table-header-group">
               <tr className="bg-[#fbf2ea] text-[#665d52] font-label-sm text-xs border-b border-[#eae1d9]">
                 <th className="py-2.5 px-4 font-semibold">Nama Lengkap / Panggilan</th>
                 <th className="py-2.5 px-4 font-semibold">Kelas Kategorial</th>
@@ -437,26 +438,29 @@ export default function PortalSensusPage() {
                 <th className="py-2.5 px-4 font-semibold">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#eae1d9] font-body-sm text-xs">
+            <tbody className="block divide-y divide-[#eae1d9] font-body-sm text-xs md:table-row-group">
               {paginatedMembers.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-[#665d52]">
+                <tr className="block md:table-row">
+                  <td colSpan={6} className="block py-12 text-center text-[#665d52] md:table-cell">
                     Tidak ada jemaat yang cocok dengan filter.
                   </td>
                 </tr>
               ) : (
                 paginatedMembers.map((member) => (
-                  <tr key={member.id} className="hover:bg-[#fbf2ea]/40 transition-colors">
-                    <td className="py-3 px-4">
+                  <tr key={member.id} className="block p-4 hover:bg-[#fbf2ea]/40 transition-colors md:table-row md:p-0">
+                    <td className="block min-w-0 break-words py-2 md:table-cell md:py-3 md:px-4">
+                      <span className="block mb-1 font-semibold text-[#665d52] md:hidden">Nama Lengkap / Panggilan</span>
                       <div className="font-bold text-[#1f1b16]">{member.nama_lengkap}</div>
                       <div className="text-[11px] text-[#665d52]">{member.nama_panggilan}</div>
                     </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
+                    <td className="block min-w-0 break-words py-2 md:table-cell md:py-3 md:px-4 md:whitespace-nowrap">
+                      <span className="block mb-1 font-semibold text-[#665d52] md:hidden">Kelas Kategorial</span>
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#f6ece4] text-[#785600]">
                         {member.kelas_kategorial}
                       </span>
                     </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
+                    <td className="block py-2 md:table-cell md:py-3 md:px-4 md:whitespace-nowrap">
+                      <span className="block mb-1 font-semibold text-[#665d52] md:hidden">Status Baptis</span>
                       <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                         member.is_baptis ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                       }`}>
@@ -465,10 +469,12 @@ export default function PortalSensusPage() {
                           : '⏳ Belum Baptis'}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-[#4e4637] font-mono text-[11px]">
-                      {member.no_hp.replace(/(\d{3})(\d{4})(\d{4})/, '$1 $2 $3')}
+                    <td className="block min-w-0 break-all py-2 text-[#4e4637] text-[11px] md:table-cell md:py-3 md:px-4 md:break-normal">
+                      <span className="block mb-1 font-sans text-xs font-semibold text-[#665d52] md:hidden">No. HP</span>
+                      <span className="font-mono">{member.no_hp.replace(/(\d{3})(\d{4})(\d{4})/, '$1 $2 $3')}</span>
                     </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
+                    <td className="block py-2 md:table-cell md:py-3 md:px-4 md:whitespace-nowrap">
+                      <span className="block mb-1 font-semibold text-[#665d52] md:hidden">Status Keanggotaan</span>
                       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                         member.status_keanggotaan === 'Aktif' ? 'bg-emerald-100 text-emerald-800' :
                         member.status_keanggotaan === 'Tidak Aktif' ? 'bg-amber-100 text-amber-800' :
@@ -478,7 +484,8 @@ export default function PortalSensusPage() {
                         {member.status_keanggotaan}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <td className="block py-2 md:table-cell md:py-3 md:px-4 md:text-right md:whitespace-nowrap">
+                      <span className="block mb-1 font-semibold text-[#665d52] md:hidden">Aksi</span>
                       <button
                         type="button"
                         disabled

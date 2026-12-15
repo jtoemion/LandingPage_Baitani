@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { usePortalData } from '@/lib/portal/usePortalData';
 
 // Actual backend payload: Array<{ id, tanggal_ibadah, kelas_kategorial, nama_tamu, no_hp, alamat, diantar_oleh, guru_pencatat, status_followup, catatan_pastoral }>
@@ -17,28 +17,17 @@ interface TamuRow {
   catatan_pastoral: string;
 }
 
-// Actual backend payload: Array<{ id, nama_pemohon, no_hp, kategori_doa, isi_doa, tanggal, status }>
+// Actual backend payload: Array<{ id, nama_pemohon, no_hp, kategori_doa, isi_doa, tanggal_submit, status_terjawab }>
 interface DoaRow {
   id: string;
   nama_pemohon: string;
   no_hp: string;
   kategori_doa: string;
   isi_doa: string;
-  tanggal: string;
-  status: string;
+  tanggal_submit: string;
+  status_terjawab: string;
 }
 
-// Normalized payload from /api/portal/data/roster
-interface RosterRow {
-  id: string;
-  tanggal_ibadah: string;
-  waktu_ibadah: string;
-  peran: string;
-  nama_lengkap: string;
-  no_hp: string;
-  status_konfirmasi: string;
-  waktu_konfirmasi: string;
-}
 
 // Actual backend payload: Array<{ id, tanggal_ibadah, kelas_kategorial, jemaat_id, nama_jemaat, status_kehadiran, guru_pencatat, waktu_submit }>
 interface PresensiRow {
@@ -70,48 +59,18 @@ interface StatsPayload {
 }
 
 // UI interfaces derived from raw data
-interface VisitationRecord {
-  id: string;
-  date: string;
-  time: string;
-  name: string;
-  location: string;
-  team: string;
-  summary: string;
-  status: string;
-  badgeClass: string;
-}
 
-interface TamuItem {
-  id: string;
-  nama: string;
-  usia: string;
-  diantar_oleh: string;
-  hubungan: string;
-  wali_nama: string;
-  wali_hp: string;
-  status_tindak_lanjut: string;
-  pic_followup: string;
-}
 
 interface PerhatianPastoralItem {
   id: string;
   nama: string;
-  umur: number;
   kelas: string;
-  terakhir_hadir: string;
-  minggu_absen: number;
-  catatan_kondisi: string;
-  alamat: string;
-  contact_anak: string;
+  jumlah_absen: number;
 }
 
 interface PastoralStats {
   perhatianKhusus: number;
   ulangTahun14Hari: number;
-  lawatanBulanIni: number;
-  persentaseTerlaksana: number;
-  konselingTerproteksi: number;
   totalTerdaftar: number;
 }
 
@@ -127,30 +86,17 @@ interface UlangTahunItem {
   waMessage: string;
 }
 
-interface KonselingItem {
-  id: string;
-  tanggal: string;
-  nama: string;
-  kategori: 'Khusus Gembala' | 'Pra-Nikah Kristen' | 'Tindak Lanjut Diaken';
-  deskripsi: string;
-  status: string;
-  rincian: string;
-}
 
 export default function PortalPastoralPage() {
-  const [counselingTab, setCounselingTab] = useState<'all' | 'pastor' | 'diaconate'>('all');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [toastMessage, setToastMessage] = useState('');
 
   // Fetch all raw data needed for pastoral page
   const { data: tamuRows, isLoading: tamuLoading } = usePortalData<TamuRow[]>('/api/portal/data/tamu');
   const { data: doaRows, isLoading: doaLoading } = usePortalData<DoaRow[]>('/api/portal/data/doa');
-  const { data: rosterRows, isLoading: rosterLoading } = usePortalData<RosterRow[]>('/api/portal/data/roster');
   const { data: presensiRows, isLoading: presensiLoading } = usePortalData<PresensiRow[]>('/api/portal/data/presensi');
   const { data: birthdays, isLoading: birthdaysLoading } = usePortalData<BirthdayItem[]>('/api/portal/data/birthdays?days=14');
   const { data: statsPayload, isLoading: statsLoading } = usePortalData<StatsPayload>('/api/portal/data/stats');
 
-  const isLoading = tamuLoading || doaLoading || rosterLoading || presensiLoading || birthdaysLoading || statsLoading;
+  const isLoading = tamuLoading || doaLoading || presensiLoading || birthdaysLoading || statsLoading;
 
   // Compute all derived data
   const computed = useMemo(() => {
@@ -158,76 +104,37 @@ export default function PortalPastoralPage() {
     const stats: PastoralStats = {
       perhatianKhusus: 0,
       ulangTahun14Hari: 0,
-      lawatanBulanIni: 0,
-      persentaseTerlaksana: 0,
-      konselingTerproteksi: 0,
       totalTerdaftar: 0,
     };
 
     const perhatianPastoral: PerhatianPastoralItem[] = [];
     const ulangTahun: UlangTahunItem[] = [];
-    const tamu: TamuItem[] = [];
-    const konseling: KonselingItem[] = [];
-    const visitations: VisitationRecord[] = [];
+    const tamu = tamuRows ?? [];
 
     // From stats payload
     if (statsPayload) {
       stats.totalTerdaftar = statsPayload.total_jemaat_terdata ?? 0;
     }
 
-    // From tamu rows - compute lawatan and perhatian khusus
-    if (tamuRows) {
-      stats.lawatanBulanIni = tamuRows.length;
-      
-      // Map tamu to UI format
-      tamu.push(...tamuRows.map(t => ({
-        id: t.id,
-        nama: t.nama_tamu,
-        usia: '&mdash;',
-        diantar_oleh: t.diantar_oleh,
-        hubungan: '&mdash;',
-        wali_nama: '&mdash;',
-        wali_hp: t.no_hp,
-        status_tindak_lanjut: t.status_followup,
-        pic_followup: t.guru_pencatat,
-      })));
-    }
 
-    // From presensi rows - compute perhatian khusus (jemaat absen >= 3 minggu)
-    if (presensiRows && presensiRows.length > 0) {
-      // Group by jemaat_id and count consecutive Alpa
-      const jemaatAbsen = new Map<string, { count: number; lastDate: string; nama: string; kelas: string }>();
-      // Note: dates computed for potential future use (consecutive tracking)
-      [...new Set(presensiRows.map(r => r.tanggal_ibadah))].sort().reverse();
-      
+    // Count recorded Alpa entries; the API does not establish consecutive weeks.
+    if (presensiRows) {
+      const jemaatAbsen = new Map<string, PerhatianPastoralItem>();
       for (const row of presensiRows) {
-        if (row.status_kehadiran === 'Alpa') {
-          const existing = jemaatAbsen.get(row.jemaat_id) || { count: 0, lastDate: '', nama: row.nama_jemaat, kelas: row.kelas_kategorial };
-          existing.count++;
-          existing.lastDate = row.tanggal_ibadah;
-          existing.nama = row.nama_jemaat;
-          existing.kelas = row.kelas_kategorial;
-          jemaatAbsen.set(row.jemaat_id, existing);
-        }
-      }
-      
-      // Perhatian khusus: absen >= 3 minggu
-      let perhatianId = 1;
-      for (const data of jemaatAbsen.values()) {
-        if (data.count >= 3) {
-          perhatianPastoral.push({
-            id: `PER-${perhatianId++}`,
-            nama: data.nama,
-            umur: 0, // not in backend
-            kelas: data.kelas,
-            terakhir_hadir: data.lastDate,
-            minggu_absen: data.count,
-            catatan_kondisi: `Absen ${data.count} minggu berturut-turut`,
-            alamat: '&mdash;',
-            contact_anak: '&mdash;',
+        if (row.status_kehadiran !== 'Alpa') continue;
+        const existing = jemaatAbsen.get(row.jemaat_id);
+        if (existing) {
+          existing.jumlah_absen++;
+        } else {
+          jemaatAbsen.set(row.jemaat_id, {
+            id: row.jemaat_id,
+            nama: row.nama_jemaat,
+            kelas: row.kelas_kategorial,
+            jumlah_absen: 1,
           });
         }
       }
+      perhatianPastoral.push(...Array.from(jemaatAbsen.values()).filter(item => item.jumlah_absen >= 3));
       stats.perhatianKhusus = perhatianPastoral.length;
     }
 
@@ -247,96 +154,11 @@ export default function PortalPastoralPage() {
       })));
     }
 
-    // From doa rows - compute konseling (Khusus Gembala = konseling terproteksi)
-    if (doaRows) {
-      stats.konselingTerproteksi = doaRows.filter(d => d.kategori_doa === 'Khusus Gembala').length;
-      konseling.push(...doaRows.map((d) => ({
-        id: d.id,
-        tanggal: d.tanggal,
-        nama: d.nama_pemohon,
-        kategori: d.kategori_doa === 'Khusus Gembala' ? 'Khusus Gembala' as const : 'Tindak Lanjut Diaken' as const,
-        deskripsi: d.isi_doa,
-        status: d.status,
-        rincian: d.kategori_doa,
-      })));
-    }
 
-    // From roster rows - compute visitations
-    if (rosterRows) {
-      visitations.push(...rosterRows.map(r => ({
-        id: r.id,
-        date: r.tanggal_ibadah,
-        time: r.waktu_ibadah,
-        name: r.nama_lengkap,
-        location: 'GBI Baitani',
-        team: r.peran,
-        summary: `Pelayan ${r.peran} pada sesi ${r.waktu_ibadah}`,
-        status: r.status_konfirmasi,
-        badgeClass: r.status_konfirmasi === 'Hadir' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800',
-      })));
-      
-      // Compute persentaseTerlaksana from roster confirmations
-      const confirmed = rosterRows.filter(r => r.status_konfirmasi === 'Hadir').length;
-      const total = rosterRows.length;
-      stats.persentaseTerlaksana = total > 0 ? Math.round((confirmed / total) * 100) : 0;
-    }
+    return { stats, perhatianPastoral, ulangTahun, tamu };
+  }, [tamuRows, presensiRows, birthdays, statsPayload]);
 
-    return { stats, perhatianPastoral, ulangTahun, tamu, konseling, visitations };
-  }, [tamuRows, doaRows, rosterRows, presensiRows, birthdays, statsPayload]);
-
-  // Compute filteredVisitations early (before early returns)
-  const { stats, perhatianPastoral, ulangTahun, tamu, konseling, visitations } = computed;
-
-  const filteredVisitations = useMemo(() => {
-    if (!searchTerm) return visitations;
-    const term = searchTerm.toLowerCase();
-    return visitations.filter((v) =>
-      v.name.toLowerCase().includes(term) ||
-      v.team.toLowerCase().includes(term) ||
-      v.location.toLowerCase().includes(term)
-    );
-  }, [visitations, searchTerm]);
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage('');
-    }, 3500);
-  };
-
-
-
-  const exportVisitationCSV = () => {
-    const visitations = rosterRows ? rosterRows.map(r => ({
-      id: r.id,
-      date: r.tanggal_ibadah,
-      time: r.waktu_ibadah,
-      name: r.nama_lengkap,
-      location: 'GBI Baitani',
-      team: r.peran,
-      summary: `Pelayan ${r.peran} pada sesi ${r.waktu_ibadah}`,
-      status: r.status_konfirmasi,
-      badgeClass: r.status_konfirmasi === 'Hadir' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800',
-    })) : [];
-
-    if (visitations.length === 0) {
-      showToast('Tidak ada data untuk diekspor.');
-      return;
-    }
-    const rows = [
-      ['ID', 'Tanggal', 'Nama Jemaat', 'Lokasi', 'Tim Pelawat', 'Rangkuman', 'Status'],
-      ...visitations.map((v) => [v.id, v.date, v.name, v.location, v.team, v.summary, v.status]),
-    ];
-    const csvContent = 'data:text/csv;charset=utf-8,' + rows.map((e) => e.map((x) => `"${x}"`).join(',')).join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `Log_Lawatan_GBI_Baitani_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    showToast('Log lawatan berhasil diekspor ke CSV!');
-  };
+  const { stats, perhatianPastoral, ulangTahun, tamu } = computed;
 
   // Loading skeleton
   if (isLoading) {
@@ -404,13 +226,13 @@ export default function PortalPastoralPage() {
   }
 
   // Error state
-  if (computed.stats.totalTerdaftar === 0 && !tamuRows && !doaRows && !rosterRows && !presensiRows && !birthdays) {
+  if (computed.stats.totalTerdaftar === 0 && !tamuRows && !doaRows && !presensiRows && !birthdays) {
     return (
       <div className="flex flex-col w-full space-y-6">
         <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-[#eae1d9] flex flex-col items-center justify-center py-16">
           <span className="material-symbols-outlined text-[48px] text-[#807666]">inbox</span>
           <p className="mt-4 font-body-sm text-sm text-[#665d52] text-center">
-            Belum ada data pastoral.
+            Data pastoral tidak tersedia.
           </p>
           <button
             onClick={() => window.location.reload()}
@@ -425,13 +247,6 @@ export default function PortalPastoralPage() {
 
   return (
     <div className="flex flex-col w-full space-y-6">
-      {/* Toast Alert */}
-      {toastMessage && (
-        <div className="fixed top-24 right-6 z-50 p-4 rounded-xl bg-white border border-[#785600] text-[#1f1b16] shadow-xl text-xs flex items-center gap-2.5 animate-in slide-in-from-top-4 duration-200">
-          <span className="material-symbols-outlined text-[#785600] text-[20px]">check_circle</span>
-          <span className="font-semibold">{toastMessage}</span>
-        </div>
-      )}
 
       {/* Top Command & Hero Header */}
       <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-[#eae1d9]">
@@ -447,7 +262,7 @@ export default function PortalPastoralPage() {
               Manajemen Pastoral Care, Lawatan &amp; Ulang Tahun Jemaat
             </h1>
             <p className="font-body-md text-xs sm:text-sm text-[#665d52]">
-              Pelayanan penggembalaan holistik, radar ulang tahun otomatis, pemantauan jemaat lansia, dan log konseling rahasia jemaat Baitani Sukabumi.
+              Data pastoral, ulang tahun jemaat, tamu, dan pokok doa yang tersedia.
             </p>
           </div>
 
@@ -492,10 +307,10 @@ export default function PortalPastoralPage() {
             <span className="material-symbols-outlined text-[24px]">crisis_alert</span>
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-xs text-[#665d52] truncate font-medium">Perlu Perhatian Khusus</span>
-            <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-xl font-bold text-[#1f1b16]">{stats.perhatianKhusus} Jiwa</span>
-              <span className="text-[11px] font-bold text-[#ba1a1a]">&ge; 3 Mgg Absen</span>
+            <span className="text-xs text-[#665d52] font-medium">Perlu Perhatian Khusus</span>
+            <div className="flex flex-wrap items-baseline gap-2 mt-0.5">
+              <span className="text-xl font-bold text-[#1f1b16]">{presensiRows ? `${stats.perhatianKhusus} Jiwa` : 'Data tidak tersedia'}</span>
+              <span className="text-[11px] font-bold text-[#ba1a1a]">&ge; 3 catatan Alpa</span>
             </div>
           </div>
         </div>
@@ -506,8 +321,8 @@ export default function PortalPastoralPage() {
             <span className="material-symbols-outlined text-[24px]">cake</span>
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-xs text-[#665d52] truncate font-medium">Ulang Tahun (14 Hari)</span>
-            <div className="flex items-baseline gap-2 mt-0.5">
+            <span className="text-xs text-[#665d52] font-medium">Ulang Tahun (14 Hari)</span>
+            <div className="flex flex-wrap items-baseline gap-2 mt-0.5">
               <span className="text-xl font-bold text-[#1f1b16]">{stats.ulangTahun14Hari} Jemaat</span>
               <span className="text-[11px] font-bold text-[#785600]">Siap Ucapan</span>
             </div>
@@ -520,11 +335,8 @@ export default function PortalPastoralPage() {
             <span className="material-symbols-outlined text-[24px]">groups</span>
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-xs text-[#665d52] truncate font-medium">Lawatan Bulan Ini</span>
-            <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-xl font-bold text-[#1f1b16]">{stats.lawatanBulanIni} Jadwal</span>
-              <span className="text-[11px] font-bold text-emerald-700">{stats.persentaseTerlaksana}% Terlaksana</span>
-            </div>
+            <span className="text-xs text-[#665d52] font-medium">Lawatan Bulan Ini</span>
+            <span className="text-sm font-bold text-[#1f1b16] mt-0.5">Data lawatan belum tersedia</span>
           </div>
         </div>
 
@@ -534,10 +346,9 @@ export default function PortalPastoralPage() {
             <span className="material-symbols-outlined text-[24px]">lock_person</span>
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-xs text-[#665d52] truncate font-medium">Konseling Terproteksi</span>
-            <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-xl font-bold text-[#1f1b16]">{stats.konselingTerproteksi} Kasus</span>
-              <span className="text-[11px] font-bold text-rose-700">Akses Gembala</span>
+            <span className="text-xs text-[#665d52] font-medium">Pokok Doa</span>
+            <div className="flex flex-wrap items-baseline gap-2 mt-0.5">
+              <span className="text-xl font-bold text-[#1f1b16]">{doaRows ? `${doaRows.length} pokok doa` : 'Data tidak tersedia'}</span>
             </div>
           </div>
         </div>
@@ -548,22 +359,21 @@ export default function PortalPastoralPage() {
         <div className="p-4 md:p-6 border-b border-[#eae1d9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-[20px] text-[#93000a]">crisis_alert</span>
-            <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Perhatian Khusus (&ge; 3 Minggu Absen)</h2>
+            <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Perhatian Khusus (&ge; 3 Catatan Alpa)</h2>
           </div>
-          <span className="text-xs text-[#665d52]">{perhatianPastoral.length} jemaat</span>
+          <span className="text-xs text-[#665d52]">{presensiRows ? `${perhatianPastoral.length} jemaat` : 'Data presensi tidak tersedia'}</span>
         </div>
+        <p className="px-4 md:px-6 pt-4 text-xs text-[#665d52]">Jumlah berdasarkan catatan Alpa yang tersedia, tidak selalu berturut-turut atau dalam minggu yang berbeda.</p>
         {perhatianPastoral.length === 0 ? (
-          <p className="p-8 text-center text-[#665d52]">Tidak ada jemaat yang butuh perhatian khusus saat ini</p>
+          <p className="p-8 text-center text-[#665d52]">{presensiRows ? 'Tidak ada jemaat dengan 3 catatan Alpa dalam data yang tersedia.' : 'Data presensi tidak tersedia.'}</p>
         ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#785600]" role="region" aria-label="Tabel perhatian khusus" tabIndex={0}>
           <table className="w-full">
             <thead>
               <tr className="bg-[#fbf2ea] text-left text-xs font-semibold text-[#665d52] uppercase tracking-wider">
                 <th className="p-3">Nama</th>
                 <th className="p-3">Kelas</th>
-                <th className="p-3">Terakhir Hadir</th>
-                <th className="p-3">Mgg Absen</th>
-                <th className="p-3">Catatan</th>
+                <th className="p-3">Catatan Alpa</th>
                 <th className="p-3">Aksi</th>
               </tr>
             </thead>
@@ -572,13 +382,11 @@ export default function PortalPastoralPage() {
                   <tr key={p.id} className="hover:bg-[#fbfaf8] transition-colors">
                     <td className="p-3 font-body-md text-sm font-medium text-[#1f1b16]">{p.nama}</td>
                     <td className="p-3 text-xs text-[#665d52]">{p.kelas}</td>
-                    <td className="p-3 text-xs text-[#665d52]">{p.terakhir_hadir}</td>
                     <td className="p-3">
                       <span className="px-2 py-1 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-800">
-                        {p.minggu_absen} Minggu
+                        {p.jumlah_absen} catatan
                       </span>
                     </td>
-                    <td className="p-3 text-xs text-[#665d52] max-w-xs truncate">{p.catatan_kondisi}</td>
                     <td className="p-3">
                       <button className="px-2 py-1 rounded-xl bg-[#fbf2ea] text-[#785600] font-label-sm text-xs font-bold hover:bg-[#f6ece4] border border-[#d2c5b2] transition-all whitespace-nowrap">
                         Hubungi
@@ -603,7 +411,7 @@ export default function PortalPastoralPage() {
             </div>
             <span className="text-xs text-[#665d52]">{ulangTahun.length} jemaat</span>
           </div>
-          <div className="divide-y divide-[#eae1d9] max-h-[400px] overflow-y-auto">
+          <div className="divide-y divide-[#eae1d9]" role="region" aria-label="Daftar ulang tahun">
             {ulangTahun.length === 0 ? (
               <div className="p-8 text-center text-[#665d52]">Tidak ada ulang tahun dalam 14 hari ke depan</div>
             ) : (
@@ -614,7 +422,7 @@ export default function PortalPastoralPage() {
                       <span className="material-symbols-outlined text-[20px]">cake</span>
                     </div>
                     <div className="min-w-0">
-                      <p className="font-body-md text-sm font-semibold text-[#1f1b16] truncate">{u.nama}</p>
+                      <p className="font-body-md text-sm font-semibold text-[#1f1b16] break-words">{u.nama}</p>
                       <p className="font-body-sm text-xs text-[#665d52]">{u.kelas} &middot; {u.umur} thn &middot; {u.status}</p>
                     </div>
                   </div>
@@ -637,13 +445,13 @@ export default function PortalPastoralPage() {
           <div className="p-4 md:p-6 border-b border-[#eae1d9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[20px] text-[#785600]">person_add</span>
-              <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Tamu &amp; Lawatan</h2>
+              <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Tamu</h2>
             </div>
-            <span className="text-xs text-[#665d52]">{tamu.length} tamu</span>
+            <span className="text-xs text-[#665d52]">{tamuRows ? `${tamu.length} tamu` : 'Data tamu tidak tersedia'}</span>
           </div>
-          <div className="divide-y divide-[#eae1d9] max-h-[400px] overflow-y-auto">
+          <div className="divide-y divide-[#eae1d9]" role="region" aria-label="Daftar tamu">
             {tamu.length === 0 ? (
-              <div className="p-8 text-center text-[#665d52]">Belum ada data tamu</div>
+              <div className="p-8 text-center text-[#665d52]">{tamuRows ? 'Belum ada data tamu' : 'Data tamu tidak tersedia'}</div>
             ) : (
               tamu.map((t) => (
                 <div key={t.id} className="px-4 md:p-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -652,13 +460,13 @@ export default function PortalPastoralPage() {
                       <span className="material-symbols-outlined text-[20px]">person_add</span>
                     </div>
                     <div className="min-w-0">
-                      <p className="font-body-md text-sm font-semibold text-[#1f1b16] truncate">{t.nama}</p>
-                      <p className="font-body-sm text-xs text-[#665d52]">Diantar: {t.diantar_oleh} &middot; {t.status_tindak_lanjut}</p>
+                      <p className="font-body-md text-sm font-semibold text-[#1f1b16] break-words">{t.nama_tamu}</p>
+                      <p className="font-body-sm text-xs text-[#665d52] break-words">Diantar: {t.diantar_oleh || 'Tidak tersedia'}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-1 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">
-                      {t.status_tindak_lanjut}
+                      {t.status_followup || 'Status tidak tersedia'}
                     </span>
                   </div>
                 </div>
@@ -668,38 +476,21 @@ export default function PortalPastoralPage() {
         </div>
       </section>
 
-      {/* Konseling & Visitations Section */}
+      {/* Prayer and visitations section */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start [&>div]:min-w-0">
-        {/* Konseling Pastoral */}
+        {/* Pokok Doa */}
         <div className="lg:col-span-6 flex flex-col bg-white rounded-2xl shadow-sm border border-[#eae1d9] overflow-hidden">
           <div className="p-4 md:p-6 border-b border-[#eae1d9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[20px] text-rose-600">lock_person</span>
-              <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Log Konseling Pastoral</h2>
-            </div>
-            <div className="flex items-center gap-2">
-              <select
-                value={counselingTab}
-                onChange={(e) => setCounselingTab(e.target.value as 'all' | 'pastor' | 'diaconate')}
-                className="px-3 py-1.5 text-xs rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
-              >
-                <option value="all">Semua</option>
-                <option value="pastor">Khusus Gembala</option>
-                <option value="diaconate">Tindak Lanjut Diaken</option>
-              </select>
+              <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Pokok Doa</h2>
             </div>
           </div>
-          <div className="divide-y divide-[#eae1d9] max-h-[400px] overflow-y-auto">
-            {konseling.length === 0 ? (
-              <div className="p-8 text-center text-[#665d52]">Belum ada catatan konseling</div>
+          <div className="divide-y divide-[#eae1d9]" role="region" aria-label="Daftar pokok doa">
+            {!doaRows || doaRows.length === 0 ? (
+              <div className="p-8 text-center text-[#665d52]">{doaRows ? 'Belum ada pokok doa' : 'Data pokok doa tidak tersedia'}</div>
             ) : (
-              konseling
-                .filter((k) =>
-                  counselingTab === 'all' ||
-                  (counselingTab === 'pastor' && k.kategori === 'Khusus Gembala') ||
-                  (counselingTab === 'diaconate' && k.kategori !== 'Khusus Gembala')
-                )
-                .map((k) => (
+              doaRows.map((k) => (
                   <div key={k.id} className="px-4 md:p-6 py-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="flex items-start gap-4 min-w-0 flex-1">
                       <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center text-rose-700 shrink-0">
@@ -707,18 +498,18 @@ export default function PortalPastoralPage() {
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className="font-body-md text-sm font-semibold text-[#1f1b16] truncate">{k.nama}</p>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-800">
-                            {k.kategori}
+                          <p className="font-body-md text-sm font-semibold text-[#1f1b16] break-words">{k.nama_pemohon}</p>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-800 break-words">
+                            {k.kategori_doa || 'Kategori tidak tersedia'}
                           </span>
-                          <span className="text-[10px] text-[#807666]">{k.tanggal}</span>
+                          <span className="text-[10px] text-[#807666] break-words">{k.tanggal_submit || 'Tanggal tidak tersedia'}</span>
                         </div>
-                        <p className="font-body-sm text-xs text-[#665d52] mt-1 line-clamp-2">{k.deskripsi}</p>
+                        <p className="font-body-sm text-xs text-[#665d52] mt-1 break-words">{k.isi_doa}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-1 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
-                        {k.status}
+                        {k.status_terjawab || 'Status tidak tersedia'}
                       </span>
                     </div>
                   </div>
@@ -734,59 +525,8 @@ export default function PortalPastoralPage() {
               <span className="material-symbols-outlined text-[20px] text-[#785600]">history</span>
               <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Log Lawatan Pelayanan</h2>
             </div>
-            <div className="flex flex-wrap items-center gap-2 min-w-0">
-              <input
-                type="text"
-                placeholder="Cari nama, tim, lokasi..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="px-3 py-1.5 text-xs rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600] w-full sm:w-48 min-w-0"
-              />
-              <button
-                onClick={exportVisitationCSV}
-                className="px-3 py-1.5 rounded-xl bg-[#785600] text-white font-label-sm text-xs font-bold hover:bg-[#5a4000] transition-colors whitespace-nowrap"
-              >
-                <span className="material-symbols-outlined text-[16px]">download</span>
-                <span>Export CSV</span>
-              </button>
-            </div>
           </div>
-          <div className="overflow-x-auto max-h-[400px] overflow-y-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-[#fbf2ea] text-left text-xs font-semibold text-[#665d52] uppercase tracking-wider sticky top-0">
-                  <th className="p-3">Tanggal</th>
-                  <th className="p-3">Nama</th>
-                  <th className="p-3">Tim</th>
-                  <th className="p-3">Rangkuman</th>
-                  <th className="p-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#eae1d9]">
-                {filteredVisitations.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="p-8 text-center text-[#665d52]">
-                      Belum ada log lawatan
-                    </td>
-                  </tr>
-                ) : (
-                  filteredVisitations.map((v) => (
-                    <tr key={v.id} className="hover:bg-[#fbfaf8] transition-colors">
-                      <td className="p-3 text-xs text-[#665d52]">{v.date}<br />{v.time}</td>
-                      <td className="p-3 font-body-md text-sm text-[#1f1b16]">{v.name}</td>
-                      <td className="p-3 text-xs text-[#665d52]">{v.team}</td>
-                      <td className="p-3 text-xs text-[#665d52] max-w-xs truncate">{v.summary}</td>
-                      <td className="p-3">
-                        <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${v.badgeClass}`}>
-                          {v.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+          <p className="p-8 text-center text-[#665d52]">Data lawatan pastoral belum tersedia.</p>
         </div>
       </section>
 

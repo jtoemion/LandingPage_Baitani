@@ -119,6 +119,11 @@ html {
   color-scheme: light;
 }
 
+/* Focus navigation must scroll immediately, rather than animate off-screen controls into view. */
+html:has(.portal-ui) {
+  scroll-behavior: auto;
+}
+
 body {
   background-color: #fbf9f6;
   color: #1b1c1a;
@@ -130,6 +135,13 @@ body {
 input::placeholder,
 textarea::placeholder {
   color: #817563;
+}
+
+/* Keep keyboard focus visible on portal controls, including inside scroll regions. */
+.portal-ui :focus-visible {
+  outline: 2px solid #1f1b16;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px #fff;
 }
 
 /* Warm diffused sanctuary shadows */

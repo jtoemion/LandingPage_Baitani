@@ -40,15 +40,15 @@ interface PersembahanRow {
   waktu_submit: string;
 }
 
-// Actual backend payload: Array<{ id, nama_pemohon, no_hp, kategori_doa, isi_doa, tanggal, status }>
+// Actual backend payload: Array<{ id, nama_pemohon, no_hp, kategori_doa, isi_doa, tanggal_submit, status_terjawab }>
 interface DoaRow {
   id: string;
   nama_pemohon: string;
   no_hp: string;
   kategori_doa: string;
   isi_doa: string;
-  tanggal: string;
-  status: string;
+  tanggal_submit: string;
+  status_terjawab: string;
 }
 
 // Actual backend payload: Array<{ nama_lengkap, kelas_kategorial, tanggal_lahir, ulang_tahun_ke, sisa_hari, no_hp }>
@@ -626,7 +626,7 @@ export default function PortalDashboardPage() {
                     <span className="material-symbols-outlined text-[20px]">school</span>
                   </div>
                   <div className="min-w-0">
-                    <p className="font-body-md text-sm font-semibold text-[#1f1b16] truncate">{c.name}</p>
+                    <p className="font-body-md text-sm font-semibold text-[#1f1b16] break-words">{c.name}</p>
                     <p className="font-body-sm text-xs text-[#665d52]">{c.code} · Tercatat: {c.target} jemaat pada {computedStats.presensiHariIni.tanggal}</p>
                   </div>
                 </div>
@@ -668,7 +668,7 @@ export default function PortalDashboardPage() {
                     <span className="material-symbols-outlined text-[20px]">cake</span>
                   </div>
                   <div className="min-w-0">
-                    <p className="font-body-md text-sm font-semibold text-[#1f1b16] truncate">{b.nama_lengkap}</p>
+                    <p className="font-body-md text-sm font-semibold text-[#1f1b16] break-words">{b.nama_lengkap}</p>
                     <p className="font-body-sm text-xs text-[#665d52]">{b.kelas_kategorial} · {b.ulang_tahun_ke} thn · {b.sisa_hari} hari lagi ({b.tanggal_lahir})</p>
                   </div>
                 </div>
@@ -710,20 +710,22 @@ export default function PortalDashboardPage() {
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-body-md text-sm font-semibold text-[#1f1b16] truncate">{d.nama_pemohon}</p>
+                      <p className="font-body-md text-sm font-semibold text-[#1f1b16] break-words">{d.nama_pemohon}</p>
                       <span className={`px-2 py-0.5 rounded-full text-[12px] font-semibold ${d.kategori_doa === 'Khusus Gembala' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`}>
                         {d.kategori_doa}
                       </span>
-                      <span className="text-[12px] text-[#807666]">{d.tanggal}</span>
+                      <span className="text-[12px] text-[#807666]">{d.tanggal_submit}</span>
                     </div>
-                    <p className="font-body-sm text-xs text-[#665d52] mt-1 line-clamp-2">{d.isi_doa}</p>
+                    <p className="font-body-sm text-xs text-[#665d52] mt-1 break-words">{d.isi_doa}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className={`px-2 py-1 rounded-full text-[12px] font-semibold ${d.status === 'Diajabat' || d.status === 'Terkabul' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
-                    {d.status}
-                  </span>
-                </div>
+                {d.status_terjawab && (
+                  <div className="flex items-center gap-2">
+                    <span className={`px-2 py-1 rounded-full text-[12px] font-semibold ${['Diajabat', 'Terkabul', 'Tertjawab', 'Dijawab', 'Sudah Dijawab'].includes(d.status_terjawab) ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                      {d.status_terjawab}
+                    </span>
+                  </div>
+                )}
               </div>
             ))
           )}

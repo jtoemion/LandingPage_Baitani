@@ -290,7 +290,7 @@ export default function PortalPresensiPage() {
       nama: t.nama_tamu,
       usia: '—',
       diantar_oleh: t.diantar_oleh,
-      hubungan: '—',
+      hubungan: t.kelas_kategorial || '—',
       wali_nama: '—',
       wali_hp: t.no_hp,
       status_tindak_lanjut: t.status_followup,
@@ -564,7 +564,7 @@ export default function PortalPresensiPage() {
         </div>
 
         {/* Class Cards (Sidebar) */}
-        <div className="p-4 md:p-6 max-h-[calc(100vh-300px)] overflow-y-auto">
+        <div className="p-4 md:p-6">
           <div className="space-y-3">
             {filteredCards.map((card) => (
               <button
@@ -582,7 +582,7 @@ export default function PortalPresensiPage() {
                       <span className="material-symbols-outlined text-[20px]">school</span>
                     </div>
                     <div className="min-w-0">
-                      <p className="font-body-md text-sm font-semibold text-[#1f1b16] truncate">{card.title}</p>
+                      <p className="font-body-md text-sm font-semibold text-[#1f1b16] break-words">{card.title}</p>
                       <p className="font-body-sm text-xs text-[#665d52]">{card.teachers} &middot; {card.ratio} hadir</p>
                     </div>
                   </div>
@@ -606,7 +606,7 @@ export default function PortalPresensiPage() {
           </div>
           <span className="text-xs text-[#665d52]">{filteredRoster.length} jemaat</span>
         </div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Daftar kehadiran">
           <table className="w-full">
             <thead>
               <tr className="bg-[#fbf2ea] text-left text-xs font-semibold text-[#665d52] uppercase tracking-wider">
@@ -645,7 +645,7 @@ export default function PortalPresensiPage() {
                         <option value="Alpa">Alpa</option>
                       </select>
                     </td>
-                    <td className="p-3 text-xs text-[#665d52] max-w-xs truncate">{pupil.note}</td>
+                    <td className="p-3 text-xs text-[#665d52] max-w-xs break-words">{pupil.note}</td>
                   </tr>
                 ))
               )}
@@ -664,9 +664,9 @@ export default function PortalPresensiPage() {
             </div>
             <span className="text-xs text-[#665d52]">{tamu.length} tamu</span>
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Daftar tamu">
             <table className="w-full">
-              <thead>
+              <thead className="hidden sm:table-header-group">
                 <tr className="bg-[#fbf2ea] text-left text-xs font-semibold text-[#665d52] uppercase tracking-wider">
                   <th className="p-3">Nama</th>
                   <th className="p-3">Kelas</th>
@@ -675,16 +675,16 @@ export default function PortalPresensiPage() {
                   <th className="p-3">Follow-up</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#eae1d9]">
+              <tbody className="block sm:table-row-group divide-y divide-[#eae1d9]">
                 {tamu.map((t) => (
-                  <tr key={t.id} className="hover:bg-[#fbfaf8] transition-colors">
-                    <td className="p-3 font-body-md text-sm text-[#1f1b16]">{t.nama}</td>
-                    <td className="p-3 text-xs text-[#665d52]">{t.hubungan}</td>
-                    <td className="p-3 text-xs text-[#665d52]">{t.diantar_oleh}</td>
-                    <td className="p-3 text-xs text-[#665d52]">{t.wali_hp}</td>
-                    <td className="p-3">
+                  <tr key={t.id} className="block sm:table-row p-3 sm:p-0 hover:bg-[#fbfaf8] transition-colors">
+                    <td className="flex justify-between gap-3 py-1 sm:table-cell sm:p-3 font-body-md text-sm text-[#1f1b16]"><span className="sm:hidden font-semibold">Nama</span><span>{t.nama}</span></td>
+                    <td className="flex justify-between gap-3 py-1 sm:table-cell sm:p-3 text-xs text-[#665d52]"><span className="sm:hidden font-semibold">Kelas</span><span>{t.hubungan}</span></td>
+                    <td className="flex justify-between gap-3 py-1 sm:table-cell sm:p-3 text-xs text-[#665d52]"><span className="sm:hidden font-semibold">Diantar Oleh</span><span>{t.diantar_oleh || '—'}</span></td>
+                    <td className="flex justify-between gap-3 py-1 sm:table-cell sm:p-3 text-xs text-[#665d52]"><span className="sm:hidden font-semibold">No HP</span><span>{t.wali_hp || '—'}</span></td>
+                    <td className="flex justify-between gap-3 py-1 sm:table-cell sm:p-3"><span className="sm:hidden text-xs font-semibold text-[#665d52]">Follow-up</span>
                       <span className="px-2 py-1 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">
-                        {t.status_tindak_lanjut}
+                        {t.status_tindak_lanjut || '—'}
                       </span>
                     </td>
                   </tr>

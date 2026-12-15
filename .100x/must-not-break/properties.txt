@@ -6,3 +6,4 @@ $ node verify/checks/contract.ts
 pass  contract. postcondition, bounded, exit 0
 $ node verify/checks/privacy.ts
 pass  privacy. invariant, bounded, exit 0
+needs  privacy. stale. the covered code changed after the last sync. Read what changed, run the check, then sync

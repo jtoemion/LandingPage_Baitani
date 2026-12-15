@@ -525,7 +525,7 @@ export default function PortalDoaPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-body-md text-sm font-semibold text-[#1f1b16] truncate">{prayer.name}</h3>
+                          <h3 className="font-body-md text-sm font-semibold text-[#1f1b16] break-words">{prayer.name}</h3>
                           <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                             prayer.stream === 'stream2'
                               ? 'bg-rose-100 text-rose-800'
@@ -542,7 +542,7 @@ export default function PortalDoaPage() {
                           </span>
                           <span className="text-[10px] text-[#807666]">{prayer.date}</span>
                         </div>
-                        <p className="font-body-sm text-xs text-[#665d52] mt-2 line-clamp-3">{prayer.content}</p>
+                        <p className="font-body-sm text-xs text-[#665d52] mt-2 break-words">{prayer.content}</p>
                         {prayer.contact !== '—' && (
                           <p className="font-body-sm text-xs text-[#807666] mt-1">
                             <span className="material-symbols-outlined text-[14px] inline align-middle mr-1">phone</span>
