@@ -14,7 +14,6 @@ export default function PortalLoginPage() {
   const [whatsapp, setWhatsapp] = useState('');
   const [pin, setPin] = useState('');
   const [showPin, setShowPin] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -59,7 +58,7 @@ export default function PortalLoginPage() {
     const cleanWa = toLocalWhatsapp(whatsapp);
     const message = cleanWa
       ? `Syalom Sekretariat Baitani, saya ingin melakukan verifikasi pembaruan PIN akses untuk nomor terdaftar ${cleanWa}.`
-      : `Syalom Sekretariat Baitani, mohon panduan untuk ganti PIN mandiri Portal Jemaat.`;
+      : `Syalom Sekretariat Baitani, mohon bantuan PIN Portal Jemaat.`;
     window.open(`https://wa.me/6281295859490?text=${encodeURIComponent(message)}`, '_blank');
   };
 
@@ -78,14 +77,6 @@ export default function PortalLoginPage() {
           <circle cx="100" cy="80" r="16" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       </div>
-
-      {/* Skip to main content - accessible */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-4 focus:left-4 focus:px-4 focus:py-2 focus:bg-[#785600] focus:text-white focus:rounded-lg focus:font-semibold focus:shadow-lg"
-      >
-        Lewati ke Konten Utama
-      </a>
 
       {/* Back to Home Link */}
       <div className="w-full max-w-md mx-auto mb-4 flex items-center justify-between">
@@ -179,7 +170,6 @@ export default function PortalLoginPage() {
                 <label className="block font-label-md text-xs font-semibold text-[#1f1b16]" htmlFor="pinInput">
                   PIN Akses (6 Digit)
                 </label>
-                <span className="font-label-sm text-[12px] text-[#665d52] font-mono">DDMMYY</span>
               </div>
               <div className="relative flex items-center">
                 <div className="absolute left-3 text-[#807666] pointer-events-none flex items-center">
@@ -210,28 +200,17 @@ export default function PortalLoginPage() {
                   </span>
                 </button>
               </div>
+              <p className="text-xs text-[#665d52]">Hubungi sekretariat untuk mendapatkan PIN akses.</p>
 
             </div>
 
-            {/* Utility Row - wrap to prevent overlap */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1 text-xs text-left">
-              <label className="flex items-center gap-2 cursor-pointer select-none min-h-[44px]">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-5 h-5 rounded text-[#785600] focus:ring-[#785600]/20 accent-[#785600] cursor-pointer"
-                />
-                <span className="text-[#665d52]">Ingat Perangkat Ini</span>
-              </label>
               <button
                 type="button"
                 onClick={promptResetPin}
                 className="text-[#785600] hover:underline font-semibold py-2.5 px-3 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center"
               >
-                Ganti PIN Mandiri
+                Hubungi sekretariat untuk bantuan PIN (WhatsApp)
               </button>
-            </div>
 
             {/* Submit Button */}
             <button

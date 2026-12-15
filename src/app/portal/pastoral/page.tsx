@@ -437,7 +437,7 @@ export default function PortalPastoralPage() {
       <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-[#eae1d9]">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="flex flex-col max-w-2xl">
-            <div className="flex items-center gap-2 mb-2 text-[#785600] font-label-sm text-xs font-bold">
+            <div className="flex flex-wrap items-center gap-2 mb-2 text-[#785600] font-label-sm text-xs font-bold">
               <span className="material-symbols-outlined text-[16px]">volunteer_activism</span>
               <span className="tracking-widest uppercase">Pelayanan Kasih &amp; Gembala Sidang</span>
               <span className="inline-block w-1 h-1 rounded-full bg-[#807666]"></span>

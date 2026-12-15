@@ -124,3 +124,17 @@ ts	id	event	commit	hash	note	result
 2026-12-15T08:15:03Z	contract	run	6ccf13a	309c23ca881a9ee5	exit 0, 0.9 s	holds
 2026-12-15T08:15:04Z	privacy	run	6ccf13a	7161fe9690743850	exit 0, 10.2 s	holds
 2026-12-15T08:15:26Z	privacy	sync	6ccf13a	7161fe9690743850	Round 2 completion: privacy check rewritten (deduped token counts, path+category only on hit, shipped-paths scan, src-not-importing-data/legacy assertion, level bounded). Re-ran on old-asus 2026-12-15: CLEAN, 122 files, exit 0. src/ changed across round 1-2 fixes (portal API + screens); no PII in shipped paths.	holds
+2026-12-15T14:16:43Z	session	run	7aafa9c	d371f2694f9abbb0	exit 0, 0.3 s	holds
+2026-12-15T14:16:43Z	roles	run	7aafa9c	e194868db66983b0	exit 0, 0.3 s	holds
+2026-12-15T14:16:44Z	contract	run	7aafa9c	309c23ca881a9ee5	exit 0, 0.9 s	holds
+2026-12-15T14:16:45Z	privacy	run	7aafa9c	7161fe9690743850	exit 0, 9.6 s	holds
+2026-12-15T14:25:48Z	session	run	7aafa9c	d371f2694f9abbb0	exit 0, 0.6 s	holds
+2026-12-15T14:25:48Z	roles	run	7aafa9c	e194868db66983b0	exit 0, 0.4 s	holds
+2026-12-15T14:25:49Z	contract	run	7aafa9c	309c23ca881a9ee5	exit 0, 1.5 s	holds
+2026-12-15T14:25:50Z	privacy	run	7aafa9c	452d97a22bcbed18	exit 0, 12.2 s	holds
+2026-12-15T14:26:10Z	privacy	sync	7aafa9c	452d97a22bcbed18	Reviewed round 3 login labels, removed unused remember control, and marked duplicate public ticker text hidden; privacy check ran clean on current shipped paths.	holds
+2026-12-15T14:46:41Z	session	run	7aafa9c	d371f2694f9abbb0	exit 0, 0.5 s	holds
+2026-12-15T14:46:41Z	roles	run	7aafa9c	e194868db66983b0	exit 0, 0.4 s	holds
+2026-12-15T14:46:42Z	contract	run	7aafa9c	309c23ca881a9ee5	exit 0, 1.4 s	holds
+2026-12-15T14:46:43Z	privacy	run	7aafa9c	13ab795c091be947	exit 0, 11.3 s	holds
+2026-12-15T14:46:55Z	privacy	sync	7aafa9c	13ab795c091be947	Reviewed portal skip-link deduplication and pastoral heading wrapping; privacy scan passes after these src changes.	holds

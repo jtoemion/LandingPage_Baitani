@@ -42,7 +42,7 @@ Whether the portal screens could read from the server without a rewrite of their
 - [x] 8. Proof, planted case: a known-good PIN logs in, the same PIN altered by one digit does not; recorded in one test run.
 - [x] 9. Proof, control + planted PII: the shipped tree contains no real congregation string, and the scan fails on a copy where one is pasted in.
 - [x] 10. Proof, contract: a test exercises each of the 14 actions using the method `Code.gs` declares — GET for the 9 read actions, POST for the 7 write and auth actions — and records the per-action success count plus parity between the action names in `Code.gs` and the stand-in.
-- [x] 11. Public site polish: screenshots at 15 viewport sizes from 360 to 1440 with no clipped text or overlapping controls on the portal screens. Done 2026-12-15 (manual proof, no 100x CLI): `.100x/must-not-break/screen-sizes.txt` — 105 states, broken 0; screenshots in `.100x/shots/manual-round2/`.
+- [ ] 11. Public site polish: screenshots at 15 viewport sizes from 360 to 1440 with no clipped text or overlapping controls on the portal screens. Round 4 found the earlier manual proof did not establish this; a further capture and visual inspection remain necessary.
 - [x] 12. One command runs it: `npm run dev` plus `npm run mock:gas` documented in the README with the env block, and the README says plainly what is not deployed. Verified in README (run block + env + not-deployed notes); this run executed the equivalent prod path (`next start` + stand-in) end to end.
 
 ## Scope

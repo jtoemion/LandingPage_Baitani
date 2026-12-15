@@ -115,13 +115,6 @@ export default function PortalShell({ children }: { children: React.ReactNode })
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#fff8f3] text-[#1f1b16] font-body-md antialiased flex flex-col">
-      {/* Skip to main content - accessible */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-4 focus:left-4 focus:px-4 focus:py-2 focus:bg-[#785600] focus:text-white focus:rounded-lg focus:font-semibold focus:shadow-lg"
-      >
-        Lewati ke Konten Utama
-      </a>
       {/* Top Global Navigation Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-[#ffffff]/95 backdrop-blur-md shadow-[0_2px_12px_rgba(60,45,20,0.06)] border-b border-[#eae1d9]">
         {/* Row 1: Brand, Search, Role switcher, User chip */}
@@ -251,7 +244,7 @@ export default function PortalShell({ children }: { children: React.ReactNode })
       </header>
 
       {/* Main Content Area */}
-      <main className="w-full pt-32 pb-16 flex-1 max-w-7xl mx-auto px-4 sm:px-8">
+      <main id="main-content" className="w-full pt-32 pb-16 flex-1 max-w-7xl mx-auto px-4 sm:px-8">
         {children}
       </main>
 

@@ -20,12 +20,54 @@
         "minor": 1,
         "nit": 0
       }
+    },
+    {
+      "slot": 2,
+      "lens": "code",
+      "briefedAt": "2026-12-15T07:05:43.757Z",
+      "briefHead": "2cd978f825dbd8ee250bea7341d9b0a1aff48ae8",
+      "closedAt": "2026-12-15T08:28:51.682Z",
+      "findingsHash": "c73e313b3868c635a0d1f5f6b40ddac03a3f3e44",
+      "ready": false,
+      "counts": {
+        "flags": 14,
+        "accepted": 14,
+        "rejected": 0,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 12,
+        "major": 1,
+        "minor": 1,
+        "nit": 0
+      }
+    },
+    {
+      "slot": 3,
+      "lens": "product",
+      "briefedAt": "2026-12-15T08:28:52.389Z",
+      "briefHead": "7aafa9c4c240e8b2392ad0d63b8072a23a15a035",
+      "closedAt": "2026-12-15T14:25:47.433Z",
+      "findingsHash": "f8d365e961cd7d7cb91eeda875f78c0136ac34ad",
+      "ready": false,
+      "counts": {
+        "flags": 5,
+        "accepted": 4,
+        "rejected": 1,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 0,
+        "major": 4,
+        "minor": 1,
+        "nit": 0
+      }
     }
   ],
   "current": {
-    "slot": 2,
-    "lens": "code",
+    "slot": 4,
+    "lens": "product",
     "total": 5,
-    "head": "2cd978f825dbd8ee250bea7341d9b0a1aff48ae8"
+    "head": "7aafa9c4c240e8b2392ad0d63b8072a23a15a035"
   }
 }
