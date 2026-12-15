@@ -597,7 +597,7 @@ export default function PortalPastoralPage() {
       </section>
 
       {/* Ulang Tahun & Tamu Section */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start [&>div]:min-w-0">
         {/* Ulang Tahun 14 Hari */}
         <div className="lg:col-span-7 flex flex-col bg-white rounded-2xl shadow-sm border border-[#eae1d9] overflow-hidden">
           <div className="p-4 md:p-6 border-b border-[#eae1d9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -673,7 +673,7 @@ export default function PortalPastoralPage() {
       </section>
 
       {/* Konseling & Visitations Section */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start [&>div]:min-w-0">
         {/* Konseling Pastoral */}
         <div className="lg:col-span-6 flex flex-col bg-white rounded-2xl shadow-sm border border-[#eae1d9] overflow-hidden">
           <div className="p-4 md:p-6 border-b border-[#eae1d9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

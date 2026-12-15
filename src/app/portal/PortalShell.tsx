@@ -114,7 +114,7 @@ export default function PortalShell({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="min-h-screen bg-[#fff8f3] text-[#1f1b16] font-body-md antialiased flex flex-col">
+    <div className="min-h-screen overflow-x-clip bg-[#fff8f3] text-[#1f1b16] font-body-md antialiased flex flex-col">
       {/* Skip to main content - accessible */}
       <a
         href="#main-content"
@@ -127,7 +127,7 @@ export default function PortalShell({ children }: { children: React.ReactNode })
         {/* Row 1: Brand, Search, Role switcher, User chip */}
         <div className="h-20 w-full px-4 sm:px-8 flex items-center gap-4 max-w-7xl mx-auto overflow-hidden">
           <div className="flex items-center gap-4 min-w-0 flex-1">
-            <Link href="/portal" className="flex items-center gap-3 group min-h-[44px]">
+            <Link href="/portal" className="flex items-center gap-3 group min-h-[44px] min-w-0">
               <div className="relative w-9 h-9 rounded-full overflow-hidden border border-[#d2c5b2] bg-white shadow-xs group-hover:scale-105 transition-transform flex-shrink-0">
                 <Image
                   src="/images/logo/logo-baitani.jpeg"
@@ -221,7 +221,7 @@ export default function PortalShell({ children }: { children: React.ReactNode })
 
         {/* Row 2: Sub-nav Tabs */}
         <div className="h-12 w-full px-4 sm:px-8 bg-[#fbf2ea]/90 border-t border-[#eae1d9] flex items-center justify-between max-w-7xl mx-auto">
-          <nav className="flex items-center gap-1.5 overflow-x-auto py-1 no-scrollbar" aria-label="Portal Navigation">
+          <nav className="flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto py-1 no-scrollbar" aria-label="Portal Navigation">
             {visibleNavLinks.map((item) => {
               const isActive = item.exact
                 ? pathname === item.href

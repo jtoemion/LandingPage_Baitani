@@ -168,7 +168,7 @@ export default function PortalRosterPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start [&>div]:min-w-0">
         <div className="lg:col-span-8 space-y-6">
           <div className="rounded-2xl bg-white p-6 shadow-sm border border-[#eae1d9]">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">

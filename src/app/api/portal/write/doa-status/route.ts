@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireSession, badRequestResponse, forbiddenResponse } from '@/lib/portal/guard';
+import { gasPost } from '@/lib/portal/gas';
+import { requireSession, badRequestResponse, forbiddenResponse, configErrorResponse, upstreamErrorResponse } from '@/lib/portal/guard';
 
 const VALID_STATUSES = ['Dalam Doa', 'Sudah Dijawab', 'Ditunda'] as const;
 
@@ -36,8 +37,17 @@ export async function POST(request: NextRequest) {
     return forbiddenResponse('Hanya Gembala atau Sekretariat yang boleh mengupdate status doa.');
   }
 
+  const result = await gasPost('updateDoaStatus', { id: String(data.id).trim(), status_terjawab: status });
+
+  if (!result.ok) {
+    if (result.kind === 'config') return configErrorResponse();
+    if (result.kind === 'network') return upstreamErrorResponse();
+    return NextResponse.json({ success: false, message: 'Gagal memproses permintaan.' }, { status: 400 });
+  }
+
   return NextResponse.json({
     success: true,
     message: `Status doa berhasil diupdate: ${status}`,
+    data: result.data,
   });
 }

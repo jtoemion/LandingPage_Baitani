@@ -1,0 +1,40 @@
+=== F1: Gembala login -> session -> logout -> replay -> login again
+login1 http=200
+session1 authenticated=True
+logout http=200
+replay authenticated=False
+login2 http=200
+session2 authenticated=True
+=== F1b: wrong PIN altered one digit -> 401, no cookie
+HTTP/1.1 401 Unauthorized
+{"success":false,"message":"Nomor WhatsApp atau PIN tidak valid."}
+=== F3: Jemaat login body has no family leak
+jemaat login http=200
+keys: ['success', 'user']
+user keys: ['id', 'kelas_asuhan', 'nama', 'no_whatsapp', 'role']
+familyMembers present: False | catatan_pastoral present: False
+=== F12: Jemaat stats forbidden (role-scoped), session ok
+jemaat summary http=404
+jemaat roster http=200
+=== F2: Guru presensi write valid records
+guru login http=200
+{"success":true,"data":{"success":true,"insertedCount":1,"message":"Presensi kelas berhasil disimpan"}}
+presensi valid http=200
+{"success":false,"message":"Records harus berupa array non-kosong."}
+presensi empty-records http=400
+=== F13: roster API mapping (Bersedia->Hadir expected)
+roster http=200
+rows: 8
+{'nama_lengkap': 'Bpk. Agus Prasetyo', 'peran': 'Guru', 'waktu_ibadah': '10:00', 'status_konfirmasi': 'Hadir'}
+{'nama_lengkap': 'Ibu Siti Rahayu', 'peran': 'Guru', 'waktu_ibadah': '10:00', 'status_konfirmasi': 'Hadir'}
+{'nama_lengkap': 'Bpk. Agus Prasetyo', 'peran': 'Guru', 'waktu_ibadah': '10:00', 'status_konfirmasi': 'Hadir'}
+{'nama_lengkap': 'Ibu Siti Rahayu', 'peran': 'Guru', 'waktu_ibadah': '10:00', 'status_konfirmasi': 'Tidak Hadir'}
+empty peran/nama: 0
+=== F14: Gembala doa-status update persists in stand-in
+gembala doa http=200
+doa id=DOA-00000004
+{"success":true,"message":"Status doa berhasil diupdate: Sudah Dijawab","data":{"success":true,"message":"Status pokok doa diperbarui"}}
+doa-status http=200
+persisted row: {'id': 'DOA-00000004', 'nama_pemohon': 'Pdt. Budi Santoso', 'no_hp': '081200000001', 'kategori_doa': 'Pelayanan', 'isi_doa': 'Memberi hikmah dan kekuatan dalam memimpin jemaat', 'tanggal_submit': '2026-01-15T06:00:00.000Z', 'status_terjawab': 'Sudah Dijawab', 'catatan_pastoral': 'Doa gembala'}
+=== unauthenticated data route -> 401
+no-session sensus http=401
