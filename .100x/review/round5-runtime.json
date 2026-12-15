@@ -1,0 +1,34 @@
+[
+  {
+    "label": "desktop discovery",
+    "ok": true,
+    "header": 1,
+    "footer": 1
+  },
+  {
+    "label": "mobile discovery",
+    "ok": true,
+    "mobile": 1
+  },
+  {
+    "label": "prayer status UI to readback",
+    "ok": true,
+    "http": 200,
+    "persisted": "Sudah Dijawab"
+  },
+  {
+    "label": "null status body",
+    "ok": true,
+    "http": 400
+  },
+  {
+    "label": "anonymous member submit and privacy",
+    "ok": true,
+    "http": 200,
+    "memberRead": 403,
+    "pastorStoredFlag": true,
+    "communalName": "Anonim",
+    "communalPhone": "",
+    "submitOnly": true
+  }
+]

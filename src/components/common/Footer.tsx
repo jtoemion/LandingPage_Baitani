@@ -161,6 +161,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/portal/login" className="hover:text-[#785600] transition-colors inline-block py-1">
+                  Portal Jemaat
+                </Link>
+              </li>
+              <li>
                 <Link href="/koneksi" className="hover:text-[#785600] transition-colors inline-block py-1 font-semibold text-[#785600]">
                   Saya Jemaat Baru
                 </Link>

@@ -158,6 +158,12 @@ export default function Navbar() {
               <span>ID</span>
             </div>
 
+            <Link
+              href="/portal/login"
+              className="text-[11px] font-semibold tracking-wider text-[#625e54] hover:text-[#1b1c1a] transition-colors py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#785600] rounded-sm"
+            >
+              PORTAL JEMAAT
+            </Link>
 
 
             {/* CTA Saya Baru */}
@@ -221,6 +227,13 @@ export default function Navbar() {
                   </Link>
                 );
               })}
+              <Link
+                href="/portal/login"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block py-3 px-2 text-sm font-semibold tracking-wider transition-colors rounded-lg min-h-[44px] flex items-center text-[#4f4535] hover:text-[#1b1c1a] hover:bg-[#f5f3f0]/60"
+              >
+                PORTAL JEMAAT
+              </Link>
             </div>
           </div>
 

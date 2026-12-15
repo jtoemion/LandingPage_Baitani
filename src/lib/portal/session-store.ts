@@ -1,6 +1,11 @@
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
+// Logout revocation is guaranteed only within one long-lived server process
+// using a writable, persistent store. Process-local caches and file writes are
+// not coordinated across processes or instances; serverless/multi-instance
+// deployments require a shared, atomic revocation store before use.
+
 const DATA_DIR = join(process.cwd(), 'data', 'runtime');
 const STORE_PATH = process.env.PORTAL_SESSION_STORE_PATH || join(DATA_DIR, 'session-versions.json');
 const TEMP_PATH = process.env.PORTAL_SESSION_STORE_PATH 

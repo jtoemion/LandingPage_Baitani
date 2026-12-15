@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useCallback } from 'react';
 import { usePortalData } from '@/lib/portal/usePortalData';
+import { displayPrayerStatus, prayerStatuses, type DisplayPrayerStatus, type PrayerStatus } from '@/lib/portal/prayer-status';
  // Actual backend payload: Array<{ id, nama_pemohon, no_hp, kategori_doa, isi_doa, tanggal_submit, status_terjawab }>
 interface DoaRow {
   id: string;
@@ -24,12 +25,13 @@ interface PrayerItem {
   date: string;
   content: string;
   detailLocation?: string;
-  status: 'active' | 'answered' | 'counseling';
+  status: DisplayPrayerStatus;
+  rawStatus: string;
 }
 export default function PortalDoaPage() {
   const [activeStreamFilter, setActiveStreamFilter] = useState<'all' | 'stream1' | 'stream2'>('all');
   const [activeCategoryFilter, setActiveCategoryFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'answered' | 'counseling'>('active');
+  const [statusFilter, setStatusFilter] = useState<'all' | DisplayPrayerStatus>('active');
   const [searchQuery, setSearchQuery] = useState('');
   const [saveToast, setSaveToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
@@ -51,10 +53,7 @@ export default function PortalDoaPage() {
       const isPrivate = row.kategori_doa === 'Khusus Gembala';
       const stream = isPrivate ? 'stream2' : 'stream1';
       
-      // Map status from backend status_terjawab
-      let status: 'active' | 'answered' | 'counseling' = 'active';
-      if (row.status_terjawab === 'Sudah Dijawab' || row.status_terjawab === 'Dijawab' || row.status_terjawab === 'Terkabul') status = 'answered';
-      else if (row.status_terjawab === 'Konseling') status = 'counseling';
+      const status = displayPrayerStatus(row.status_terjawab);
       
       return {
         id: row.id,
@@ -67,6 +66,7 @@ export default function PortalDoaPage() {
         content: row.isi_doa,
         detailLocation: undefined,
         status,
+        rawStatus: row.status_terjawab,
       };
     });
   }, [doaRows]);
@@ -76,18 +76,13 @@ export default function PortalDoaPage() {
     setTimeout(() => setSaveToast(null), 3500);
   }, []);
 
-  const handleToggleAnswered = useCallback(async (id: string, newStatus: 'active' | 'answered' | 'counseling') => {
+  const handleToggleAnswered = useCallback(async (id: string, newStatus: PrayerStatus) => {
     try {
-      const statusMap: Record<'active' | 'answered' | 'counseling', string> = {
-        active: 'Baru',
-        answered: 'Diajabat',
-        counseling: 'Konseling',
-      };
       const res = await fetch('/api/portal/write/doa-status', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status_terjawab: statusMap[newStatus] }),
+        body: JSON.stringify({ id, status_terjawab: prayerStatuses[newStatus] }),
       });
       const result = await res.json();
       if (result.success) {
@@ -434,12 +429,13 @@ export default function PortalDoaPage() {
               {/* Status Filter */}
               <select
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'answered' | 'counseling')}
+                onChange={(e) => setStatusFilter(e.target.value as 'all' | DisplayPrayerStatus)}
                 className="px-3 py-2.5 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600] min-w-0 sm:min-w-[160px]"
               >
                 <option value="all">Semua Status</option>
                 <option value="active">Aktif</option>
                 <option value="answered">Terkabul</option>
+                <option value="deferred">Ditunda</option>
                 <option value="counseling">Konseling</option>
               </select>
 
@@ -554,7 +550,7 @@ export default function PortalDoaPage() {
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <select
                         value={prayer.status}
-                        onChange={(e) => handleToggleAnswered(prayer.id, e.target.value as 'active' | 'answered' | 'counseling')}
+                        onChange={(e) => handleToggleAnswered(prayer.id, e.target.value as PrayerStatus)}
                         className={`px-2 py-1.5 rounded-xl text-[10px] font-semibold border transition-all ${
                           prayer.status === 'answered'
                             ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
@@ -565,7 +561,9 @@ export default function PortalDoaPage() {
                       >
                         <option value="active">Aktif</option>
                         <option value="answered">Terkabul</option>
-                        <option value="counseling">Konseling</option>
+                        <option value="deferred">Ditunda</option>
+                        {prayer.status === 'counseling' && <option value="counseling" disabled>Konseling (lama)</option>}
+                        {prayer.status === 'unknown' && <option value="unknown" disabled>{prayer.rawStatus || 'Status tidak tersedia'}</option>}
                       </select>
                     </div>
                   </div>
@@ -651,7 +649,7 @@ export default function PortalDoaPage() {
                   className="w-4 h-4 rounded text-[#785600] focus:ring-[#785600]/20 accent-[#785600] cursor-pointer"
                 />
                 <label htmlFor="anonymous" className="text-xs text-[#665d52]">
-                  Ajukan secara anonim (nama disembunyikan dari pendoa umum)
+                  Ajukan secara anonim (nama dan nomor telepon disembunyikan dari pendoa umum; Gembala tetap dapat melihatnya)
                 </label>
               </div>
               <button
@@ -694,6 +692,10 @@ export default function PortalDoaPage() {
               <div className="flex items-center justify-between p-2 rounded-xl bg-rose-50">
                 <span className="text-[#665d52]">Dalam Konseling</span>
                 <span className="font-bold text-rose-700">{prayers.filter(p => p.status === 'counseling').length}</span>
+              </div>
+              <div className="flex items-center justify-between p-2 rounded-xl bg-amber-50">
+                <span className="text-[#665d52]">Ditunda</span>
+                <span className="font-bold text-amber-700">{prayers.filter(p => p.status === 'deferred').length}</span>
               </div>
             </div>
           </section>

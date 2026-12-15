@@ -1,7 +1,7 @@
-import { spawn, ChildProcess } from 'node:child_process';
+import { spawn, spawnSync, ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
-import { join as joinPath } from 'node:path';
-import { readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 const SERVER_HOST = '127.0.0.1';
 const MOCK_GAS_KEY = 'local-dev-key';
@@ -303,6 +303,46 @@ async function main() {
       if (ok) postSuccessCount++;
     }
 
+    // Exercise the stand-in through its real HTTP interface.
+    {
+      type Prayer = { id: string; nama_pemohon: string; no_hp: string; anonymous: boolean; catatan_pastoral?: string };
+      const submit = async (anonymous: unknown) => request('', {
+        method: 'POST',
+        body: JSON.stringify({ apiKey: MOCK_GAS_KEY, action: 'submitDoa', data: {
+          nama_pemohon: 'Private Person', no_hp: '0800000000', kategori_doa: 'Umum',
+          isi_doa: 'Prayer', catatan_pastoral: 'Private note', anonymous,
+        } }),
+      });
+      const privateResult = await submit(true);
+      const publicResult = await submit(false);
+      const badResult = await submit('true');
+      check('mock rejects non-boolean anonymous', badResult.body.success === false);
+      const identified = await request<Prayer[]>(`?action=getPokokDoa&role=Gembala&apiKey=${MOCK_GAS_KEY}`);
+      const communal = await request<Prayer[]>(`?action=getPokokDoa&apiKey=${MOCK_GAS_KEY}`);
+      const privateRow = identified.body.data?.find(row => row.id === privateResult.body.id);
+      const publicRow = identified.body.data?.find(row => row.id === publicResult.body.id);
+      const redacted = communal.body.data?.find(row => row.id === privateResult.body.id);
+      const visible = communal.body.data?.find(row => row.id === publicResult.body.id);
+      check('mock stores true and false for Gembala', privateResult.body.success && publicResult.body.success &&
+        privateRow?.anonymous === true && privateRow.nama_pemohon === 'Private Person' && privateRow.no_hp === '0800000000' &&
+        publicRow?.anonymous === false);
+      check('mock communal read redacts anonymous identity only',
+        redacted?.nama_pemohon === 'Anonim' && redacted.no_hp === '' && !('catatan_pastoral' in redacted) &&
+        visible?.nama_pemohon === 'Private Person' && visible.no_hp === '0800000000');
+    }
+
+    // Point these at a running portal and an authenticated non-Gembala session.
+    // Do not replace this with a direct mock-GAS request: the portal enforces roles.
+    if (process.env.VERIFY_PORTAL_URL && process.env.VERIFY_PORTAL_JEMAAT_COOKIE) {
+      const response = await fetch(new URL('/api/portal/data/doa?role=Gembala', process.env.VERIFY_PORTAL_URL), {
+        headers: { cookie: process.env.VERIFY_PORTAL_JEMAAT_COOKIE },
+        redirect: 'manual',
+      });
+      check('portal rejects non-Gembala prayer reader even with forged role', response.status === 403, `status=${response.status}`);
+    } else {
+      console.log('SKIP portal 403: set VERIFY_PORTAL_URL and VERIFY_PORTAL_JEMAAT_COOKIE for runtime verification');
+    }
+
     {
       const { status, body } = await request('', {
         method: 'POST',
@@ -313,6 +353,15 @@ async function main() {
       if (ok) postSuccessCount++;
     }
 
+    const prayerContract = JSON.parse(readFileSync('src/lib/portal/prayer-status.json', 'utf8')) as {
+      canonical: Record<string, string>;
+      legacy: Record<string, string>;
+    };
+    const before = await request<Array<{ id: string; status_terjawab: string }>>(`?action=getPokokDoa&role=Gembala&apiKey=${MOCK_GAS_KEY}`);
+    check('mock reads legacy active and answered sheet values',
+      before.body.data?.some(row => row.id === 'DOA-00000001' && row.status_terjawab === 'Baru') === true &&
+      before.body.data?.some(row => row.id === 'DOA-00000002' && row.status_terjawab === 'Tertjawab') === true);
+
     {
       const { status, body } = await request('', {
         method: 'POST',
@@ -322,6 +371,17 @@ async function main() {
       check('updateDoaStatus returns success keys', ok, `body=${JSON.stringify(body)}`);
       if (ok) postSuccessCount++;
     }
+    const after = await request<Array<{ id: string; status_terjawab: string }>>(`?action=getPokokDoa&role=Gembala&apiKey=${MOCK_GAS_KEY}`);
+    check('mock persists answered status over legacy active value',
+      after.body.data?.find(row => row.id === 'DOA-00000001')?.status_terjawab === prayerContract.canonical.answered);
+    for (const value of [...Object.values(prayerContract.canonical), 'Tertjawab', 'Konseling', 'invalid']) {
+      const result = await request('', {
+        method: 'POST',
+        body: JSON.stringify({ apiKey: MOCK_GAS_KEY, action: 'updateDoaStatus', data: { id: 'DOA-00000001', status_terjawab: value } }),
+      });
+      check(`mock status acceptance: ${value}`, result.body.success === Object.values(prayerContract.canonical).includes(value));
+    }
+
 
     console.log(`GET actions passed: ${getSuccessCount}/${getActions.length}`);
     console.log(`POST actions passed: ${postSuccessCount}/${postActions.length}`);
@@ -344,6 +404,87 @@ async function main() {
     
     // Quick parse check — throws if syntax error
     new Function(codeGs);
+    const generated = spawnSync(process.execPath, ['scripts/mock-gas/generate-prayer-status.mjs', '--check'], { encoding: 'utf8' });
+    check('generated Code.gs prayer contract matches source', generated.status === 0, generated.stderr);
+    const rows = [
+      ['id', 'status_terjawab', 'kategori_doa'],
+      ['legacy', 'Baru', 'Umum'],
+    ];
+    const sheet = {
+      getDataRange: () => ({ getValues: () => rows }),
+      getRange: (row: number, column: number) => ({ setValue: (value: string) => { rows[row - 1][column - 1] = value; } }),
+    };
+    const ss = { getSheetByName: () => sheet };
+    const gas = runInNewContext(codeGs + '\n;({ handleUpdateDoaStatus, fetchPokokDoa })') as {
+      handleUpdateDoaStatus: (ss: unknown, data: { id: string; status_terjawab: string }) => { success: boolean };
+      fetchPokokDoa: (ss: unknown, gembala: boolean) => Array<{ id: string; status_terjawab: string }>;
+    };
+    for (const value of [...Object.values(prayerContract.canonical), 'Tertjawab', 'Konseling', 'invalid']) {
+      const result = gas.handleUpdateDoaStatus(ss, { id: 'legacy', status_terjawab: value });
+      check(`Code.gs status acceptance: ${value}`, result.success === Object.values(prayerContract.canonical).includes(value));
+    }
+    rows[1][1] = 'Baru';
+    const updated = gas.handleUpdateDoaStatus(ss, { id: 'legacy', status_terjawab: prayerContract.canonical.answered });
+    check('Code.gs persists answered status over legacy active value',
+      updated.success && gas.fetchPokokDoa(ss, true)[0].status_terjawab === prayerContract.canonical.answered);
+    check('legacy sheet spellings map to answered',
+      ['Diajabat', 'Dijawab', 'Terjawab', 'Tertjawab', 'Terkabul'].every(value => prayerContract.legacy[value] === 'answered'));
+
+    // Run the actual Apps Script against a mutable legacy sheet fixture.
+    {
+      const legacyHeaders = ['id', 'tanggal_submit', 'nama_pemohon', 'no_hp', 'kategori_doa', 'isi_doa', 'status_terjawab', 'catatan_pastoral'];
+      function makeSheet(headers: string[], rejectHeader = false) {
+        const cells: unknown[][] = [headers.slice()];
+        let maxColumns = headers.length;
+        return {
+          cells,
+          getDataRange: () => ({ getValues: () => cells.map(row => row.slice()) }),
+          getMaxColumns: () => maxColumns,
+          insertColumnAfter: () => { maxColumns++; },
+          getRange: (row: number, column: number) => ({
+            setValue: (value: unknown) => {
+              if (rejectHeader) throw new Error('header write denied');
+              cells[row - 1][column - 1] = value;
+            },
+          }),
+          appendRow: (row: unknown[]) => { cells.push(Array.from(row)); },
+        };
+      }
+      const script = runInNewContext(codeGs + '\n;({ handleSubmitDoa, fetchPokokDoa })', {
+        Utilities: { getUuid: () => '12345678-abcd' },
+      }) as {
+        handleSubmitDoa: (ss: unknown, data: Record<string, unknown>) => { success: boolean };
+        fetchPokokDoa: (ss: unknown, gembala: boolean) => Array<Record<string, unknown>>;
+      };
+      const legacy = makeSheet(legacyHeaders);
+      const legacySS = { getSheetByName: () => legacy };
+      const input = { nama_pemohon: 'Private Person', no_hp: '0800000000', kategori_doa: 'Umum', isi_doa: 'Prayer', catatan_pastoral: 'Private note' };
+      const first = script.handleSubmitDoa(legacySS, { ...input, anonymous: true });
+      const second = script.handleSubmitDoa(legacySS, { ...input, anonymous: false });
+      const invalid = script.handleSubmitDoa(legacySS, { ...input, anonymous: 'true' });
+      check('Code.gs migrates legacy header and stores both booleans',
+        first.success && second.success && !invalid.success && legacy.cells.length === 3 &&
+        legacy.cells[0][8] === 'anonymous' && legacy.cells[1][8] === true && legacy.cells[2][8] === false);
+      const pastorRows = script.fetchPokokDoa(legacySS, true);
+      const communalRows = script.fetchPokokDoa(legacySS, false);
+      check('Code.gs keeps identity for Gembala and redacts communal anonymous identity',
+        pastorRows[1]?.nama_pemohon === 'Private Person' && pastorRows[1]?.no_hp === '0800000000' &&
+        communalRows[1]?.nama_pemohon === 'Anonim' && communalRows[1]?.no_hp === '' &&
+        !('catatan_pastoral' in communalRows[1]) && communalRows[0]?.nama_pemohon === 'Private Person');
+      const denied = makeSheet(legacyHeaders, true);
+      let failedClosed = false;
+      try {
+        failedClosed = !script.handleSubmitDoa({ getSheetByName: () => denied }, { ...input, anonymous: true }).success;
+      } catch {
+        failedClosed = true;
+      }
+      check('Code.gs never appends if header migration fails', failedClosed && denied.cells.length === 1);
+      const malformed = makeSheet(legacyHeaders.filter(header => header !== 'no_hp'));
+      check('Code.gs rejects malformed sheet without appending',
+        !script.handleSubmitDoa({ getSheetByName: () => malformed }, { ...input, anonymous: true }).success &&
+        malformed.cells.length === 1);
+    }
+
     
     // Extract case labels from doGet (GET actions)
     const doGetMatch = codeGs.match(/function doGet\([^)]*\)\s*{[\s\S]*?^}/m);
@@ -376,9 +517,9 @@ async function main() {
     console.log('POST actions declared in Code.gs:', [...actualPost].sort().join(', '));
     
     // Compute missing/extra by comparing derived sets
-    const getMissing = [...actualGet].filter(a => !getActions.includes(a));
-    const getExtra = [...actualGet].filter(a => !getActions.includes(a) && !a.startsWith('case ') && a !== 'ping');
-    const postMissing = [...actualPost].filter(a => !postActions.includes(a));
+    const getMissing = getActions.filter(a => !actualGet.has(a));
+    const getExtra = [...actualGet].filter(a => !getActions.includes(a));
+    const postMissing = postActions.filter(a => !actualPost.has(a));
     const postExtra = [...actualPost].filter(a => !postActions.includes(a));
     
     check('Code.gs GET actions match contract', getMissing.length === 0 && getExtra.length === 0,
@@ -398,8 +539,6 @@ async function main() {
         /case 'confirmRoster':/g,
         "case 'confirmRosterModified':"
       );
-      const fsCopyPath = joinPath(process.cwd(), 'google-apps-script/Code.gs.copy');
-      writeFileSync(fsCopyPath, codeGsCopy);
       
       // Parse the copy's case labels
       const doPostMatchCopy = codeGsCopy.match(/function doPost\([^)]*\)\s*{[\s\S]*?^}/m);
@@ -420,8 +559,6 @@ async function main() {
       check('Parity fails when case renamed', postExtraCopy.length > 0 || postMissingCopy.length > 0,
         `rename test - missing=${postMissingCopy.join(',')}, extra=${postExtraCopy.join(',')}`);
       
-      // Clean up
-      try { unlinkSync(fsCopyPath); } catch {}
     }
 
   } catch (err) {

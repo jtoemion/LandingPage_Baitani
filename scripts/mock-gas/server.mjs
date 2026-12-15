@@ -14,6 +14,7 @@ const HOST = '127.0.0.1';
 const MOCK_GAS_KEY = process.env.MOCK_GAS_KEY || 'local-dev-key';
 
 const seed = JSON.parse(readFileSync(join(__dirname, 'seed.json'), 'utf-8'));
+const prayerStatusContract = JSON.parse(readFileSync(new URL('../../src/lib/portal/prayer-status.json', import.meta.url), 'utf-8'));
 
 function sha256(str) {
   return createHash('sha256').update(str).digest('hex');
@@ -72,7 +73,15 @@ function filterPersembahan(tanggal, kelas) {
 
 function filterDoa(isGembala) {
   if (isGembala) return [...seed.doa].reverse();
-  return seed.doa.filter(d => String(d.kategori_doa).toLowerCase() === 'umum').reverse();
+  return seed.doa.filter(d => String(d.kategori_doa).toLowerCase() === 'umum').map(d => {
+    const { id, tanggal_submit, kategori_doa, isi_doa, status_terjawab, anonymous } = d;
+    const hidden = anonymous !== undefined && anonymous !== false && anonymous !== '';
+    return {
+      id, tanggal_submit, kategori_doa, isi_doa, status_terjawab, anonymous,
+      nama_pemohon: hidden ? 'Anonim' : d.nama_pemohon,
+      no_hp: hidden ? '' : d.no_hp,
+    };
+  }).reverse();
 }
 
 function filterRoster(tanggal) {
@@ -243,6 +252,9 @@ function handleSubmitPersembahan(data) {
 }
 
 function handleSubmitDoa(data) {
+  if (data.anonymous !== undefined && typeof data.anonymous !== 'boolean') {
+    return { success: false, error: 'anonymous harus berupa boolean' };
+  }
   const id = 'DOA-' + Math.random().toString(36).substring(2, 10).toUpperCase();
   seed.doa.push({
     id,
@@ -251,15 +263,15 @@ function handleSubmitDoa(data) {
     no_hp: data.no_hp || '',
     kategori_doa: data.kategori_doa || 'Umum',
     isi_doa: data.isi_doa,
-    status_terjawab: 'Dalam Doa',
-    catatan_pastoral: data.catatan_pastoral || ''
+    status_terjawab: prayerStatusContract.canonical.active,
+    catatan_pastoral: data.catatan_pastoral || '',
+    anonymous: data.anonymous ?? false
   });
   return { success: true, id, message: 'Pokok doa berhasil diterima' };
 }
 
 function handleUpdateDoaStatus(id, statusTerjawab) {
-  const allowed = ['Dalam Doa', 'Sudah Dijawab', 'Ditunda'];
-  if (!allowed.includes(statusTerjawab)) {
+  if (!Object.values(prayerStatusContract.canonical).includes(statusTerjawab)) {
     return { success: false, error: 'status_terjawab tidak valid' };
   }
   const row = seed.doa.find(d => d.id === id);

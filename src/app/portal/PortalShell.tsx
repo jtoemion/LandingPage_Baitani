@@ -10,10 +10,11 @@ const emptySubscribe = () => () => {};
 
 // Role gating map per CONTRACT.md
 const ROLE_GATES: Record<string, string[]> = {
-  '/portal': ['Gembala', 'Sekretariat'],
+  '/portal': ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
   '/portal/presensi': ['Gembala', 'Sekretariat', 'Guru'],
   '/portal/pastoral': ['Gembala', 'Sekretariat', 'Guru'],
   '/portal/doa': ['Gembala'],
+  '/portal/kirim-doa': ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
   '/portal/roster': ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
   '/portal/sensus': ['Gembala', 'Sekretariat'],
   '/portal/persembahan': ['Gembala', 'Sekretariat', 'Guru'],
@@ -47,10 +48,11 @@ export default function PortalShell({ children }: { children: React.ReactNode })
   const isLoginPage = pathname === '/portal/login';
 
   const navLinks = [
-    { label: 'Dasbor Eksekutif', href: '/portal', exact: true },
+    { label: 'Dasbor', href: '/portal', exact: true },
     { label: 'Rekap Presensi 11 Kelas', href: '/portal/presensi' },
     { label: 'Pastoral & Ulang Tahun', href: '/portal/pastoral' },
     { label: 'Pokok Doa Syafaat', href: '/portal/doa' },
+    { label: 'Kirim Doa', href: '/portal/kirim-doa' },
     { label: 'Roster Pelayanan', href: '/portal/roster' },
     { label: 'Master Jemaat', href: '/portal/sensus' },
   ];
@@ -85,6 +87,8 @@ export default function PortalShell({ children }: { children: React.ReactNode })
       </div>
     );
   }
+
+  if (!canAccess(pathname, user.role)) return null;
 
   // Role guard: user has no access to any portal page
   if (!hasAnyDashboardAccess(user.role)) {
@@ -247,7 +251,7 @@ export default function PortalShell({ children }: { children: React.ReactNode })
 
       {/* Main Content Area */}
       <main id="main-content" className="w-full pb-16 flex-1 max-w-7xl mx-auto px-4 sm:px-8">
-        {children}
+        <React.Fragment key={user.role}>{children}</React.Fragment>
       </main>
 
       {/* Verified Baptist Portal Footer */}

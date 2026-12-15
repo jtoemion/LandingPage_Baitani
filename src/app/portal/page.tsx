@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePortalData } from '@/lib/portal/usePortalData';
 import { usePortalAuth } from '@/context/PortalAuthContext';
 import { Role } from '@/lib/portal/roles';
+import { displayPrayerStatus } from '@/lib/portal/prayer-status';
 
 interface StatsPayload {
   total_jemaat_terdata: number;
@@ -108,7 +109,7 @@ export default function PortalDashboardPage() {
   const mayReadPrayer = role === 'Gembala';
 
   const { data: statsPayload, isLoading: statsLoading, reload: reloadStats } = usePortalData<StatsPayload>('/api/portal/data/stats', mayReadStats);
-  const { data: birthdays, isLoading: birthdaysLoading, reload: reloadBirthdays } = usePortalData<BirthdayItem[]>('/api/portal/data/birthdays?days=7', true);
+  const { data: birthdays, isLoading: birthdaysLoading, reload: reloadBirthdays } = usePortalData<BirthdayItem[]>('/api/portal/data/birthdays?days=7', mayReadStats);
   const { data: presensiRows, isLoading: presensiLoading, reload: reloadPresensi } = usePortalData<PresensiRow[]>('/api/portal/data/presensi', mayReadAttendance);
   const { data: persembahanRows, isLoading: persembahanLoading, reload: reloadPersembahan } = usePortalData<PersembahanRow[]>('/api/portal/data/persembahan', mayReadAttendance);
   const { data: doaRows, isLoading: doaLoading, reload: reloadDoa } = usePortalData<DoaRow[]>('/api/portal/data/doa', mayReadPrayer);
@@ -323,21 +324,22 @@ export default function PortalDashboardPage() {
         <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-[#eae1d9]">
           <h1 className="font-headline-md text-xl text-[#785600]">Dasbor peran Anda</h1>
           <p className="mt-2 font-body-sm text-sm text-[#665d52]">
-            Ringkasan sensus dan presensi hanya untuk Gembala dan Sekretariat. Untuk peran
-            {user?.role ? ` ${user.role}` : ''} gunakan menu Roster Pelayanan, Ulang Tahun, dan Pokok Doa.
+            Gunakan menu yang tersedia untuk peran {user?.role}.
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <Link href="/portal/roster" className="rounded-xl border border-[#eae1d9] bg-[#fbf2ea] p-4 min-h-[44px]">
               <span className="font-label-sm text-sm font-semibold text-[#1f1b16]">Roster Pelayanan</span>
               <span className="block text-xs text-[#665d52] mt-1">Jadwal dan konfirmasi tugas</span>
             </Link>
-            <Link href="/portal/pastoral" className="rounded-xl border border-[#eae1d9] bg-[#fbf2ea] p-4 min-h-[44px]">
-              <span className="font-label-sm text-sm font-semibold text-[#1f1b16]">Ulang Tahun</span>
-              <span className="block text-xs text-[#665d52] mt-1">Jemaat yang berulang tahun</span>
-            </Link>
-            <Link href="/portal/doa" className="rounded-xl border border-[#eae1d9] bg-[#fbf2ea] p-4 min-h-[44px]">
-              <span className="font-label-sm text-sm font-semibold text-[#1f1b16]">Pokok Doa</span>
-              <span className="block text-xs text-[#665d52] mt-1">Ajukan dan lihat pokok doa</span>
+            {user?.role === 'Guru' && (
+              <Link href="/portal/presensi" className="rounded-xl border border-[#eae1d9] bg-[#fbf2ea] p-4 min-h-[44px]">
+                <span className="font-label-sm text-sm font-semibold text-[#1f1b16]">Presensi</span>
+                <span className="block text-xs text-[#665d52] mt-1">Lihat presensi kelas</span>
+              </Link>
+            )}
+            <Link href="/portal/kirim-doa" className="rounded-xl border border-[#eae1d9] bg-[#fbf2ea] p-4 min-h-[44px]">
+              <span className="font-label-sm text-sm font-semibold text-[#1f1b16]">Kirim Doa</span>
+              <span className="block text-xs text-[#665d52] mt-1">Kirim permohonan doa atas nama Anda</span>
             </Link>
           </div>
         </section>
@@ -721,7 +723,7 @@ export default function PortalDashboardPage() {
                 </div>
                 {d.status_terjawab && (
                   <div className="flex items-center gap-2">
-                    <span className={`px-2 py-1 rounded-full text-[12px] font-semibold ${['Diajabat', 'Terkabul', 'Tertjawab', 'Dijawab', 'Sudah Dijawab'].includes(d.status_terjawab) ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                    <span className={`px-2 py-1 rounded-full text-[12px] font-semibold ${displayPrayerStatus(d.status_terjawab) === 'answered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
                       {d.status_terjawab}
                     </span>
                   </div>

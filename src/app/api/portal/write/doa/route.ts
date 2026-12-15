@@ -26,6 +26,11 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  if (data.anonymous !== undefined && typeof data.anonymous !== 'boolean') {
+    return badRequestResponse('Field anonymous harus berupa boolean.');
+  }
+  data.anonymous = data.anonymous ?? false;
+
   const result = await gasPost('submitDoa', data);
 
   if (!result.ok) {

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { gasPost } from '@/lib/portal/gas';
 import { requireSession, badRequestResponse, forbiddenResponse, configErrorResponse, upstreamErrorResponse } from '@/lib/portal/guard';
 
-const VALID_STATUSES = ['Dalam Doa', 'Sudah Dijawab', 'Ditunda'] as const;
+import { isPrayerStatus, prayerStatuses } from '@/lib/portal/prayer-status';
 
 export async function POST(request: NextRequest) {
   const sessionResult = await requireSession();
@@ -17,6 +17,10 @@ export async function POST(request: NextRequest) {
     return badRequestResponse('Body JSON tidak valid.');
   }
 
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return badRequestResponse('Body harus berupa objek JSON.');
+  }
+
   const data = body as Record<string, unknown>;
 
   // Validate id
@@ -25,10 +29,10 @@ export async function POST(request: NextRequest) {
   }
 
   // Validate status_terjawab
-  const status = String(data.status_terjawab).trim();
-  if (!VALID_STATUSES.includes(status as typeof VALID_STATUSES[number])) {
+  const status = typeof data.status_terjawab === 'string' ? data.status_terjawab.trim() : '';
+  if (!isPrayerStatus(status)) {
     return badRequestResponse(
-      `status_terjawab tidak valid. Harus salah satu: ${VALID_STATUSES.join(', ')}.`
+      `status_terjawab tidak valid. Harus salah satu: ${Object.values(prayerStatuses).join(', ')}.`
     );
   }
 

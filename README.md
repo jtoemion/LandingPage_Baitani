@@ -48,7 +48,7 @@ Jalankan Next.js dev server di terminal kedua:
 npm run dev
 ```
 
-Akses portal di `http://localhost:3000`. Gunakan kredensial demo berikut:
+Akses Portal Jemaat langsung di `http://localhost:3000/portal/login`. Gunakan kredensial demo berikut:
 
 | Role | No. WhatsApp | PIN Demo |
 |------|--------------|----------|
@@ -76,8 +76,8 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Batas deployment dan sesi
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Revokasi sesi saat logout hanya didukung pada **satu proses server yang terus berjalan** dengan filesystem persisten dan dapat ditulis untuk penyimpanan versi sesi (`data/runtime` secara default). Jangan menjalankan beberapa proses atau instance terhadap store ini: cache dan penulisan file tidak dikoordinasikan. Filesystem sementara atau read-only juga tidak memenuhi syarat.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deployment serverless, termasuk Vercel atau Netlify Functions, dan deployment multi-instance belum didukung untuk jaminan revokasi. Pada lingkungan tersebut salinan cookie dapat tetap berlaku setelah logout atau penulisan sesi dapat gagal. Sebelum menggunakannya, implementasikan dan verifikasi store revokasi bersama yang durable dan atomik. Tidak ada deployment produksi yang dilakukan dalam run ini.
