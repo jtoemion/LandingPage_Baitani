@@ -119,3 +119,8 @@ ts	id	event	commit	hash	note	result
 2026-12-08T01:57:27Z	roles	sync	2cd978f	e194868db66983b0	re-ran after the write-role table gained doaStatus; 32 properties hold	holds
 2026-12-08T01:57:28Z	contract	sync	2cd978f	309c23ca881a9ee5	ephemeral port, 9 GET + 8 POST with parity against Code.gs	holds
 2026-12-08T01:57:28Z	privacy	sync	2cd978f	ca562ac9dad3c31d	shipped paths only, legacy asserted unimported, planted case recorded	holds
+2026-12-15T08:15:02Z	session	run	6ccf13a	d371f2694f9abbb0	exit 0, 0.4 s	holds
+2026-12-15T08:15:03Z	roles	run	6ccf13a	e194868db66983b0	exit 0, 0.2 s	holds
+2026-12-15T08:15:03Z	contract	run	6ccf13a	309c23ca881a9ee5	exit 0, 0.9 s	holds
+2026-12-15T08:15:04Z	privacy	run	6ccf13a	7161fe9690743850	exit 0, 10.2 s	holds
+2026-12-15T08:15:26Z	privacy	sync	6ccf13a	7161fe9690743850	Round 2 completion: privacy check rewritten (deduped token counts, path+category only on hit, shipped-paths scan, src-not-importing-data/legacy assertion, level bounded). Re-ran on old-asus 2026-12-15: CLEAN, 122 files, exit 0. src/ changed across round 1-2 fixes (portal API + screens); no PII in shipped paths.	holds
