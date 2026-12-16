@@ -43,3 +43,26 @@ Baris lama tanpa kolom baru dibaca dengan default: `row_version=1`, `status_veri
 
 ## roles.ts
 Tambah `presensiApprove: ['Gembala']` ke `WRITE_ROLES` dan `WriteName`.
+
+## Konten landing page (`siteContent`)
+GET `getSiteContent` (GAS + stand-in, tanpa parameter)
+```
+balasan data: { "<key>": <value>, ... }
+```
+- `<key>` adalah path field registry bersama (`src/lib/site-content/registry.ts`, mis. `hero.slides`, `marquee.theme`); `<value>` string, array string, atau array objek berfield string.
+- Di Apps Script disimpan di sheet `SiteContent` kolom `[key, value(JSON)]`; key tidak ada = aplikasi memakai seed default. Di stand-in disimpan di objek seed sebagai override.
+
+POST `updateSiteContent` (GAS + stand-in, bentuk identik)
+```
+{ content: { "<key>": <value>, ... } }
+```
+- `content` bukan objek → `{ success:false, error:'Field content harus berupa objek.' }`.
+- Key yang sudah ada diperbarui di baris yang sama, key baru ditambahkan; tidak pernah duplikat.
+- Balasan `{ success:true, updatedCount, message }`.
+
+## Next route `/api/portal/write/site-content`
+- Gated `requireWriteAccess('siteContent')` (Sekretariat saja); validasi key/value dengan registry bersama sebelum memanggil GAS (key tak dikenal atau nilai salah bentuk → 400).
+- Route baca `/api/portal/data/site-content` gated `requireReadAccess('siteContent')`; route publik tanpa auth `/api/site-content` hanya mengembalikan konten situs gabungan dengan seed, tidak pernah data jemaat.
+
+## roles.ts (konten)
+`READ_ROLES.siteContent = ['Sekretariat']`, `WRITE_ROLES.siteContent = ['Sekretariat']`.

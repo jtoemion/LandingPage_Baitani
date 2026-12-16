@@ -40,7 +40,8 @@ var TAB_NAMES = {
   PERSEMBAHAN: 'Persembahan_Kelas',
   DOA: 'Pokok_Doa',
   ROSTER: 'Roster_Pelayanan',
-  USERS: 'Users'
+  USERS: 'Users',
+  SITECONTENT: 'SiteContent'
 };
 
 // BEGIN GENERATED PRAYER STATUS CONTRACT
@@ -110,6 +111,9 @@ function doGet(e) {
       case 'getBirthdays':
         return jsonResponse({ success: true, data: fetchUpcomingBirthdays(ss, parseInt(p.days || '30')) });
 
+      case 'getSiteContent':
+        return jsonResponse({ success: true, data: fetchSiteContent(ss) });
+
       case 'getSummaryStats':
         return jsonResponse({ success: true, data: fetchSummaryStats(ss) });
 
@@ -169,6 +173,9 @@ function doPost(e) {
 
       case 'submitDoa':
         return jsonResponse(handleSubmitDoa(ss, data));
+
+      case 'updateSiteContent':
+        return jsonResponse(handleUpdateSiteContent(ss, data));
 
       case 'updateDoaStatus':
         return jsonResponse(handleUpdateDoaStatus(ss, data));
@@ -648,6 +655,51 @@ function getRowsWithHeaders(sheet) {
     result.push(obj);
   }
   return result;
+}
+
+/**
+ * Konten landing page: sheet SiteContent dengan kolom [key, value(JSON)].
+ * Nilai kosong berarti halaman memakai seed default di aplikasi.
+ */
+function fetchSiteContent(ss) {
+  var sheet = ss.getSheetByName(TAB_NAMES.SITECONTENT);
+  if (!sheet) return {};
+  var rows = getRowsWithHeaders(sheet);
+  var out = {};
+  rows.forEach(function(r) {
+    if (!r.key) return;
+    try {
+      out[r.key] = JSON.parse(r.value);
+    } catch (err) {
+      // Nilai rusak dilewati; aplikasi memakai seed default untuk key itu.
+    }
+  });
+  return out;
+}
+
+function handleUpdateSiteContent(ss, data) {
+  var content = data.content;
+  if (!content || typeof content !== 'object' || Array.isArray(content)) {
+    return { success: false, error: 'Field content harus berupa objek.' };
+  }
+  var sheet = ss.getSheetByName(TAB_NAMES.SITECONTENT);
+  if (!sheet) {
+    sheet = ss.insertSheet(TAB_NAMES.SITECONTENT);
+    sheet.appendRow(['key', 'value']);
+  }
+  var rows = getRowsWithHeaders(sheet);
+  var keys = Object.keys(content);
+  keys.forEach(function(key) {
+    var idx = -1;
+    for (var i = 0; i < rows.length; i++) { if (String(rows[i].key) === key) { idx = i; break; } }
+    var value = JSON.stringify(content[key]);
+    if (idx >= 0) {
+      sheet.getRange(idx + 2, 2).setValue(value);
+    } else {
+      sheet.appendRow([key, value]);
+    }
+  });
+  return { success: true, updatedCount: keys.length, message: 'Konten situs berhasil disimpan' };
 }
 
 function normalizePhone(phone) {

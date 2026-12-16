@@ -8,7 +8,8 @@ export type ResourceName =
   | 'doa'
   | 'roster'
   | 'stats'
-  | 'birthdays';
+  | 'birthdays'
+  | 'siteContent';
 
 export type WriteName =
   | 'presensi'
@@ -17,7 +18,8 @@ export type WriteName =
   | 'doa'
   | 'pin'
   | 'roster'
-  | 'doaStatus';
+  | 'doaStatus'
+  | 'siteContent';
 
 export const READ_ROLES: Record<ResourceName, Role[]> = {
   sensus: ['Gembala', 'Sekretariat'],
@@ -28,6 +30,7 @@ export const READ_ROLES: Record<ResourceName, Role[]> = {
   roster: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
   stats: ['Gembala', 'Sekretariat'],
   birthdays: ['Gembala', 'Sekretariat'],
+  siteContent: ['Sekretariat'],
 };
 
 export const WRITE_ROLES: Record<WriteName, Role[]> = {
@@ -38,6 +41,7 @@ export const WRITE_ROLES: Record<WriteName, Role[]> = {
   pin: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
   roster: ['Gembala', 'Sekretariat', 'Guru'],
   doaStatus: ['Gembala', 'Sekretariat'],
+  siteContent: ['Sekretariat'],
 };
 
 export function isRoleAllowed(role: Role, allowedRoles: Role[]): boolean {

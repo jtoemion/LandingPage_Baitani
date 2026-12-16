@@ -152,8 +152,8 @@ async function main() {
     }
 
     // Test 2: every other action 401s without the key
-    const getActions = ['ping', 'getJemaat', 'getPresensi', 'getTamu', 'getPersembahan', 'getPokokDoa', 'getRoster', 'getBirthdays', 'getSummaryStats'];
-    const postActions = ['authLogin', 'updatePin', 'submitPresensi', 'submitTamu', 'submitPersembahan', 'submitDoa', 'confirmRoster', 'updateDoaStatus'];
+    const getActions = ['ping', 'getJemaat', 'getPresensi', 'getTamu', 'getPersembahan', 'getPokokDoa', 'getRoster', 'getBirthdays', 'getSummaryStats', 'getSiteContent'];
+    const postActions = ['authLogin', 'updatePin', 'submitPresensi', 'submitTamu', 'submitPersembahan', 'submitDoa', 'confirmRoster', 'updateDoaStatus', 'updateSiteContent'];
     // ping works keyless, so test other GET actions return 401 without key
     const getActionsNoKey = getActions.filter(a => a !== 'ping');
     for (const action of getActionsNoKey) {
@@ -235,6 +235,13 @@ async function main() {
       const { status, body } = await request(`?action=getSummaryStats&apiKey=${MOCK_GAS_KEY}`);
       const ok = status === 200 && body.success === true && !!body.data && typeof body.data === 'object';
       check('getSummaryStats returns success keys', ok, `body=${JSON.stringify(body)}`);
+      if (ok) getSuccessCount++;
+    }
+
+    {
+      const { status, body } = await request(`?action=getSiteContent&apiKey=${MOCK_GAS_KEY}`);
+      const ok = status === 200 && body.success === true && !!body.data && typeof body.data === 'object' && !Array.isArray(body.data);
+      check('getSiteContent returns success keys', ok, `body=${JSON.stringify(body)}`);
       if (ok) getSuccessCount++;
     }
 
@@ -354,6 +361,24 @@ async function main() {
       if (ok) postSuccessCount++;
     }
 
+    {
+      const saved = await request('', {
+        method: 'POST',
+        body: JSON.stringify({ apiKey: MOCK_GAS_KEY, action: 'updateSiteContent', data: { content: { 'hero.title': 'Mock Title' } } }),
+      });
+      const updatedCount = 'updatedCount' in saved.body && typeof saved.body.updatedCount === 'number' ? saved.body.updatedCount : undefined;
+      const ok = saved.status === 200 && saved.body.success === true && updatedCount === 1;
+      check('updateSiteContent returns success keys', ok, `body=${JSON.stringify(saved.body)}`);
+      if (ok) postSuccessCount++;
+      const got = await request<Record<string, string>>(`?action=getSiteContent&apiKey=${MOCK_GAS_KEY}`);
+      check('mock site content roundtrip', got.body.data?.['hero.title'] === 'Mock Title', `data=${JSON.stringify(got.body.data)}`);
+      const bad = await request('', {
+        method: 'POST',
+        body: JSON.stringify({ apiKey: MOCK_GAS_KEY, action: 'updateSiteContent', data: { content: null } }),
+      });
+      check('mock rejects non-object site content', bad.body.success === false);
+    }
+
     const prayerContract = JSON.parse(readFileSync('src/lib/portal/prayer-status.json', 'utf8')) as {
       canonical: Record<string, string>;
       legacy: Record<string, string>;
@@ -386,8 +411,8 @@ async function main() {
 
     console.log(`GET actions passed: ${getSuccessCount}/${getActions.length}`);
     console.log(`POST actions passed: ${postSuccessCount}/${postActions.length}`);
-    check('All 9 GET actions succeed', getSuccessCount === getActions.length, `got ${getSuccessCount}/${getActions.length}`);
-    check('All 8 POST actions succeed', postSuccessCount === postActions.length, `got ${postSuccessCount}/${postActions.length}`);
+    check(`All ${getActions.length} GET actions succeed`, getSuccessCount === getActions.length, `got ${getSuccessCount}/${getActions.length}`);
+    check(`All ${postActions.length} POST actions succeed`, postSuccessCount === postActions.length, `got ${postSuccessCount}/${postActions.length}`);
 
     // Test 6: getSummaryStats.total_jemaat_terdata equals the seed's jemaat length (14)
     {
@@ -535,6 +560,7 @@ async function main() {
         getDataRange: () => ({ getValues: () => rows.map(r => [...r]) }),
         getRange: (row: number, column: number) => ({ setValue: (v: unknown) => { rows[row - 1][column - 1] = v; } }),
         getLastRow: () => rows.length,
+        appendRow: (row: unknown[]) => { rows.push([...row]); },
       });
       const doaRows: FakeRows = [
         ['id', 'tanggal_submit', 'nama_pemohon', 'no_hp', 'kategori_doa', 'isi_doa', 'status_terjawab', 'catatan_pastoral', 'anonymous'],
@@ -556,7 +582,7 @@ async function main() {
         }
         static now() { return new RealDate('2026-12-28T00:00:00').getTime(); }
       }
-      const ctx = runInNewContext(codeGs + '\n;({ handleAuthLogin, fetchPokokDoa, fetchUpcomingBirthdays, handleSubmitPresensi, hashString })', {
+      const ctx = runInNewContext(codeGs + '\n;({ handleAuthLogin, fetchPokokDoa, fetchUpcomingBirthdays, handleSubmitPresensi, hashString, fetchSiteContent, handleUpdateSiteContent })', {
         Date: FixedDate,
         Utilities: { getUuid: () => '12345678-abcd', formatDate: (d: Date) => d.toISOString().slice(0, 10), DigestAlgorithm: { SHA_256: 'SHA_256' }, Charset: { UTF_8: 'UTF_8' }, computeDigest: (_alg: string, s: string) => Array.from(createHash('sha256').update(String(s)).digest()) },
         Session: { getScriptTimeZone: () => 'Asia/Jakarta' },
@@ -566,6 +592,8 @@ async function main() {
         fetchUpcomingBirthdays: (ss: unknown, days: number) => Array<Record<string, unknown>>;
         handleSubmitPresensi: (ss: unknown, data: Record<string, unknown>) => { success: boolean; updatedCount?: number };
         hashString: (s: string) => string;
+        fetchSiteContent: (ss: unknown) => Record<string, unknown>;
+        handleUpdateSiteContent: (ss: unknown, data: { content: unknown }) => { success: boolean };
       };
       const pinHash = ctx.hashString('123456');
       const usersRows: FakeRows = [
@@ -577,9 +605,11 @@ async function main() {
         getDataRange: () => { getValues: () => unknown[][] };
         getRange: (row: number, column: number) => { setValue: (v: unknown) => void };
         getLastRow: () => number;
+        appendRow: (row: unknown[]) => void;
       }
+      const siteContentRows: FakeRows = [['key', 'value']];
       const sheets: Record<string, FakeSheet> = {
-        Pokok_Doa: fakeSheet(doaRows), Presensi: fakeSheet(presRows), Jemaat: fakeSheet(jemaatRows), Users: fakeSheet(usersRows),
+        Pokok_Doa: fakeSheet(doaRows), Presensi: fakeSheet(presRows), Jemaat: fakeSheet(jemaatRows), Users: fakeSheet(usersRows), SiteContent: fakeSheet(siteContentRows),
       };
       const ss = { getSheetByName: (n: string) => sheets[n] };
       check('Code.gs rejects inactive account login', ctx.handleAuthLogin(ss, '081200000009', '123456').success === false);
@@ -591,6 +621,13 @@ async function main() {
         bdays.length === 1 && bdays[0]?.ulang_tahun_ke === 27 && bdays[0]?.sisa_hari === 5, JSON.stringify(bdays));
       const up = ctx.handleSubmitPresensi(ss, { tanggal_ibadah: '2099-01-03', kelas_kategorial: 'Anak-Anak', guru_pencatat: 'Test', records: [{ jemaat_id: 'JMT-R7', nama_jemaat: 'Round Seven', status_kehadiran: 'Izin' }] });
       check('Code.gs presensi re-save updates in place', up.success && up.updatedCount === 1 && presRows.length === 2 && presRows[1][5] === 'Izin', `rows=${presRows.length} status=${presRows[1][5]}`);
+      const siteRows = siteContentRows;
+      const firstSave = ctx.handleUpdateSiteContent(ss, { content: { 'hero.title': 'X' } });
+      const secondSave = ctx.handleUpdateSiteContent(ss, { content: { 'hero.title': 'Y' } });
+      check('Code.gs site content upserts and updates in place',
+        firstSave.success && secondSave.success && siteRows.length === 2 && ctx.fetchSiteContent(ss)['hero.title'] === 'Y',
+        `rows=${siteRows.length} value=${ctx.fetchSiteContent(ss)['hero.title']}`);
+      check('Code.gs rejects non-object site content', ctx.handleUpdateSiteContent(ss, { content: null }).success === false);
     }
 
     

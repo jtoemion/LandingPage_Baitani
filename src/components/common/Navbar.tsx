@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Menu, X, ArrowUpRight, Globe } from 'lucide-react';
+import { useSiteContent } from '@/lib/site-content/context';
 
 interface NavItem {
   label: string;
@@ -17,17 +18,10 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
+  const content = useSiteContent();
+  const t = (key: string) => content.get<string>(key);
 
-  const navLinks: NavItem[] = [
-    { label: 'BERANDA', sectionId: 'hero', pageHref: '/' },
-    { label: 'TENTANG KAMI', sectionId: 'identitas', pageHref: '/tentang-kami' },
-    { label: 'ACARA KITA', sectionId: 'acara', pageHref: '/acara' },
-    { label: 'LOKASI & IBADAH', sectionId: 'lokasi', pageHref: '/#lokasi' },
-    { label: 'KOI', sectionId: 'connect-group', pageHref: '/connect-group' },
-    { label: 'GEMBALA', sectionId: 'pastor', pageHref: '/gembala' },
-    { label: 'SOROTAN', sectionId: 'sorotan', pageHref: '/sorotan' },
-    { label: 'PERSEMBAHAN', sectionId: 'persembahan', pageHref: '/persembahan' },
-  ];
+  const navLinks = content.get<NavItem[]>('navbar.links');
 
   // Scrollspy & Scrolled background effect
   useEffect(() => {
@@ -94,12 +88,12 @@ export default function Navbar() {
               }
             }}
             className="flex items-center gap-3 group transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#785600] rounded-lg p-1"
-            aria-label="Gereja Baptis Indonesia Baitani Sukabumi Home"
+            aria-label={t('navbar.homeAriaLabel')}
           >
             <div className="relative w-9 h-9 rounded-full overflow-hidden border border-[#d3c4af] bg-white shadow-xs group-hover:scale-105 transition-transform flex-shrink-0">
               <Image
-                src="/images/logo/logo-baitani.jpeg"
-                alt="Logo Resmi Gereja Baptis Indonesia Baitani Sukabumi"
+                src={t('navbar.logoImage')}
+                alt={t('navbar.logoAlt')}
                 fill
                 className="object-cover"
                 sizes="36px"
@@ -108,10 +102,10 @@ export default function Navbar() {
             </div>
             <div className="flex flex-col">
               <span className="font-extrabold text-sm tracking-[0.18em] text-[#1b1c1a] uppercase leading-none group-hover:text-[#785600] transition-colors">
-                BAITANI
+                {t('navbar.brandMain')}
               </span>
               <span className="text-[9px] tracking-[0.25em] text-[#817563] font-semibold uppercase mt-1 group-hover:text-[#785600] transition-colors">
-                SUKABUMI
+                {t('navbar.brandSub')}
               </span>
             </div>
           </Link>
@@ -155,14 +149,14 @@ export default function Navbar() {
             {/* Language Pill */}
             <div className="hidden xl:flex items-center gap-1.5 text-xs text-[#625e54] font-semibold px-2 py-1 border border-[#d3c4af] rounded">
               <Globe className="w-3.5 h-3.5 text-[#785600]" />
-              <span>ID</span>
+              <span>{t('navbar.languagePill')}</span>
             </div>
 
             <Link
               href="/portal/login"
               className="text-[11px] font-semibold tracking-wider text-[#625e54] hover:text-[#1b1c1a] transition-colors py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#785600] rounded-sm"
             >
-              PORTAL JEMAAT
+              {t('navbar.portalCta')}
             </Link>
 
 
@@ -171,7 +165,7 @@ export default function Navbar() {
               href="/koneksi"
               className="btn-magnetic inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#785600] hover:bg-[#986d00] text-white text-[11px] font-bold tracking-wider uppercase transition-all shadow-[0_4px_14px_rgba(120,86,0,0.22)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#785600]"
             >
-              <span>SAYA BARU</span>
+              <span>{t('navbar.sayaBaruCta')}</span>
               <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
             </Link>
           </div>
@@ -181,7 +175,7 @@ export default function Navbar() {
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="lg:hidden p-2 text-[#4f4535] hover:text-[#1b1c1a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#785600] rounded-lg"
-            aria-label="Toggle navigation menu"
+            aria-label={t('navbar.menuToggleLabel')}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-nav-drawer"
           >
@@ -198,7 +192,7 @@ export default function Navbar() {
         >
           <div className="pb-2 border-b border-[#e8e2d5]">
             <span className="text-xs font-mono text-[#785600] font-bold uppercase tracking-wider block mb-2">
-              MENU UTAMA
+              {t('navbar.menuHeading')}
             </span>
             <div className="space-y-1">
               {navLinks.map((link) => {
@@ -232,7 +226,7 @@ export default function Navbar() {
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="block py-3 px-2 text-sm font-semibold tracking-wider transition-colors rounded-lg min-h-[44px] flex items-center text-[#4f4535] hover:text-[#1b1c1a] hover:bg-[#f5f3f0]/60"
               >
-                PORTAL JEMAAT
+                {t('navbar.portalCta')}
               </Link>
             </div>
           </div>
@@ -244,7 +238,7 @@ export default function Navbar() {
               onClick={() => setIsMobileMenuOpen(false)}
               className="btn-magnetic w-full flex items-center justify-center gap-2 py-3 rounded-full bg-[#785600] text-white text-xs font-bold tracking-wider uppercase shadow-md"
             >
-              <span>SAYA JEMAAT BARU</span>
+              <span>{t('navbar.sayaJemaatBaruCta')}</span>
               <ArrowUpRight className="w-4 h-4" />
             </Link>
           </div>

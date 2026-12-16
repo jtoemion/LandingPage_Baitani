@@ -1,23 +1,25 @@
 'use client';
 
 import React from 'react';
+import { useSiteContent } from '@/lib/site-content/context';
 
 interface MarqueeTickerProps {
   campaignTheme?: string;
 }
 
 export default function MarqueeTicker({
-  campaignTheme = 'HUT KE-63: DISCIPLE MAKER ✦ GEREJA MISIONER ✦ CINTA TUHAN, MENGASIHI SESAMA, MENJANGKAU DUNIA ✦ DARI SUKABUMI SAMPAI KE UJUNG BUMI',
+  campaignTheme,
 }: MarqueeTickerProps) {
+  const content = useSiteContent();
+  const theme = campaignTheme ?? content.get<string>('marquee.theme');
   // Repeat the theme string to seamlessly loop
-  const repeatedText = Array(12).fill(campaignTheme);
-
+  const repeatedText = Array(12).fill(theme);
   return (
     <aside
       className="bg-[#efeeeb] border-y border-[#e8e2d5] text-[#1b1c1a] py-3.5 overflow-hidden select-none relative z-20"
-      aria-label="Tema Tahunan Gereja"
+      aria-label={content.get<string>('marquee.ariaLabel')}
     >
-      <span className="sr-only">{campaignTheme}</span>
+      <span className="sr-only">{theme}</span>
       <div className="overflow-hidden flex items-center" aria-hidden="true">
         <div className="animate-marquee-gms flex items-center gap-6 text-xs sm:text-sm font-bold tracking-[0.22em] uppercase text-[#625e54]">
           {repeatedText.map((text, idx) => (

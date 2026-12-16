@@ -1,8 +1,11 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Clock, Compass, Mail } from 'lucide-react';
 import InstagramIcon from '@/components/common/InstagramIcon';
+import { useSiteContent } from '@/lib/site-content/context';
 
 function FacebookIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -47,6 +50,9 @@ function WhatsAppIcon({ className = 'w-4 h-4' }: { className?: string }) {
 }
 
 export default function Footer() {
+  const content = useSiteContent();
+  const t = (key: string) => content.get<string>(key);
+  const quickLinks = content.get<Array<{ label: string; href: string }>>('footer.quickLinks');
   return (
     <footer className="bg-[#f5f3f0] text-[#625e54] pt-16 pb-12 border-t border-[#e8e2d5] select-none">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -57,8 +63,8 @@ export default function Footer() {
             <div className="flex items-center gap-3">
               <div className="relative w-9 h-9 rounded-full overflow-hidden border border-[#d3c4af] bg-white shadow-xs flex-shrink-0">
                 <Image
-                  src="/images/logo/logo-baitani.jpeg"
-                  alt="Logo GBI Baitani Sukabumi"
+                  src={t('footer.logoImage')}
+                  alt={t('footer.logoAlt')}
                   fill
                   className="object-cover"
                   sizes="36px"
@@ -66,50 +72,50 @@ export default function Footer() {
               </div>
               <div className="flex flex-col">
                 <span className="font-extrabold text-sm tracking-widest text-[#1b1c1a] uppercase leading-none">
-                  BAITANI
+                  {t('footer.brandMain')}
                 </span>
                 <span className="text-[10px] tracking-widest text-[#817563] font-semibold uppercase mt-0.5">
-                  SUKABUMI
+                  {t('footer.brandSub')}
                 </span>
               </div>
             </div>
             <p className="text-xs text-[#625e54] leading-relaxed font-normal">
-              Gereja Baptis Indonesia Baitani, Sukabumi. Gereja Misioner yang berakar dalam Firman Tuhan, bertumbuh dalam kasih Kristus, dengan kerinduan memuridkan dari Sukabumi sampai ke ujung bumi.
+              {t('footer.description')}
             </p>
 
             {/* Social Media Links */}
             <div className="flex flex-col gap-2 pt-2">
               <a
-                href="https://www.instagram.com/gbibaitanisukabumi/"
+                href={t('footer.instagramUrl')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#e8e2d5] hover:bg-[#785600] hover:text-white text-[#625e54] transition-all text-xs font-semibold shadow-xs w-fit"
-                aria-label="Instagram Resmi Gereja Baptis Indonesia Baitani Sukabumi"
+                aria-label={t('footer.instagramAriaLabel')}
               >
                 <InstagramIcon className="w-3.5 h-3.5 text-pink-600 group-hover:text-white" />
-                <span>@gbibaitanisukabumi</span>
+                <span>{t('footer.instagramLabel')}</span>
               </a>
 
               <a
-                href="https://www.facebook.com/search/top?q=GBI%20baitani"
+                href={t('footer.facebookUrl')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#e8e2d5] hover:bg-[#785600] hover:text-white text-[#625e54] transition-all text-xs font-semibold shadow-xs w-fit"
-                aria-label="Facebook GBI baitani"
+                aria-label={t('footer.facebookAriaLabel')}
               >
                 <FacebookIcon className="w-3.5 h-3.5 text-[#1877F2] group-hover:text-white" />
-                <span>Facebook: GBI baitani</span>
+                <span>{t('footer.facebookLabel')}</span>
               </a>
 
               <a
-                href="https://www.youtube.com/results?search_query=Baptis+Baitani"
+                href={t('footer.youtubeUrl')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#e8e2d5] hover:bg-[#785600] hover:text-white text-[#625e54] transition-all text-xs font-semibold shadow-xs w-fit"
-                aria-label="YouTube Baptis Baitani"
+                aria-label={t('footer.youtubeAriaLabel')}
               >
                 <YouTubeIcon className="w-3.5 h-3.5 text-[#FF0000] group-hover:text-white" />
-                <span>YouTube: Baptis Baitani</span>
+                <span>{t('footer.youtubeLabel')}</span>
               </a>
             </div>
           </div>
@@ -117,87 +123,41 @@ export default function Footer() {
           {/* Quick Links */}
           <div>
             <h3 className="text-[#1b1c1a] text-xs font-bold tracking-widest uppercase mb-4">
-              JELAJAHI
+              {t('footer.exploreHeading')}
             </h3>
             <ul className="space-y-2 text-xs">
-              <li>
-                <Link href="/" className="hover:text-[#785600] transition-colors inline-block py-1">
-                  Beranda Utama
-                </Link>
-              </li>
-              <li>
-                <Link href="/tentang-kami" className="hover:text-[#785600] transition-colors inline-block py-1">
-                  Tentang Kami & Pengakuan Iman
-                </Link>
-              </li>
-              <li>
-                <Link href="/acara" className="hover:text-[#785600] transition-colors inline-block py-1">
-                  Acara & Agenda Kegiatan
-                </Link>
-              </li>
-              <li>
-                <Link href="/#lokasi" className="hover:text-[#785600] transition-colors inline-block py-1">
-                  Lokasi & Jadwal Ibadah
-                </Link>
-              </li>
-              <li>
-                <Link href="/connect-group" className="hover:text-[#785600] transition-colors inline-block py-1">
-                  Komunitas Iman (KOI)
-                </Link>
-              </li>
-              <li>
-                <Link href="/gembala" className="hover:text-[#785600] transition-colors inline-block py-1">
-                  Gembala & Pelayanan
-                </Link>
-              </li>
-              <li>
-                <Link href="/sorotan" className="hover:text-[#785600] transition-colors inline-block py-1">
-                  Sorotan & Dokumentasi
-                </Link>
-              </li>
-              <li>
-                <Link href="/persembahan" className="hover:text-[#785600] transition-colors inline-block py-1">
-                  Informasi Persembahan
-                </Link>
-              </li>
-              <li>
-                <Link href="/portal/login" className="hover:text-[#785600] transition-colors inline-block py-1">
-                  Portal Jemaat
-                </Link>
-              </li>
-              <li>
-                <Link href="/koneksi" className="hover:text-[#785600] transition-colors inline-block py-1 font-semibold text-[#785600]">
-                  Saya Jemaat Baru
-                </Link>
-              </li>
-
+              {quickLinks.map((link, index) => (
+                <li key={`quick-${index}`}>
+                  <Link href={link.href} className={`hover:text-[#785600] transition-colors inline-block py-1 ${index === quickLinks.length - 1 ? 'font-semibold text-[#785600]' : ''}`}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* Services & Timing */}
           <div>
             <h3 className="text-[#1b1c1a] text-xs font-bold tracking-widest uppercase mb-4">
-              WAKTU IBADAH & SEKRETARIAT
+              {t('footer.serviceHeading')}
             </h3>
             <div className="space-y-3 text-xs">
               <div className="flex items-start gap-2.5">
                 <Clock className="w-4 h-4 text-[#785600] mt-0.5 flex-shrink-0" />
                 <div className="space-y-1.5">
-                  <p className="text-[#1b1c1a] font-semibold">Ibadah Raya (Minggu):</p>
-                  <p className="text-[#625e54] leading-relaxed">
-                    • Ibadah 1 (Pagi): 07.00 WIB<br />
-                    • Ibadah 2 (Siang): 10.00 WIB
+                  <p className="text-[#1b1c1a] font-semibold">{t('footer.serviceSundayLabel')}</p>
+                  <p className="text-[#625e54] leading-relaxed whitespace-pre-line">
+                    {t('footer.serviceSundayText')}
                   </p>
 
-                  <p className="text-[#1b1c1a] font-semibold pt-1">Jam Doa Syafaat (Rabu):</p>
-                  <p className="text-[#625e54] leading-relaxed">
-                    • Pukul 18.00 WIB di Gedung Gereja
+                  <p className="text-[#1b1c1a] font-semibold pt-1">{t('footer.servicePrayerLabel')}</p>
+                  <p className="text-[#625e54] leading-relaxed whitespace-pre-line">
+                    {t('footer.servicePrayerText')}
                   </p>
 
-                  <p className="text-[#1b1c1a] font-semibold pt-1">Jam Layanan Sekretariat:</p>
-                  <p className="text-[#625e54] leading-relaxed">
-                    • Selasa – Minggu: 08.00 – 16.00 WIB<br />
-                    <span className="text-[#817563] italic">(Hari Senin Libur / Tutup)</span>
+                  <p className="text-[#1b1c1a] font-semibold pt-1">{t('footer.serviceOfficeLabel')}</p>
+                  <p className="text-[#625e54] leading-relaxed whitespace-pre-line">
+                    {t('footer.serviceOfficeText')}
                   </p>
                 </div>
               </div>
@@ -207,27 +167,27 @@ export default function Footer() {
           {/* Contact & Location */}
           <div>
             <h3 className="text-[#1b1c1a] text-xs font-bold tracking-widest uppercase mb-4">
-              KONTAK & LOKASI
+              {t('footer.contactHeading')}
             </h3>
             <div className="space-y-3 text-xs leading-relaxed">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#785600] flex-shrink-0 mt-0.5" />
                 <span>
-                  Jl. R.E. Martadinata No. 86, Sukabumi, Jawa Barat
+                  {t('footer.address')}
                 </span>
               </div>
 
               <div className="flex items-start gap-2.5">
                 <WhatsAppIcon className="w-4 h-4 text-[#25D366] flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-[#1b1c1a] font-semibold block">WhatsApp Sekretariat:</span>
+                  <span className="text-[#1b1c1a] font-semibold block">{t('footer.whatsappLabel')}</span>
                   <a
-                    href="https://wa.me/6281295859490"
+                    href={t('footer.whatsappUrl')}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[#785600] font-semibold hover:underline font-mono inline-flex items-center gap-1"
                   >
-                    <span>081295859490</span>
+                    <span>{t('footer.whatsappNumber')}</span>
                   </a>
                 </div>
               </div>
@@ -235,25 +195,25 @@ export default function Footer() {
               <div className="flex items-start gap-2.5">
                 <Mail className="w-4 h-4 text-[#785600] flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-[#1b1c1a] font-semibold block">Email Resmi:</span>
+                  <span className="text-[#1b1c1a] font-semibold block">{t('footer.emailLabel')}</span>
                   <a
-                    href="mailto:gerejabaitani232@gmail.com"
+                    href={`mailto:${t('footer.email')}`}
                     className="text-[#785600] hover:underline"
                   >
-                    gerejabaitani232@gmail.com
+                    {t('footer.email')}
                   </a>
                 </div>
               </div>
 
               <div className="pt-2">
                 <a
-                  href="https://www.google.com/maps/search/?api=1&query=Jl.+R.E.+Martadinata+No.+86+Sukabumi"
+                  href={t('footer.mapsUrl')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#e8e2d5] hover:border-[#785600] text-[#785600] font-semibold transition-colors text-xs"
                 >
                   <Compass className="w-3.5 h-3.5" />
-                  <span>Petunjuk Arah Google Maps</span>
+                  <span>{t('footer.mapsLabel')}</span>
                 </a>
               </div>
             </div>
@@ -262,9 +222,9 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-[#e8e2d5] flex flex-col sm:flex-row items-center justify-between text-xs text-[#817563] gap-4 font-mono">
-          <p>© {new Date().getFullYear()} GEREJA BAPTIS INDONESIA BAITANI, SUKABUMI. ALL RIGHTS RESERVED.</p>
+          <p>© {new Date().getFullYear()} {t('footer.copyright')}</p>
           <p className="tracking-widest uppercase text-[#785600] font-semibold">
-            SUKABUMI, JAWA BARAT
+            {t('footer.location')}
           </p>
         </div>
       </div>

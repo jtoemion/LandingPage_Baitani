@@ -298,6 +298,19 @@ function handleUpdateDoaStatus(id, statusTerjawab) {
   row.status_terjawab = statusTerjawab;
   return { success: true, message: 'Status pokok doa diperbarui' };
 }
+function getSiteContent() {
+  return seed.siteContent && typeof seed.siteContent === 'object' ? seed.siteContent : {};
+}
+
+function handleUpdateSiteContent(data) {
+  const content = data.content;
+  if (!content || typeof content !== 'object' || Array.isArray(content)) {
+    return { success: false, error: 'Field content harus berupa objek.' };
+  }
+  if (!seed.siteContent || typeof seed.siteContent !== 'object') seed.siteContent = {};
+  Object.assign(seed.siteContent, content);
+  return { success: true, updatedCount: Object.keys(content).length, message: 'Konten situs berhasil disimpan' };
+}
 
 function handleConfirmRoster(rosterId, status) {
   const idx = seed.roster.findIndex(r => r.id === rosterId);
@@ -354,6 +367,9 @@ const server = http.createServer(async (req, res) => {
       case 'getSummaryStats':
         return jsonResponse(res, { success: true, data: getSummaryStats() });
 
+      case 'getSiteContent':
+        return jsonResponse(res, { success: true, data: getSiteContent() });
+
       default:
         return jsonResponse(res, { success: false, error: 'Unknown GET action: ' + action }, 400);
     }
@@ -402,6 +418,9 @@ const server = http.createServer(async (req, res) => {
 
         case 'updateDoaStatus':
           return jsonResponse(res, handleUpdateDoaStatus(data.id, data.status_terjawab));
+
+        case 'updateSiteContent':
+          return jsonResponse(res, handleUpdateSiteContent(data));
 
         default:
           return jsonResponse(res, { success: false, error: 'Unknown POST action: ' + action }, 400);

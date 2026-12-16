@@ -4,42 +4,14 @@ import React, { useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, HeartHandshake, ArrowUpRight } from 'lucide-react';
+import { useSiteContent } from '@/lib/site-content/context';
 
 export default function ConnectGroupSection() {
+  const content = useSiteContent();
+  const t = (key: string) => content.get<string>(key);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const cgPhotos = [
-    {
-      title: 'Persekutuan Komunitas Iman (KOI)',
-      image: '/images/koi/koi-persekutuan.jpeg',
-      category: 'Komunitas Iman (KOI)',
-    },
-    {
-      title: 'Kelas Pemuridan & Pendalaman Firman',
-      image: '/images/pelayanan/pemuridan.jpeg',
-      category: 'Pemuridan & Pengajaran',
-    },
-    {
-      title: 'Persekutuan Keluarga & Jemaat',
-      image: '/images/diakonia/diakonia-kegiatan.jpeg',
-      category: 'Keluarga & Sahabat Seiman',
-    },
-    {
-      title: 'Youth & Young Generation Fellowship',
-      image: '/images/pelayanan/youth-activity-2.jpeg',
-      category: 'Pemuda & Remaja (PKMB/PKRB)',
-    },
-    {
-      title: 'Kebersamaan Generasi Muda & Anak',
-      image: '/images/pelayanan/youth-activity-1.jpeg',
-      category: 'Retreat & Outdoor Fellowship',
-    },
-    {
-      title: 'Pelayanan Kasih & Pembinaan Jemaat',
-      image: '/images/diakonia/diakonia-sembako.jpeg',
-      category: 'Diakonia & Pelayanan',
-    },
-  ];
+  const cgPhotos = content.get<Array<{ title: string; image: string; category: string }>>('connectGroup.photos');
 
   const scroll = (direction: 'left' | 'right') => {
     if (scrollRef.current) {
@@ -60,13 +32,13 @@ export default function ConnectGroupSection() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
           <div>
             <span className="text-xs font-mono font-bold tracking-widest uppercase text-zinc-400 block mb-2">
-              KOMUNITAS IMAN (KOI)
+              {t('connectGroup.eyebrow')}
             </span>
             <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white uppercase">
-              Persekutuan KOI
+              {t('connectGroup.title')}
             </h2>
             <p className="text-zinc-400 text-sm mt-1 italic">
-              &ldquo;Bertumbuh Bersama Dalam Kasih Kristus&rdquo;
+              {t('connectGroup.quote')}
             </p>
           </div>
 
@@ -75,7 +47,7 @@ export default function ConnectGroupSection() {
               type="button"
               onClick={() => scroll('left')}
               className="w-12 h-12 rounded-full border border-white/20 hover:border-white text-zinc-300 hover:text-white flex items-center justify-center transition-all min-w-11 min-h-11 active:scale-95"
-              aria-label="Foto Komunitas Iman sebelumnya"
+              aria-label={t('connectGroup.prevAria')}
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -83,7 +55,7 @@ export default function ConnectGroupSection() {
               type="button"
               onClick={() => scroll('right')}
               className="w-12 h-12 rounded-full border border-white/20 hover:border-white text-zinc-300 hover:text-white flex items-center justify-center transition-all min-w-11 min-h-11 active:scale-95"
-              aria-label="Foto Komunitas Iman berikutnya"
+              aria-label={t('connectGroup.nextAria')}
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -124,15 +96,15 @@ export default function ConnectGroupSection() {
         {/* Narrative & Action Block */}
         <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
           <p className="text-zinc-300 text-base sm:text-lg font-light leading-relaxed mb-8">
-            Komunitas Iman (KOI) adalah persekutuan jemaat Gereja Baptis Indonesia Baitani, Sukabumi untuk saling menguatkan melalui doa, berbagi firman, dan membangun persahabatan sejati yang berakar dalam Kristus.
+            {t('connectGroup.narrative')}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
-              href="/connect-group"
+              href={t('connectGroup.ctaHref')}
               className="btn-magnetic inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-white hover:bg-[#f3e5ab] text-black font-bold text-xs tracking-wider uppercase transition-all shadow-xl active:scale-95 min-h-12"
             >
               <HeartHandshake className="w-4 h-4" />
-              <span>GABUNG KOMUNITAS IMAN (KOI)</span>
+              <span>{t('connectGroup.cta')}</span>
               <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
             </Link>
           </div>

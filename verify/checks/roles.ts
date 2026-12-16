@@ -13,8 +13,8 @@ function check(name: string, condition: boolean, detail = '') {
 }
 
 const roles: Role[] = ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'];
-const readResources: ResourceName[] = ['sensus', 'presensi', 'tamu', 'persembahan', 'doa', 'roster', 'stats', 'birthdays'];
-const writeActions: WriteName[] = ['presensi', 'tamu', 'persembahan', 'doa', 'pin', 'roster', 'doaStatus'];
+const readResources: ResourceName[] = ['sensus', 'presensi', 'tamu', 'persembahan', 'doa', 'roster', 'stats', 'birthdays', 'siteContent'];
+const writeActions: WriteName[] = ['presensi', 'tamu', 'persembahan', 'doa', 'pin', 'roster', 'doaStatus', 'siteContent'];
 
 // Expected read roles from CONTRACT.md
 const expectedReadRoles: Record<ResourceName, Role[]> = {
@@ -26,6 +26,7 @@ const expectedReadRoles: Record<ResourceName, Role[]> = {
   roster: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
   stats: ['Gembala', 'Sekretariat'],
   birthdays: ['Gembala', 'Sekretariat'],
+  siteContent: ['Sekretariat'],
 };
 
 // Expected write roles from CONTRACT.md
@@ -37,6 +38,7 @@ const expectedWriteRoles: Record<WriteName, Role[]> = {
   pin: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
   roster: ['Gembala', 'Sekretariat', 'Guru'],
   doaStatus: ['Gembala', 'Sekretariat'],
+  siteContent: ['Sekretariat'],
 };
 
 // Check READ_ROLES matrix matches CONTRACT.md

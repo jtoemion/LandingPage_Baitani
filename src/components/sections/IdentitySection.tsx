@@ -1,31 +1,36 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Compass, Target } from 'lucide-react';
+import { useSiteContent } from '@/lib/site-content/context';
 
 export default function IdentitySection() {
+  const content = useSiteContent();
+  const t = (key: string) => content.get<string>(key);
   return (
     <section id="identitas" className="py-24 bg-paper text-ink border-b border-outline relative">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
         
         {/* Short Logo Mark */}
         <div className="w-12 h-12 rounded-sm bg-ink text-paper flex items-center justify-center font-black text-base tracking-tighter mb-4">
-          GBI
+          {t('identity.logoMark')}
         </div>
 
         {/* Founding Historic Motto */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#f5f3f0] border border-[#e8e2d5] text-[#785600] text-xs font-mono font-bold tracking-widest uppercase mb-8 shadow-xs">
-          <span>MOTTO SEJARAH</span>
+          <span>{t('identity.mottoBadge')}</span>
           <span className="text-[#785600]/60">✦</span>
-          <span className="italic">&ldquo;Dari Sukabumi sampai ke ujung bumi&rdquo;</span>
+          <span className="italic">{t('identity.motto')}</span>
         </div>
 
         {/* Narrative Description */}
         <div className="space-y-6 max-w-3xl mx-auto mb-16 text-copy text-base sm:text-lg leading-relaxed font-light border border-outline rounded-2xl p-6 sm:p-8 bg-white/60">
           <p>
-            Gereja Baptis Indonesia Baitani, Sukabumi adalah persekutuan jemaat lokal yang berakar kuat dalam kebenaran Firman Tuhan, bertumbuh dalam kasih Kristus, dan berpegang teguh pada doktrin Alkitabiah dengan tekad misioner: <strong className="font-semibold text-ink">&ldquo;Dari Sukabumi sampai ke ujung bumi&rdquo;</strong>.
+            {t('identity.narrative1')} <strong className="font-semibold text-ink">{t('identity.motto')}</strong>.
           </p>
           <p className="text-sm sm:text-base">
-            Berlokasi di Jl. R.E. Martadinata No. 86, Sukabumi, kami rindu menjadi keluarga rohani yang hangat bagi setiap orang yang rindu mencari Tuhan, mengalami pemulihan, dan bertumbuh dalam persekutuan Komunitas Iman (KOI).
+            {t('identity.narrative2')}
           </p>
         </div>
 
@@ -39,14 +44,14 @@ export default function IdentitySection() {
                 <Compass className="w-4 h-4" />
               </div>
               <span className="text-xs font-black tracking-widest uppercase text-copy font-mono">
-                VISI GEREJA
+                {t('identity.visiLabel')}
               </span>
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-ink leading-snug">
-              Gereja Misioner
+              {t('identity.visiTitle')}
             </h3>
             <p className="text-copy text-sm sm:text-base mt-3 font-light leading-relaxed">
-              Menjadi jemaat yang berakar pada Firman Allah, bertumbuh dalam persekutuan kasih, dan aktif diutus memberitakan kabar baik Kristus dari Sukabumi sampai ke ujung bumi.
+              {t('identity.visiBody')}
             </p>
           </div>
 
@@ -57,14 +62,14 @@ export default function IdentitySection() {
                 <Target className="w-4 h-4" />
               </div>
               <span className="text-xs font-black tracking-widest uppercase text-copy font-mono">
-                MISI PELAYANAN
+                {t('identity.misiLabel')}
               </span>
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-ink leading-snug">
-              Cinta Tuhan, Mengasihi Sesama, Menjangkau Dunia
+              {t('identity.misiTitle')}
             </h3>
             <p className="text-copy text-sm sm:text-base mt-3 font-light leading-relaxed">
-              Membangun kehidupan yang setia mengasihi Tuhan dalam penyembahan, saling menopang dalam Komunitas Iman (KOI), dan tekun memuridkan jiwa-jiwa bagi Kerajaan Allah.
+              {t('identity.misiBody')}
             </p>
           </div>
 
@@ -78,19 +83,19 @@ export default function IdentitySection() {
             </div>
             <div>
               <h4 className="text-base font-bold text-ink">
-                Pengakuan Iman & Doktrin Kami
+                {t('identity.credoTitle')}
               </h4>
               <p className="text-sm text-copy font-light">
-                Ajaran teologis Alkitabiah yang kami percayai dan pegang teguh bersama.
+                {t('identity.credoBody')}
               </p>
             </div>
           </div>
           <Link
-            href="/tentang-kami"
+            href={t('identity.credoHref')}
             className="btn-magnetic inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-gold hover:border-ink text-xs font-bold tracking-wider uppercase text-paper bg-gold hover:bg-ink transition-all whitespace-nowrap min-h-11"
-            aria-label="Lihat Selengkapnya: Pengakuan Iman & Profil Gereja"
+            aria-label={t('identity.credoAria')}
           >
-            <span>BACA PENGAKUAN IMAN</span>
+            <span>{t('identity.credoCta')}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>

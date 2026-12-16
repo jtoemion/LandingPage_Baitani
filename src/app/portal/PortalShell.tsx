@@ -18,6 +18,7 @@ const ROLE_GATES: Record<string, string[]> = {
   '/portal/roster': ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
   '/portal/sensus': ['Gembala', 'Sekretariat'],
   '/portal/persembahan': ['Gembala', 'Sekretariat', 'Guru'],
+  '/portal/konten': ['Sekretariat'],
 };
 
 function canAccess(path: string, role?: string): boolean {
@@ -55,6 +56,7 @@ export default function PortalShell({ children }: { children: React.ReactNode })
     { label: 'Kirim Doa', href: '/portal/kirim-doa' },
     { label: 'Roster Pelayanan', href: '/portal/roster' },
     { label: 'Master Jemaat', href: '/portal/sensus' },
+    { label: 'Konten Landing Page', href: '/portal/konten' },
   ];
 
   // Filter nav links based on user role
