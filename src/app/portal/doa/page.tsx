@@ -344,7 +344,7 @@ export default function PortalDoaPage() {
           </div>
           <div className="mt-4 pt-3 border-t border-[#eae1d9] flex flex-wrap items-center justify-between gap-2 text-xs text-[#665d52]">
             <span className="flex items-center gap-1 font-semibold text-[#1f1b16]">
-              <span className="w-2 h-2 rounded-full bg-[#785600]"></span> {prayers.filter((p) => p.stream === 'stream1' && p.status === 'active').length} Pokok Doa Terjadwal Pekan Ini
+              <span className="w-2 h-2 rounded-full bg-[#785600]"></span> {prayers.filter((p) => p.stream === 'stream1' && p.status === 'active').length} Pokok Doa Stream 1 Aktif
             </span>
             <span className="text-[#785600] font-bold">
               {activeStreamFilter === 'stream1' ? 'Filter Aktif &check;' : 'Klik Filter Stream 1'}
@@ -371,7 +371,7 @@ export default function PortalDoaPage() {
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-[#1f1b16]">Stream 2: Khusus Pastoral Gembala Sidang</span>
                   </div>
-                  <span className="text-xs text-[#665d52]">Otoritas Eksklusif: Pdt. Dummy, M.Th.</span>
+                  <span className="text-xs text-[#665d52]">Otoritas Eksklusif: Gembala yang bertugas</span>
                 </div>
               </div>
               <span className="px-2 py-0.5 rounded-full bg-[#785600] text-white text-[10px] font-bold flex items-center gap-1">
@@ -666,7 +666,7 @@ export default function PortalDoaPage() {
           <section className="bg-white rounded-2xl p-5 shadow-sm border border-[#eae1d9]">
             <h3 className="font-headline-sm text-sm font-bold text-[#1f1b16] mb-3 flex items-center gap-2">
               <span className="material-symbols-outlined text-[18px] text-[#785600]">analytics</span>
-              Ringkasan Pekan Ini
+              Ringkasan Semua Permohonan
             </h3>
             <div className="space-y-3 text-xs">
               <div className="flex items-center justify-between p-2 rounded-xl bg-[#fbf2ea]">

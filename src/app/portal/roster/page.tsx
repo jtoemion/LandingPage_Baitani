@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import { usePortalData } from '@/lib/portal/usePortalData';
+import { usePortalAuth } from '@/context/PortalAuthContext';
 
 // Actual backend payload: Array<{ id, tanggal_ibadah, waktu_ibadah, peran, nama_lengkap, kelas_kategorial, status_konfirmasi, waktu_konfirmasi }>
 interface RosterRow {
@@ -22,6 +23,8 @@ function formatDate(iso: string): string {
 }
 
 export default function PortalRosterPage() {
+  const { user } = usePortalAuth();
+  const canConfirm = user?.role !== 'Jemaat';
   const [selectedClass, setSelectedClass] = useState('all');
   const [saveToast, setSaveToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
@@ -145,7 +148,7 @@ export default function PortalRosterPage() {
               Daftar Pelayanan Ibadah Minggu
             </h1>
             <p className="font-body-md text-xs sm:text-sm text-[#665d52]">
-              Kelola jadwal dan konfirmasi kehadiran pelayan per tanggal ibadah.
+              {canConfirm ? 'Kelola jadwal dan konfirmasi kehadiran pelayan per tanggal ibadah.' : 'Jadwal pelayanan per tanggal ibadah.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -211,19 +214,34 @@ export default function PortalRosterPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => toggleConfirmStatus(row.id)}
-                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full font-label-sm text-xs font-bold transition-all ${
-                          row.status_konfirmasi === 'Hadir'
-                            ? 'bg-[#e8f5e9] text-[#388e3c] hover:bg-[#c8e6c9]'
-                            : 'bg-[#fff5f5] text-[#c0392b] hover:bg-[#ffcdd2]'
-                        }`}
-                      >
-                        <span className="material-symbols-outlined text-[16px]">
-                          {row.status_konfirmasi === 'Hadir' ? 'check_circle' : 'hourglass_empty'}
+                      {canConfirm ? (
+                        <button
+                          onClick={() => toggleConfirmStatus(row.id)}
+                          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full font-label-sm text-xs font-bold transition-all ${
+                            row.status_konfirmasi === 'Hadir'
+                              ? 'bg-[#e8f5e9] text-[#388e3c] hover:bg-[#c8e6c9]'
+                              : 'bg-[#fff5f5] text-[#c0392b] hover:bg-[#ffcdd2]'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[16px]">
+                            {row.status_konfirmasi === 'Hadir' ? 'check_circle' : 'hourglass_empty'}
+                          </span>
+                          {row.status_konfirmasi}
+                        </button>
+                      ) : (
+                        <span
+                          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full font-label-sm text-xs font-bold ${
+                            row.status_konfirmasi === 'Hadir'
+                              ? 'bg-[#e8f5e9] text-[#388e3c]'
+                              : 'bg-[#fff5f5] text-[#c0392b]'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[16px]">
+                            {row.status_konfirmasi === 'Hadir' ? 'check_circle' : 'hourglass_empty'}
+                          </span>
+                          {row.status_konfirmasi}
                         </span>
-                        {row.status_konfirmasi}
-                      </button>
+                      )}
                     </div>
                   </div>
                 ))

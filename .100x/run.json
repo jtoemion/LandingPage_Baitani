@@ -26,5 +26,6 @@
   "ship": {
     "note": "Tidak ada preview deploy: kredensial Netlify dan Google tidak tersedia."
   },
-  "polishPasses": 1
+  "polishPasses": 1,
+  "hero": ".100x/shots/final-review-round6-fixed/dashboard-1440.png"
 }

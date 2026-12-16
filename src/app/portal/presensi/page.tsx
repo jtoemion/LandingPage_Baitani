@@ -455,7 +455,7 @@ export default function PortalPresensiPage() {
             <span className="material-symbols-outlined text-[24px]">check_circle</span>
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-xs text-[#665d52] break-words font-medium">Hadir Hari Ini</span>
+            <span className="text-xs text-[#665d52] break-words font-medium">{stats.latestDate ? `Hadir ${stats.latestDate}` : 'Hadir (belum ada data)'}</span>
             <div className="flex items-baseline gap-2 mt-0.5">
               <span className="text-xl font-bold text-[#1f1b16]">{stats.hadir}</span>
               <span className="text-[11px] font-bold text-emerald-700">Jiwa</span>
@@ -607,7 +607,7 @@ export default function PortalPresensiPage() {
           <span className="text-xs text-[#665d52]">{filteredRoster.length} jemaat</span>
         </div>
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Daftar kehadiran">
-          <table className="w-full">
+          <table className="w-full min-w-[620px]">
             <thead>
               <tr className="bg-[#fbf2ea] text-left text-xs font-semibold text-[#665d52] uppercase tracking-wider">
                 <th className="p-3 w-10">No</th>

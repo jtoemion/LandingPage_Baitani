@@ -329,7 +329,7 @@ export default function PortalDashboardPage() {
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <Link href="/portal/roster" className="rounded-xl border border-[#eae1d9] bg-[#fbf2ea] p-4 min-h-[44px]">
               <span className="font-label-sm text-sm font-semibold text-[#1f1b16]">Roster Pelayanan</span>
-              <span className="block text-xs text-[#665d52] mt-1">Jadwal dan konfirmasi tugas</span>
+              <span className="block text-xs text-[#665d52] mt-1">{user?.role === 'Guru' ? 'Jadwal dan konfirmasi tugas' : 'Jadwal pelayanan'}</span>
             </Link>
             {user?.role === 'Guru' && (
               <Link href="/portal/presensi" className="rounded-xl border border-[#eae1d9] bg-[#fbf2ea] p-4 min-h-[44px]">
@@ -696,13 +696,13 @@ export default function PortalDashboardPage() {
         <div className="p-4 md:p-6 border-b border-[#eae1d9] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-[20px] text-[#785600]">auto_awesome</span>
-            <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Pokok Doa Syafaat Minggu Ini</h2>
+            <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Pokok Doa Syafaat</h2>
           </div>
           <span className="text-xs text-[#665d52]">{doaDataList.length} permohonan</span>
         </div>
         <div className="divide-y divide-[#eae1d9]">
           {doaDataList.length === 0 ? (
-            <div className="p-8 text-center text-[#665d52]">Belum ada permohonan doa minggu ini</div>
+            <div className="p-8 text-center text-[#665d52]">Belum ada permohonan doa</div>
           ) : (
             doaDataList.map((d) => (
               <div key={d.id} className="px-4 md:p-6 py-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
