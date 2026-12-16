@@ -3,6 +3,29 @@
 Stage: Done — 100x finish exit 0 (yellow light, verdict fine); dogfood 40/40 pass
 Next: owner deploys to the real Google Sheet/Apps Script and reruns `verify/checks/contract.ts` against it; decide on tracking `data/legacy/` (still out of git, PII).
 
+## Ringkasan sesi 2026-12-16 (Ticket 2 & 3)
+
+Status: selesai dan ter-commit di branch `100x/ideal` (tanpa push; `data/legacy/` tidak disentuh). Owner istirahat; tidak ada tugas baru dimulai.
+
+Perubahan (HEAD `37052a217d`):
+- Ticket 2 `cd2b552d32`: manajemen konten landing untuk Sekretariat (`/portal/konten`), registry konten bersama (seed = tampilan landing saat itu), route publik `/api/site-content` (fallback seed), route portal baca/tulis ber-guard, action GAS `getSiteContent`/`updateSiteContent` di stand-in dan `Code.gs`, RBAC `siteContent` = Sekretariat, semua komponen landing memakai konten (hero, marquee, navbar, footer, events, highlights, lokasi/jadwal, giving, pastor, identity, connect group/intent, kampus, acara), upload gambar data URL (~512 KB) dengan pratinjau. Docs `ec700b9f97`, ledger `a542808ebd`.
+- Ticket 3 `40c6a4f14a`: Pengumuman/Kegiatan/Renungan CRUD di satu tab Sekretariat `/portal/kelola` (+ unggah gambar kegiatan), dashboard Guru/Jemaat berisi Pengumuman, Kegiatan mendatang, Renungan hari ini (WIB), jadwal roster mendatang — hanya API yang diizinkan RBAC. Action GAS `get/save/delete` untuk ketiga entitas di stand-in dan `Code.gs` (parity, upsert di tempat, delete baris). Route data (baca 4 role; pengumuman nonaktif hanya untuk Sekretariat) dan write (Sekretariat; lain 403). `roles.ts`, `CONTRACT.md`, `verify/checks/roles.ts` & `contract.ts` diperbarui. Seed contoh realistis (termasuk renungan hari ini). Verify history `37052a217d`.
+
+Bukti:
+- `npm run build` exit 0; eslint exit 0 (0 error).
+- `verify/checks/contract.ts` exit 0: 13 GET + 15 POST, paritas Code.gs, site content roundtrip, create/edit satu baris, delete untuk ketiga entitas.
+- `verify/checks/roles.ts` semua hold; `100x verify status` exit 0 (6/6 properties holds).
+- Browser Ticket 2: Sekretariat edit hero + unggah gambar → tersimpan → landing menampilkan; Jemaat diarahkan dari `/portal/konten`; Jemaat/Guru write 403.
+- Browser Ticket 3: Sekretariat buat/edit/hapus pengumuman, buat kegiatan, buat renungan hari ini via UI; dashboard Guru & Jemaat menampilkan Pengumuman/Kegiatan dan Renungan hari ini; Jemaat/Guru save/delete 403; Jemaat tidak melihat pengumuman nonaktif.
+- Cleanup: override uji Ticket 2 (hero 'JUDUL UJI BROWSER' + gambar uji) dan data uji Ticket 3 dihapus dengan restart stand-in; terverifikasi landing kembali `RUMAH KASIH` + gambar asli, dan daftar hanya berisi seed.
+
+Risiko/catatan:
+- Deployment Google nyata (Apps Script/Sheets) belum diuji; jalankan ulang `verify/checks/contract.ts` terhadapnya setelah deploy.
+- `data/legacy/` tetap di luar git menunggu keputusan owner (PII).
+- Privacy red masih hand-recorded karena mutate menyalin tanpa `data/legacy/`; skrip privasi diperketat (nama hanya di file terbaca, kosakata umum/ruang/metadata dikecualikan, binari & pola NIK generik dipindai) dan lolos bersih + proof planted.
+- Matrix all-rotate otomatis di host ini flaky untuk viewport raksasa (timeout screenshot headless-shell); bukti 15 lebar 360–1440 dari inspeksi 120 capture.
+- Dev server port 3000 (terminal t4c) sengaja dibiarkan hidup untuk owner.
+
 Model-attribution correction (owner-directed): rounds 1–7 were judged by separate omp processes on GPT-6.1 Terra (`openai-codex/gpt-6.1-terra`); rounds 8–9 were builder-direct by the active session model Muse Ember (`kilo/meta/muse-ember-1.1:free`) as same-model self-reviews after the omp Terra judge exhausted its Codex usage limit. Verdicts and findings unchanged.
 
 Machine/state notes (2026-12-15, old-asus):
