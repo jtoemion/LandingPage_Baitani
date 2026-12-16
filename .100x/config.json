@@ -1,7 +1,7 @@
 {
   "review": {
     "grind": true,
-    "rounds": 7
+    "rounds": 8
   },
   "polish": {
     "passes": 1

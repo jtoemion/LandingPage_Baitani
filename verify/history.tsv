@@ -237,3 +237,13 @@ ts	id	event	commit	hash	note	result
 2026-12-16T01:37:03Z	contract	sync	a09ef43	69e07ec40bc5ce98	Round 7 tests: FixedDate typing only since last sync; Code.gs/mock behavior already synced	holds
 2026-12-16T01:37:10Z	privacy	run	a09ef43	55871937f72f111a	exit 0, 86.2 s	holds
 2026-12-16T01:38:37Z	privacy	sync	a09ef43	55871937f72f111a	Round 7 F8 strengthened scan clean on current src incl binaries; planted name+NIK detected in tmp copy	holds
+2026-12-16T03:03:40Z	privacy	run	cfa3fe8	618942071c70d84f	exit 0, 85.1 s	holds
+2026-12-16T03:05:06Z	privacy	sync	cfa3fe8	618942071c70d84f	Presensi table/count edits since last sync read: layout classes and counting only, no data paths added; strengthened scan clean	holds
+2026-12-16T03:26:38Z	privacy	run	cfa3fe8	d06ee32bb8ba871b	exit 0, 83.3 s	holds
+2026-12-16T03:28:02Z	privacy	sync	cfa3fe8	d06ee32bb8ba871b	Presensi bulk/reset handler edits read: UI state only, no new data paths; strengthened scan clean on final build	holds
+2026-12-16T03:28:02Z	session	run	cfa3fe8	d371f2694f9abbb0	exit 0, 0.3 s	holds
+2026-12-16T03:28:03Z	roles	run	cfa3fe8	99f6e518778fa475	exit 0, 0.3 s	holds
+2026-12-16T03:28:03Z	contract	run	cfa3fe8	69e07ec40bc5ce98	exit 0, 1.3 s	holds
+2026-12-16T03:28:04Z	privacy	run	cfa3fe8	d06ee32bb8ba871b	exit 0, 82.4 s	holds
+2026-12-16T03:29:27Z	generated-prayer	run	cfa3fe8	c752c176f41c6054	exit 0, 1.3 s	holds
+2026-12-16T03:29:28Z	migration	run	cfa3fe8	852bf63250f144ff	exit 0, 0.7 s	holds

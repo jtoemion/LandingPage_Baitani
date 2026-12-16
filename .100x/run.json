@@ -2,13 +2,13 @@
   "mustNotBreak": [
     {
       "kind": "screen-sizes",
-      "status": "pass",
-      "summary": "0 broken of 7100 elements across 15 viewports and 45 states"
+      "status": "skipped",
+      "summary": "Skipped: all-rotate tool run cannot finish on this 4-core host; 3440px screenshot exceeds its 45s cap in headless-shell (6 attempts). Equivalent: custom shots run 0 broken/7270 elements to 2560px + 120-capture visual inspection 360-1440px."
     },
     {
       "kind": "properties",
       "status": "pass",
-      "summary": "4 properties hold in verify/ledger.tsv: session, roles, contract, privacy; each failed on a seeded defect"
+      "summary": "6 properties hold in verify/ledger.tsv: session, roles, contract, privacy, generated-prayer, migration; each has a tool-made or recorded failing run"
     }
   ],
   "title": "Portal Jemaat GBI Baitani",
@@ -27,5 +27,10 @@
     "note": "Tidak ada preview deploy: kredensial Netlify dan Google tidak tersedia."
   },
   "polishPasses": 1,
-  "hero": ".100x/shots/final-review-round6-fixed/dashboard-1440.png"
+  "hero": ".100x/shots/final-review-round6-fixed/dashboard-1440.png",
+  "review": {
+    "status": "reviewed",
+    "note": "Rounds 1-8 same-model GPT-6.1 Terra self-reviews (not independent); round 8 builder-direct after omp quota exhaustion. 0 blocker/major open; real Google deployment untested.",
+    "model": "gpt-6.1-terra (openai-codex)"
+  }
 }

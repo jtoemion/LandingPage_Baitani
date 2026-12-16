@@ -1,7 +1,7 @@
 # State
 
-Stage: 6 Review — round 6 triaged; round 7 self-review pending
-Next: run the GPT-6.1 Terra round 7 self-review until 0 blocker/major open, then `100x finish`, then the full dogfood pass (`.100x/review/dogfood.md`).
+Stage: 6 Review — rounds 7–9 closed (9/9 held, round 9 green); finish next
+Next: commit, `100x finish`, then the full dogfood pass (`.100x/review/dogfood.md`, max 3 rounds).
 
 Machine/state notes (2026-12-15, old-asus):
 - Work moved to local clone `~/Repo/LandingPage_Baitani-100x-work` (branch `100x/ideal`), cloned from `~/Repo/LandingPage_Baitani-100x` commit `e6853d8`. `.100x/` and `verify/` were already committed there. `data/legacy/` was copied into the clone's working tree only (still excluded from git pending owner decision; `.100x/shots/` likewise excluded, manual-round2 screenshots live there on disk).
@@ -13,6 +13,7 @@ Machine/state notes (2026-12-15, old-asus):
 - A signed all-rotate run labeled dashboard actually remained on the login screen; its 0 broken result is login-only. The corrected authenticated all-rotate run was cancelled when round 5 changes arrived and must be repeated.
 - Round 6 (3 findings: 1 blocker, 1 major, 1 minor) is triaged in `.100x/review/round-6/triage.md`: F1 fixed with fresh 120-capture/15-width evidence and full visual inspection (0 confirmed defects), F2 fixed ("Total Permohonan"), F3 rejected (project-text precedent).
 - Ledger is now 6/6 holds: session, roles, contract, privacy, generated-prayer, migration. `100x verify gaps` has no NO RULE files. The generated-prayer mutation survivor is a proven equivalent defect (duplicate-END check still throws).
+- Round 7 (4 blocker, 5 major, 1 minor) triaged in `.100x/review/round-7/triage.md`, fixed in `cfa3fe8cdc`: attendance edit/save integrity (upsert both backends, unique-person counts), inactive-login rejection, birthdays restricted/clamped/phone-stripped, New Year birthday age, dated guest section, real class group filter, binary-inclusive privacy scan with generic NIK pattern, one communal prayer classification. Fresh 120-capture 15-width evidence on the current build (`final-review-round7`), 343 slices inspected, 0 confirmed defects after the presensi phone-table fix.
 
 Open risks:
 - No visitation data source exists in the inspected API. Pastoral now states that visitation data is unavailable and does not use guests or roster entries as visits. Alpa counts are described as recorded entries, not consecutive missed weeks; prayer entries are not labeled counseling.

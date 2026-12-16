@@ -236,14 +236,19 @@ export default function PortalPresensiPage() {
   }, [presensiRows, editedStatus, reload, showToast]);
 
   const handleSetAllPresent = useCallback(() => {
-    // Update all visible roster to Hadir
-    // This is a UI-only change until saved
+    // Apply Hadir to the selected class roster as pending edits (saved on Simpan).
+    setEditedStatus(prev => {
+      const next = { ...prev };
+      for (const pupil of roster) next[pupil.jemaatId] = 'Hadir';
+      return next;
+    });
     showToast('Semua diatur ke Hadir — klik Simpan untuk mengirim ke server');
-  }, [showToast]);
+  }, [roster, showToast]);
 
   const handleResetAttendance = useCallback(() => {
-    showToast('Direset ke status server — klik Simpan untuk mengirim ke server');
+    setEditedStatus({});
     reload();
+    showToast('Direset ke status server — klik Simpan untuk mengirim ke server');
   }, [showToast, reload]);
 
   const handleStatusChange = useCallback((id: string, newStatus: AttendanceStatus) => {

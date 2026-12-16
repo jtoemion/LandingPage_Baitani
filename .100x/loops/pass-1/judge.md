@@ -1,3 +1,5 @@
+Judged by: looking, running
+
 # Pass 1 — portal structure judge
 
 **Method:** Same-model GPT-6.1 Terra self-review, **not an independent review**. I inspected the running synthetic portal with Gembala, Guru and Jemaat sessions; walked the dashboard, census, attendance, prayer, pastoral, roster and member prayer screens; exercised a roster action and a keyboard Tab; and viewed representative individual captures as well as the supplied contact sheet and evidence notes. This is not an exhaustive authorization, interaction or responsive audit.
@@ -43,3 +45,6 @@
 ## Verdict
 
 **Not ready to ship as reviewed:** three major findings and two minor findings; no blocker confirmed in the exercised paths. This verdict is a same-model self-review, not independent approval.
+
+Drifting: no
+Better: yes

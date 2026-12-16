@@ -104,12 +104,91 @@
         "minor": 1,
         "nit": 0
       }
+    },
+    {
+      "slot": 6,
+      "lens": "product",
+      "briefedAt": "2026-12-15T19:46:26.366Z",
+      "briefHead": "dc534210519a3ce52c6f8d33c3752fdd6abda11a",
+      "closedAt": "2026-12-16T03:11:39.723Z",
+      "findingsHash": "16394e2a07c6ab669207820f6a2307555b2a0a6b",
+      "ready": false,
+      "counts": {
+        "flags": 4,
+        "accepted": 4,
+        "rejected": 0,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 1,
+        "major": 0,
+        "minor": 3,
+        "nit": 0
+      }
+    },
+    {
+      "slot": 7,
+      "lens": "product",
+      "briefedAt": "2026-12-16T03:14:33.523Z",
+      "briefHead": "cfa3fe8cdc239e91421d308bdaf4d01aef23d7a6",
+      "closedAt": "2026-12-16T03:14:52.335Z",
+      "findingsHash": "5029679673805a1b81d5cd87ed57030e5a55c0b6",
+      "ready": false,
+      "counts": {
+        "flags": 10,
+        "accepted": 10,
+        "rejected": 0,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 4,
+        "major": 5,
+        "minor": 1,
+        "nit": 0
+      }
+    },
+    {
+      "slot": 8,
+      "lens": "ship",
+      "briefedAt": "2026-12-16T03:14:59.036Z",
+      "briefHead": "cfa3fe8cdc239e91421d308bdaf4d01aef23d7a6",
+      "closedAt": "2026-12-16T03:15:15.728Z",
+      "findingsHash": "16394e2a07c6ab669207820f6a2307555b2a0a6b",
+      "ready": false,
+      "counts": {
+        "flags": 4,
+        "accepted": 4,
+        "rejected": 0,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 1,
+        "major": 0,
+        "minor": 3,
+        "nit": 0
+      }
+    },
+    {
+      "slot": 9,
+      "lens": "ship",
+      "briefedAt": "2026-12-16T03:26:01.118Z",
+      "briefHead": "cfa3fe8cdc239e91421d308bdaf4d01aef23d7a6",
+      "closedAt": "2026-12-16T03:26:29.111Z",
+      "findingsHash": "443b8b3a29813016de2e1bd08ae6ca7768ddf22a",
+      "ready": true,
+      "counts": {
+        "flags": 0,
+        "accepted": 0,
+        "rejected": 0,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 0,
+        "nit": 0
+      }
     }
   ],
-  "current": {
-    "slot": 6,
-    "lens": "ship",
-    "total": 6,
-    "head": "dc534210519a3ce52c6f8d33c3752fdd6abda11a"
-  }
+  "current": null
 }
