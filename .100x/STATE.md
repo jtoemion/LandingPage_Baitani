@@ -1,7 +1,7 @@
 # State
 
-Stage: 6 Review — round 5 triaged; round 6 self-review pending
-Next: run the GPT-6.1 Terra round 6 self-review, fix its findings, then refresh responsive evidence and resolve the remaining 100x finish gates. Run dogfood only after finish, as requested.
+Stage: 6 Review — round 6 triaged; round 7 self-review pending
+Next: run the GPT-6.1 Terra round 7 self-review until 0 blocker/major open, then `100x finish`, then the full dogfood pass (`.100x/review/dogfood.md`).
 
 Machine/state notes (2026-12-15, old-asus):
 - Work moved to local clone `~/Repo/LandingPage_Baitani-100x-work` (branch `100x/ideal`), cloned from `~/Repo/LandingPage_Baitani-100x` commit `e6853d8`. `.100x/` and `verify/` were already committed there. `data/legacy/` was copied into the clone's working tree only (still excluded from git pending owner decision; `.100x/shots/` likewise excluded, manual-round2 screenshots live there on disk).
@@ -11,6 +11,8 @@ Machine/state notes (2026-12-15, old-asus):
 - Round 5 found three blockers, two majors and one minor; all six were accepted. Fixes and observed synthetic runtime outcomes are in `.100x/review/round-5/triage.md` and `.100x/review/round5-runtime.json`. The real Google deployment remains untested.
 - Seven synthetic role/screen combinations were captured at 15 widths and reviewed at full resolution; see `.100x/review/final-evidence/`. These captures predate the round 5 changes and do not cover the new Jemaat prayer page; refresh before claiming current complete visual coverage.
 - A signed all-rotate run labeled dashboard actually remained on the login screen; its 0 broken result is login-only. The corrected authenticated all-rotate run was cancelled when round 5 changes arrived and must be repeated.
+- Round 6 (3 findings: 1 blocker, 1 major, 1 minor) is triaged in `.100x/review/round-6/triage.md`: F1 fixed with fresh 120-capture/15-width evidence and full visual inspection (0 confirmed defects), F2 fixed ("Total Permohonan"), F3 rejected (project-text precedent).
+- Ledger is now 6/6 holds: session, roles, contract, privacy, generated-prayer, migration. `100x verify gaps` has no NO RULE files. The generated-prayer mutation survivor is a proven equivalent defect (duplicate-END check still throws).
 
 Open risks:
 - No visitation data source exists in the inspected API. Pastoral now states that visitation data is unavailable and does not use guests or roster entries as visits. Alpa counts are described as recorded entries, not consecutive missed weeks; prayer entries are not labeled counseling.

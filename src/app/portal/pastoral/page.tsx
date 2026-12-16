@@ -272,7 +272,7 @@ export default function PortalPastoralPage() {
               type="button"
               disabled
               title="Belum tersedia"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#fbf2ea] text-[#807666] border border-[#eae1d9] font-label-md text-xs font-bold opacity-60 cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#fbf2ea] text-[#665d52] border border-[#eae1d9] font-label-md text-xs font-bold cursor-not-allowed"
             >
               <span className="material-symbols-outlined text-[18px]">add_task</span>
               <span>Jadwalkan Lawatan — Belum tersedia</span>
@@ -281,7 +281,7 @@ export default function PortalPastoralPage() {
               type="button"
               disabled
               title="Belum tersedia"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#fbf2ea] text-[#807666] border border-[#eae1d9] font-label-md text-xs font-semibold opacity-60 cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#fbf2ea] text-[#665d52] border border-[#eae1d9] font-label-md text-xs font-semibold cursor-not-allowed"
             >
               <span className="material-symbols-outlined text-[18px]">lock_person</span>
               <span>Catat Konseling Pastoral — Belum tersedia</span>
@@ -290,7 +290,7 @@ export default function PortalPastoralPage() {
               type="button"
               disabled
               title="Belum tersedia"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#fbf2ea] text-[#807666] border border-[#eae1d9] font-label-md text-xs font-semibold opacity-60 cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#fbf2ea] text-[#665d52] border border-[#eae1d9] font-label-md text-xs font-semibold cursor-not-allowed"
             >
               <span className="material-symbols-outlined text-[18px]">send_time_extension</span>
               <span>Kirim Ucapan WA Massal — Belum tersedia</span>

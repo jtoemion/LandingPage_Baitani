@@ -10,5 +10,21 @@
       "status": "pass",
       "summary": "4 properties hold in verify/ledger.tsv: session, roles, contract, privacy; each failed on a seeded defect"
     }
-  ]
+  ],
+  "title": "Portal Jemaat GBI Baitani",
+  "pitch": "Portal jemaat dengan sesi per peran dan data melalui Apps Script atau stand-in sintetis lokal.",
+  "verdict": "fine",
+  "verdictWhy": "Mode lokal memakai data sintetis; deployment Google dan Netlify belum dilakukan.",
+  "moment": "Masuk dan lihat data jemaat sesuai peran akun.",
+  "url": "http://localhost:3100/portal/login",
+  "runCmd": "npm run dev",
+  "tryFirst": [
+    "Jalankan stand-in dan portal dengan konfigurasi demo di README.",
+    "Masuk dengan akun sintetis dan buka halaman yang diizinkan peran."
+  ],
+  "lineup": "GPT-6.1 Terra membangun dan self-review",
+  "ship": {
+    "note": "Tidak ada preview deploy: kredensial Netlify dan Google tidak tersedia."
+  },
+  "polishPasses": 1
 }

@@ -710,25 +710,25 @@ export default function PortalDoaPage() {
               <button
                 disabled
                 title="Belum tersedia"
-                className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] text-[#807666] font-label-sm text-xs font-bold border border-[#eae1d9] text-left flex items-center gap-2 opacity-60 cursor-not-allowed"
+                className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] text-[#665d52] font-label-sm text-xs font-bold border border-[#eae1d9] text-left flex items-center gap-2 cursor-not-allowed"
               >
-                <span className="material-symbols-outlined text-[18px] text-[#807666]">print</span>
+                <span className="material-symbols-outlined text-[18px] text-[#665d52]">print</span>
                 <span>Cetak Buku Doa Mingguan — Belum tersedia</span>
               </button>
               <button
                 disabled
                 title="Belum tersedia"
-                className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] text-[#807666] font-label-sm text-xs font-bold border border-[#eae1d9] text-left flex items-center gap-2 opacity-60 cursor-not-allowed"
+                className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] text-[#665d52] font-label-sm text-xs font-bold border border-[#eae1d9] text-left flex items-center gap-2 cursor-not-allowed"
               >
-                <span className="material-symbols-outlined text-[18px] text-[#807666]">download</span>
+                <span className="material-symbols-outlined text-[18px] text-[#665d52]">download</span>
                 <span>Ekspor ke Excel — Belum tersedia</span>
               </button>
               <button
                 disabled
                 title="Belum tersedia"
-                className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] text-[#807666] font-label-sm text-xs font-bold border border-[#eae1d9] text-left flex items-center gap-2 opacity-60 cursor-not-allowed"
+                className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] text-[#665d52] font-label-sm text-xs font-bold border border-[#eae1d9] text-left flex items-center gap-2 cursor-not-allowed"
               >
-                <span className="material-symbols-outlined text-[18px] text-[#807666]">schedule</span>
+                <span className="material-symbols-outlined text-[18px] text-[#665d52]">schedule</span>
                 <span>Jadwal Jam Doa Syafaat — Belum tersedia</span>
               </button>
             </div>

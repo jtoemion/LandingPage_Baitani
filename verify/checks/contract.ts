@@ -1,6 +1,6 @@
 import { spawn, spawnSync, ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const SERVER_HOST = '127.0.0.1';
@@ -406,6 +406,26 @@ async function main() {
     new Function(codeGs);
     const generated = spawnSync(process.execPath, ['scripts/mock-gas/generate-prayer-status.mjs', '--check'], { encoding: 'utf8' });
     check('generated Code.gs prayer contract matches source', generated.status === 0, generated.stderr);
+    // Duplicate generated block must be rejected (mutation survivor: deleting the
+    // duplicate-operand check in generate-prayer-status.mjs passed --check).
+    {
+      const tmp = mkdtempSync('/tmp/baitani-contract-dup-');
+      try {
+        mkdirSync(`${tmp}/scripts/mock-gas`, { recursive: true });
+        mkdirSync(`${tmp}/src/lib/portal`, { recursive: true });
+        mkdirSync(`${tmp}/google-apps-script`, { recursive: true });
+        copyFileSync('scripts/mock-gas/generate-prayer-status.mjs', `${tmp}/scripts/mock-gas/generate-prayer-status.mjs`);
+        copyFileSync('src/lib/portal/prayer-status.json', `${tmp}/src/lib/portal/prayer-status.json`);
+        const blockStart = codeGs.indexOf('// BEGIN GENERATED PRAYER STATUS CONTRACT');
+        const blockEnd = codeGs.indexOf('// END GENERATED PRAYER STATUS CONTRACT', blockStart) + '// END GENERATED PRAYER STATUS CONTRACT'.length;
+        const block = codeGs.slice(blockStart, blockEnd);
+        writeFileSync(`${tmp}/google-apps-script/Code.gs`, codeGs + '\n' + block + '\n');
+        const dup = spawnSync(process.execPath, [`${tmp}/scripts/mock-gas/generate-prayer-status.mjs`, '--check'], { encoding: 'utf8' });
+        check('duplicate generated prayer block rejected', dup.status !== 0 && /exactly one/.test(dup.stderr || dup.stdout || ''), `status=${dup.status} out=${dup.stderr}`);
+      } finally {
+        rmSync(tmp, { recursive: true, force: true });
+      }
+    }
     const rows = [
       ['id', 'status_terjawab', 'kategori_doa'],
       ['legacy', 'Baru', 'Umum'],

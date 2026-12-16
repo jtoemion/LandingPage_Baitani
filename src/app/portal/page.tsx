@@ -451,7 +451,7 @@ export default function PortalDashboardPage() {
       </section>
 
       {/* Metric Grid: 4 Key Indicators */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* Card 1: Presensi Hari Ini */}
         <div className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-sm border border-[#eae1d9] flex flex-col justify-between">
           <div className="flex items-start justify-between">
@@ -545,7 +545,7 @@ export default function PortalDashboardPage() {
           {canReadStatsRole && (
             <div className="mt-4 flex items-baseline gap-2">
               <span className="text-3xl font-bold text-[#1f1b16]">{computedStats.doa.total}</span>
-              <span className="text-lg font-semibold text-[#785600]">Permohonan Aktif</span>
+              <span className="text-lg font-semibold text-[#785600]">Total Permohonan</span>
             </div>
           )}
           {canReadStatsRole && (

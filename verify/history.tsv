@@ -202,3 +202,25 @@ ts	id	event	commit	hash	note	result
 2026-12-15T19:43:14Z	contract	run	7f4bd48	08f0fe274ca20e32	exit 0, 2.9 s	holds
 2026-12-15T19:43:17Z	privacy	run	7f4bd48	2751161576b5c825	exit 0, 22.8 s	holds
 2026-12-15T19:43:41Z	privacy	sync	7f4bd48	2751161576b5c825	Reviewed additional Umum selection; privacy scan passed.	holds
+2026-12-15T19:55:15Z	session	run	dc53421	d371f2694f9abbb0	exit 0, 0.6 s	holds
+2026-12-15T19:55:16Z	roles	run	dc53421	e194868db66983b0	exit 0, 0.6 s	holds
+2026-12-15T19:55:16Z	contract	run	dc53421	08f0fe274ca20e32	exit 0, 4 s	holds
+2026-12-15T19:55:21Z	privacy	run	dc53421	b5079ab09237e51a	exit 0, 30.1 s	holds
+2026-12-15T19:55:52Z	privacy	sync	dc53421	b5079ab09237e51a	Dashboard label changed; privacy check passed.	holds
+2026-12-15T20:05:26Z	session	run	dc53421	d371f2694f9abbb0	exit 0, 0.6 s	holds
+2026-12-15T20:05:27Z	roles	run	dc53421	e194868db66983b0	exit 0, 0.6 s	holds
+2026-12-15T20:05:28Z	contract	run	dc53421	08f0fe274ca20e32	exit 0, 2.9 s	holds
+2026-12-15T20:05:30Z	privacy	run	dc53421	5caae27402b01af9	exit 0, 31.9 s	holds
+2026-12-15T20:06:04Z	privacy	sync	dc53421	5caae27402b01af9	Reviewed responsive class changes; privacy check passed.	holds
+2026-12-15T20:07:40Z	generated-prayer	add	dc53421	c752c176f41c6054	The generated Apps Script prayer status block matches the shared JSON and legacy and canonical cases agree across the mock and Apps Script fixture	unchecked
+2026-12-15T20:07:45Z	generated-prayer	run	dc53421	c752c176f41c6054	exit 0, 10.9 s	holds
+2026-12-15T20:14:02Z	generated-prayer	mutate	dc53421	c752c176f41c6054	killed 1, survived 1, invalid 0. 2 planted of 36 possible, seed 1. Report in verify/mutation/generated-prayer.txt	killed 1 of 2
+2026-12-16T00:54:02Z	migration	add	dc53421	579e236fe8018e9c	Offline migration helpers normalize phone/DOB/PIN hash and a synthetic workbook migrates to deduplicated jemaat+users CSV (Guru section roles, PIN=sha256(ddmmyy)); master builder reads CSV rows and styles the gold header	unchecked
+2026-12-16T00:54:16Z	migration	run	dc53421	579e236fe8018e9c	exit 0, 0.6 s	holds
+2026-12-16T00:54:18Z	contract	run	dc53421	08f0fe274ca20e32	exit 0, 1.4 s	holds
+2026-12-16T00:54:19Z	generated-prayer	run	dc53421	c752c176f41c6054	exit 0, 1.2 s	holds
+2026-12-16T00:54:32Z	generated-prayer	mutate	dc53421	c752c176f41c6054	killed 1, survived 1, invalid 0. 2 planted of 36 possible, seed 1. Report in verify/mutation/generated-prayer.txt	killed 1 of 2
+2026-12-16T00:54:51Z	migration	amend	dc53421	579e236fe8018e9c	was {"property":"Offline migration helpers normalize phone/DOB/PIN hash and a synthetic workbook migrates to deduplicated jemaat+users CSV (Guru section roles, PIN=sha256(ddmmyy)); master builder reads CSV rows and styles the gold header","covers":"scripts/create_master_sheets_excel.py","command":"python3 verify/checks/migration.py","level":"bounded"} evidence: migration.py check exercises both scripts; add recorded only the last --covers	unchecked
+2026-12-16T00:55:04Z	migration	amend	dc53421	852bf63250f144ff	was {"property":"Offline migration helpers normalize phone/DOB/PIN hash and a synthetic workbook migrates to deduplicated jemaat+users CSV (Guru section roles, PIN=sha256(ddmmyy)); master builder reads CSV rows and styles the gold header","covers":"scripts/create_master_sheets_excel.py","command":"python3 verify/checks/migration.py","level":"bounded"} evidence: covers field is comma-separated (as privacy row src,data/legacy)	unchecked
+2026-12-16T00:55:04Z	migration	run	dc53421	852bf63250f144ff	exit 0, 0.5 s	holds
+2026-12-16T00:55:10Z	migration	mutate	dc53421	852bf63250f144ff	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/migration.txt	killed 4 of 4

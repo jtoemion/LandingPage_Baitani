@@ -397,11 +397,11 @@ export default function PortalPresensiPage() {
       <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-[#eae1d9]">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="flex flex-col max-w-2xl">
-            <div className="flex items-center gap-2 mb-2 text-[#785600] font-label-sm text-xs font-bold">
+            <div className="flex flex-wrap items-center gap-2 mb-2 text-[#785600] font-label-sm text-xs font-bold">
               <span className="material-symbols-outlined text-[16px]">how_to_reg</span>
               <span className="tracking-widest uppercase">Presensi Ibadah Minggu</span>
               <span className="inline-block w-1 h-1 rounded-full bg-[#807666]"></span>
-              <span className="text-[#665d52]">{stats.latestDate ? `Tanggal: ${stats.latestDate}` : 'Belum ada data'}</span>
+              <span className="whitespace-nowrap text-[#665d52]">{stats.latestDate ? `Tanggal: ${stats.latestDate}` : 'Belum ada data'}</span>
             </div>
             <h1 className="font-headline-lg text-2xl md:text-3xl text-[#1f1b16] tracking-tight font-bold mb-2">
               Kelola Kehadiran Jemaat per Kelas Kategorial

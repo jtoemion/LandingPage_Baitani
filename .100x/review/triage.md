@@ -1,6 +1,0 @@
-F2 reject. Public portal navigation is deliberately hidden during development, as recorded in `.memory/SESSIONS.md`; changing this is a product launch decision, not necessary for the current undeployed portal.
-F3 accept. Removed duplicate links from `src/app/portal/login/page.tsx` and `src/app/portal/PortalShell.tsx`, and added the missing main-content target to the latter. Browser checks found one link and one target on both login and an authenticated pastoral page.
-
-F1 accept. Replaced the truncated navigation and narrow census table with wrapping navigation and labeled mobile rows; removed nested pastoral list clipping and repaired the guest table. `.100x/review/final-evidence/inspection.md` records per-width self-review of seven authenticated synthetic states at 15 widths. `.100x/review/final-evidence/keyboard.json` records Tab traversal of visible enabled controls; the populated 360px dashboard was separately checked after data loaded. These checks do not cover every dialog, dataset, zoom level or interaction.
-
-Additional data-integrity finding: fixed in `src/app/portal/pastoral/page.tsx`. Without a visitation source the page reports visitation data unavailable, rather than counting visitors or displaying roster entries as visits; Alpa counts are explicitly not described as consecutive. Prayer records are labeled as prayer records, not counseling.
