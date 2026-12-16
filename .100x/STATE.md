@@ -1,7 +1,7 @@
 # State
 
-Stage: 6 Review — rounds 7–9 closed (9/9 held, round 9 green); finish next
-Next: commit, `100x finish`, then the full dogfood pass (`.100x/review/dogfood.md`, max 3 rounds).
+Stage: Done — 100x finish exit 0 (yellow light, verdict fine); dogfood 40/40 pass
+Next: owner deploys to the real Google Sheet/Apps Script and reruns `verify/checks/contract.ts` against it; decide on tracking `data/legacy/` (still out of git, PII).
 
 Machine/state notes (2026-12-15, old-asus):
 - Work moved to local clone `~/Repo/LandingPage_Baitani-100x-work` (branch `100x/ideal`), cloned from `~/Repo/LandingPage_Baitani-100x` commit `e6853d8`. `.100x/` and `verify/` were already committed there. `data/legacy/` was copied into the clone's working tree only (still excluded from git pending owner decision; `.100x/shots/` likewise excluded, manual-round2 screenshots live there on disk).

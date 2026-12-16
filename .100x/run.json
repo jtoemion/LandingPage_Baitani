@@ -31,6 +31,57 @@
   "review": {
     "status": "reviewed",
     "note": "Rounds 1-8 same-model GPT-6.1 Terra self-reviews (not independent); round 8 builder-direct after omp quota exhaustion. 0 blocker/major open; real Google deployment untested.",
-    "model": "gpt-6.1-terra (openai-codex)"
-  }
+    "model": "gpt-6.1-terra (openai-codex)",
+    "flags": 62,
+    "fixed": 59,
+    "rejected": 3,
+    "deferred": 0,
+    "severities": {
+      "blocker": 35,
+      "major": 15,
+      "minor": 12,
+      "nit": 0
+    },
+    "rounds": {
+      "held": 9,
+      "planned": 9,
+      "lenses": [
+        "the code and how it behaves",
+        "the code and how it behaves",
+        "the UI and UX",
+        "the UI and UX",
+        "the UI and UX",
+        "the UI and UX",
+        "the UI and UX",
+        "whether it is ready to ship",
+        "whether it is ready to ship"
+      ],
+      "lastReady": true
+    }
+  },
+  "id": "a48b243328",
+  "path": "/home/juju43x/Repo/LandingPage_Baitani-100x-work",
+  "heroRel": ".100x/hero.png",
+  "startedAt": "2026-12-07T11:43:44Z",
+  "finishedAt": "2026-12-16T03:29:54.317Z",
+  "matrix": {
+    "label": "pass-1",
+    "matrix": "custom",
+    "totals": {
+      "broken": 0,
+      "weak": 19,
+      "info": 0
+    },
+    "viewports": 2,
+    "states": 4,
+    "examined": 578
+  },
+  "asks": {
+    "total": 12,
+    "closed": 12,
+    "dropped": 0
+  },
+  "decisions": 3,
+  "tags": [],
+  "work": null
 }
