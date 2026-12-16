@@ -322,6 +322,47 @@ function handleConfirmRoster(rosterId, status) {
   return { success: true, message: 'Konfirmasi tugas berhasil disimpan: ' + status };
 }
 
+const JEMAAT_CONTENT = {
+  pengumuman: { prefix: 'PGM', fields: ['judul', 'isi', 'tanggal', 'aktif'] },
+  kegiatan: { prefix: 'KGT', fields: ['judul', 'deskripsi', 'tanggal', 'lokasi', 'gambar'] },
+  renungan: { prefix: 'RNG', fields: ['tanggal', 'judul', 'ayat', 'isi'] },
+};
+
+function listJemaatContent(name) {
+  const rows = Array.isArray(seed[name]) ? seed[name] : [];
+  return [...rows].sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+}
+
+function saveJemaatContent(name, data) {
+  const conf = JEMAAT_CONTENT[name];
+  if (!seed[name] || !Array.isArray(seed[name])) seed[name] = [];
+  const rows = seed[name];
+  const tanggal = String(data.tanggal || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) return { success: false, error: 'Tanggal wajib berformat YYYY-MM-DD.' };
+  const record = {};
+  for (const field of conf.fields) {
+    if (field === 'aktif') record[field] = data[field] !== false && data[field] !== 'false';
+    else record[field] = String(data[field] ?? '');
+  }
+  if (data.id) {
+    const idx = rows.findIndex(r => r.id === data.id);
+    if (idx < 0) return { success: false, error: 'Data tidak ditemukan.' };
+    rows[idx] = { ...rows[idx], ...record };
+    return { success: true, id: data.id, updated: true, message: 'Data berhasil diperbarui' };
+  }
+  const id = conf.prefix + '-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+  rows.push({ id, ...record });
+  return { success: true, id, inserted: true, message: 'Data berhasil disimpan' };
+}
+
+function deleteJemaatContent(name, id) {
+  const rows = Array.isArray(seed[name]) ? seed[name] : [];
+  const idx = rows.findIndex(r => String(r.id) === String(id));
+  if (idx < 0) return { success: false, error: 'Data tidak ditemukan.' };
+  rows.splice(idx, 1);
+  return { success: true, deleted: 1, message: 'Data berhasil dihapus' };
+}
+
 const server = http.createServer(async (req, res) => {
   if (!req.url.startsWith('/exec')) {
     res.writeHead(404);
@@ -369,6 +410,15 @@ const server = http.createServer(async (req, res) => {
 
       case 'getSiteContent':
         return jsonResponse(res, { success: true, data: getSiteContent() });
+
+      case 'getPengumuman':
+        return jsonResponse(res, { success: true, data: listJemaatContent('pengumuman') });
+
+      case 'getKegiatan':
+        return jsonResponse(res, { success: true, data: listJemaatContent('kegiatan') });
+
+      case 'getRenungan':
+        return jsonResponse(res, { success: true, data: listJemaatContent('renungan') });
 
       default:
         return jsonResponse(res, { success: false, error: 'Unknown GET action: ' + action }, 400);
@@ -421,6 +471,19 @@ const server = http.createServer(async (req, res) => {
 
         case 'updateSiteContent':
           return jsonResponse(res, handleUpdateSiteContent(data));
+
+        case 'savePengumuman':
+          return jsonResponse(res, saveJemaatContent('pengumuman', data));
+        case 'deletePengumuman':
+          return jsonResponse(res, deleteJemaatContent('pengumuman', data.id));
+        case 'saveKegiatan':
+          return jsonResponse(res, saveJemaatContent('kegiatan', data));
+        case 'deleteKegiatan':
+          return jsonResponse(res, deleteJemaatContent('kegiatan', data.id));
+        case 'saveRenungan':
+          return jsonResponse(res, saveJemaatContent('renungan', data));
+        case 'deleteRenungan':
+          return jsonResponse(res, deleteJemaatContent('renungan', data.id));
 
         default:
           return jsonResponse(res, { success: false, error: 'Unknown POST action: ' + action }, 400);

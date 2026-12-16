@@ -9,7 +9,10 @@ export type ResourceName =
   | 'roster'
   | 'stats'
   | 'birthdays'
-  | 'siteContent';
+  | 'siteContent'
+  | 'pengumuman'
+  | 'kegiatan'
+  | 'renungan';
 
 export type WriteName =
   | 'presensi'
@@ -19,7 +22,10 @@ export type WriteName =
   | 'pin'
   | 'roster'
   | 'doaStatus'
-  | 'siteContent';
+  | 'siteContent'
+  | 'pengumuman'
+  | 'kegiatan'
+  | 'renungan';
 
 export const READ_ROLES: Record<ResourceName, Role[]> = {
   sensus: ['Gembala', 'Sekretariat'],
@@ -31,6 +37,9 @@ export const READ_ROLES: Record<ResourceName, Role[]> = {
   stats: ['Gembala', 'Sekretariat'],
   birthdays: ['Gembala', 'Sekretariat'],
   siteContent: ['Sekretariat'],
+  pengumuman: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
+  kegiatan: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
+  renungan: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
 };
 
 export const WRITE_ROLES: Record<WriteName, Role[]> = {
@@ -42,6 +51,9 @@ export const WRITE_ROLES: Record<WriteName, Role[]> = {
   roster: ['Gembala', 'Sekretariat', 'Guru'],
   doaStatus: ['Gembala', 'Sekretariat'],
   siteContent: ['Sekretariat'],
+  pengumuman: ['Sekretariat'],
+  kegiatan: ['Sekretariat'],
+  renungan: ['Sekretariat'],
 };
 
 export function isRoleAllowed(role: Role, allowedRoles: Role[]): boolean {

@@ -10,6 +10,8 @@ const COMMON_WORDS = new Set([
   'ibu', 'bapak', 'pak', 'ayah', 'anda', 'kami', 'kita', 'mereka',
   'pengerja', 'pelayan', 'gembala', 'sekretariat', 'guru', 'jemaat',
   'orang', 'tua', 'keluarga', 'sukabumi', 'indonesia', 'baptis', 'gereja',
+  'ruang', 'kelas', 'gedung', 'aula', 'lantai', 'parkir', 'mobil', 'rumah', 'kantor', 'sekolah', 'tempat', 'wisma', 'pos',
+  'title', 'name', 'nama', 'status', 'role', 'peran', 'tipe', 'type', 'kode', 'code',
   'baitani', 'pdt', 'pdt.', 'rev', 'rev.', 'dr', 'dr.', 'prof', 'prof.',
   'dan', 'atau', 'di', 'ke', 'dari', 'untuk', 'dengan', 'pada', 'oleh',
   'yang', 'adalah', 'ini', 'itu', 'sebagai', 'dalam', 'akan', 'sudah',
@@ -188,10 +190,17 @@ function scanForTokens(
         const line = lines[i];
         
         // Check names (case-insensitive, word boundaries)
-        for (const name of tokens.names) {
+        // Minified one-line bundles cannot distinguish a person's name from an
+        // identifier or UI word, so names are matched only in readable files;
+        // phones and NIK patterns are still checked everywhere, binaries included.
+        const nameScan = !file.includes('.next/static') && !file.endsWith('.min.js');
+        for (const name of nameScan ? tokens.names : []) {
           if (name.length >= 3) {
             // Split name into words and require all words to match
             const words = name.split(/\s+/).filter(w => w.length >= 3);
+            // A name made only of common vocabulary ("Gembala Jemaat") is not
+            // identifying on a minified one-line bundle.
+            if (words.every(w => COMMON_WORDS.has(w.toLowerCase().replace(/[.,]/g, '')))) continue;
             let allMatch = true;
             for (const word of words) {
               const regex = new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');

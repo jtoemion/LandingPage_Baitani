@@ -543,6 +543,21 @@
       "waktu_konfirmasi": null
     }
   ],
+  "pengumuman": [
+    { "id": "PGM-00000001", "judul": "Ibadah Natal Jemaat", "isi": "Ibadah Natal digelar Minggu ini di Gedung Gereja Baitani. Mari hadir bersama keluarga.", "tanggal": "2026-12-20", "aktif": true },
+    { "id": "PGM-00000002", "judul": "Kelas Katekisasi Baru", "isi": "Pendaftaran kelas katekisasi dibuka di sekretariat sampai akhir bulan.", "tanggal": "2026-12-14", "aktif": true },
+    { "id": "PGM-00000003", "judul": "Arsip: Persekutuan Doa", "isi": "Catatan persekutuan doa bulan lalu (sudah tidak aktif).", "tanggal": "2026-11-20", "aktif": false }
+  ],
+  "kegiatan": [
+    { "id": "KGT-00000001", "judul": "Persekutuan Keluarga", "deskripsi": "Persekutuan keluarga jemaat dengan ibadah singkat dan makan bersama.", "tanggal": "2026-12-18", "lokasi": "Aula Gereja Baitani", "gambar": "" },
+    { "id": "KGT-00000002", "judul": "Youth Gathering", "deskripsi": "Perkumpulan pemuda dan remaja: pujian, firman, dan permainan.", "tanggal": "2026-12-19", "lokasi": "Ruang Pemuda", "gambar": "" },
+    { "id": "KGT-00000003", "judul": "Aksi Diakonia", "deskripsi": "Pembagian bantuan kasih ke warga sekitar gereja.", "tanggal": "2026-12-22", "lokasi": "Sekitar Sukabumi", "gambar": "" }
+  ],
+  "renungan": [
+    { "id": "RNG-00000001", "tanggal": "2026-12-15", "judul": "Berakar dalam Firman", "ayat": "Mazmur 1:3", "isi": "Orang yang merenungkan firman Tuhan seperti pohon di tepi aliran air: berakar, bertumbuh, dan berbuah pada waktunya." },
+    { "id": "RNG-00000002", "tanggal": "2026-12-16", "judul": "Kasih yang Menyatukan", "ayat": "Kolose 3:14", "isi": "Di atas semuanya itu kenakanlah kasih, sebab kasih itu adalah pengikat yang mempersatukan semuanya dalam kesempurnaan." },
+    { "id": "RNG-00000003", "tanggal": "2026-12-17", "judul": "Sukacita dalam Pengharapan", "ayat": "Roma 12:12", "isi": "Bersukacitalah dalam pengharapan, sabarlah dalam kesesakan, dan bertekunlah dalam doa." }
+  ],
   "__demoPins": {
     "081200000001": "123456",
     "081200000002": "123456",

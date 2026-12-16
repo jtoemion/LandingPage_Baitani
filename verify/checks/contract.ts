@@ -152,8 +152,8 @@ async function main() {
     }
 
     // Test 2: every other action 401s without the key
-    const getActions = ['ping', 'getJemaat', 'getPresensi', 'getTamu', 'getPersembahan', 'getPokokDoa', 'getRoster', 'getBirthdays', 'getSummaryStats', 'getSiteContent'];
-    const postActions = ['authLogin', 'updatePin', 'submitPresensi', 'submitTamu', 'submitPersembahan', 'submitDoa', 'confirmRoster', 'updateDoaStatus', 'updateSiteContent'];
+    const getActions = ['ping', 'getJemaat', 'getPresensi', 'getTamu', 'getPersembahan', 'getPokokDoa', 'getRoster', 'getBirthdays', 'getSummaryStats', 'getSiteContent', 'getPengumuman', 'getKegiatan', 'getRenungan'];
+    const postActions = ['authLogin', 'updatePin', 'submitPresensi', 'submitTamu', 'submitPersembahan', 'submitDoa', 'confirmRoster', 'updateDoaStatus', 'updateSiteContent', 'savePengumuman', 'deletePengumuman', 'saveKegiatan', 'deleteKegiatan', 'saveRenungan', 'deleteRenungan'];
     // ping works keyless, so test other GET actions return 401 without key
     const getActionsNoKey = getActions.filter(a => a !== 'ping');
     for (const action of getActionsNoKey) {
@@ -242,6 +242,13 @@ async function main() {
       const { status, body } = await request(`?action=getSiteContent&apiKey=${MOCK_GAS_KEY}`);
       const ok = status === 200 && body.success === true && !!body.data && typeof body.data === 'object' && !Array.isArray(body.data);
       check('getSiteContent returns success keys', ok, `body=${JSON.stringify(body)}`);
+      if (ok) getSuccessCount++;
+    }
+
+    for (const [action, name] of [['getPengumuman', 'pengumuman'], ['getKegiatan', 'kegiatan'], ['getRenungan', 'renungan']] as const) {
+      const { status, body } = await request(`?action=${action}&apiKey=${MOCK_GAS_KEY}`);
+      const ok = status === 200 && body.success === true && Array.isArray(body.data) && (body.data as unknown[]).length > 0;
+      check(`${action} returns success keys with seeded ${name}`, ok, `body=${JSON.stringify(body).slice(0, 160)}`);
       if (ok) getSuccessCount++;
     }
 
@@ -377,6 +384,21 @@ async function main() {
         body: JSON.stringify({ apiKey: MOCK_GAS_KEY, action: 'updateSiteContent', data: { content: null } }),
       });
       check('mock rejects non-object site content', bad.body.success === false);
+    }
+
+    for (const [name, seedValue] of [['pengumuman', { judul: 'Uji', isi: 'Isi uji', tanggal: '2099-01-01', aktif: true }], ['kegiatan', { judul: 'Uji', deskripsi: 'Deskripsi uji', tanggal: '2099-01-01', lokasi: 'Lokasi uji' }], ['renungan', { tanggal: '2099-01-01', judul: 'Uji', ayat: 'Ayat uji', isi: 'Isi uji' }]] as const) {
+      const Action = name.charAt(0).toUpperCase() + name.slice(1);
+      const created = await request('', { method: 'POST', body: JSON.stringify({ apiKey: MOCK_GAS_KEY, action: `save${Action}`, data: seedValue }) });
+      if (created.body.success === true) postSuccessCount++;
+      const id = String(created.body.id ?? '');
+      const updated = await request('', { method: 'POST', body: JSON.stringify({ apiKey: MOCK_GAS_KEY, action: `save${Action}`, data: { ...seedValue, id, judul: 'Uji Edit' } }) });
+      const listed = await request<Array<Record<string, unknown>>>(`?action=get${Action}&apiKey=${MOCK_GAS_KEY}`);
+      const row = (listed.body.data ?? []).find(r => String(r.id) === id);
+      check(`${name} create then edit persists one row`, created.body.success === true && updated.body.success === true && row?.judul === 'Uji Edit', `id=${id} judul=${String(row?.judul)}`);
+      const removed = await request('', { method: 'POST', body: JSON.stringify({ apiKey: MOCK_GAS_KEY, action: `delete${Action}`, data: { id } }) });
+      const afterDelete = await request<Array<Record<string, unknown>>>(`?action=get${Action}&apiKey=${MOCK_GAS_KEY}`);
+      if (removed.body.success === true) postSuccessCount++;
+      check(`${name} delete removes row`, removed.body.success === true && !(afterDelete.body.data ?? []).some(r => String(r.id) === id));
     }
 
     const prayerContract = JSON.parse(readFileSync('src/lib/portal/prayer-status.json', 'utf8')) as {
@@ -561,6 +583,7 @@ async function main() {
         getRange: (row: number, column: number) => ({ setValue: (v: unknown) => { rows[row - 1][column - 1] = v; } }),
         getLastRow: () => rows.length,
         appendRow: (row: unknown[]) => { rows.push([...row]); },
+        deleteRow: (row: number) => { rows.splice(row - 1, 1); },
       });
       const doaRows: FakeRows = [
         ['id', 'tanggal_submit', 'nama_pemohon', 'no_hp', 'kategori_doa', 'isi_doa', 'status_terjawab', 'catatan_pastoral', 'anonymous'],
@@ -582,7 +605,7 @@ async function main() {
         }
         static now() { return new RealDate('2026-12-28T00:00:00').getTime(); }
       }
-      const ctx = runInNewContext(codeGs + '\n;({ handleAuthLogin, fetchPokokDoa, fetchUpcomingBirthdays, handleSubmitPresensi, hashString, fetchSiteContent, handleUpdateSiteContent })', {
+      const ctx = runInNewContext(codeGs + '\n;({ handleAuthLogin, fetchPokokDoa, fetchUpcomingBirthdays, handleSubmitPresensi, hashString, fetchSiteContent, handleUpdateSiteContent, fetchJemaatContent, saveJemaatContent, deleteJemaatContent })', {
         Date: FixedDate,
         Utilities: { getUuid: () => '12345678-abcd', formatDate: (d: Date) => d.toISOString().slice(0, 10), DigestAlgorithm: { SHA_256: 'SHA_256' }, Charset: { UTF_8: 'UTF_8' }, computeDigest: (_alg: string, s: string) => Array.from(createHash('sha256').update(String(s)).digest()) },
         Session: { getScriptTimeZone: () => 'Asia/Jakarta' },
@@ -594,6 +617,9 @@ async function main() {
         hashString: (s: string) => string;
         fetchSiteContent: (ss: unknown) => Record<string, unknown>;
         handleUpdateSiteContent: (ss: unknown, data: { content: unknown }) => { success: boolean };
+        fetchJemaatContent: (ss: unknown, name: string) => Array<Record<string, unknown>>;
+        saveJemaatContent: (ss: unknown, name: string, data: Record<string, unknown>) => { success: boolean; id?: string; updated?: boolean };
+        deleteJemaatContent: (ss: unknown, name: string, id: string) => { success: boolean };
       };
       const pinHash = ctx.hashString('123456');
       const usersRows: FakeRows = [
@@ -606,10 +632,12 @@ async function main() {
         getRange: (row: number, column: number) => { setValue: (v: unknown) => void };
         getLastRow: () => number;
         appendRow: (row: unknown[]) => void;
+        deleteRow: (row: number) => void;
       }
       const siteContentRows: FakeRows = [['key', 'value']];
+      const pengumumanRows: FakeRows = [['id', 'judul', 'isi', 'tanggal', 'aktif'], ['PGM-SEED', 'Seed', 'Isi seed', '2026-12-16', true]];
       const sheets: Record<string, FakeSheet> = {
-        Pokok_Doa: fakeSheet(doaRows), Presensi: fakeSheet(presRows), Jemaat: fakeSheet(jemaatRows), Users: fakeSheet(usersRows), SiteContent: fakeSheet(siteContentRows),
+        Pokok_Doa: fakeSheet(doaRows), Presensi: fakeSheet(presRows), Jemaat: fakeSheet(jemaatRows), Users: fakeSheet(usersRows), SiteContent: fakeSheet(siteContentRows), Pengumuman: fakeSheet(pengumumanRows),
       };
       const ss = { getSheetByName: (n: string) => sheets[n] };
       check('Code.gs rejects inactive account login', ctx.handleAuthLogin(ss, '081200000009', '123456').success === false);
@@ -628,6 +656,16 @@ async function main() {
         firstSave.success && secondSave.success && siteRows.length === 2 && ctx.fetchSiteContent(ss)['hero.title'] === 'Y',
         `rows=${siteRows.length} value=${ctx.fetchSiteContent(ss)['hero.title']}`);
       check('Code.gs rejects non-object site content', ctx.handleUpdateSiteContent(ss, { content: null }).success === false);
+      const created = ctx.saveJemaatContent(ss, 'pengumuman', { judul: 'Baru', isi: 'Isi', tanggal: '2026-12-17', aktif: true });
+      const edited = ctx.saveJemaatContent(ss, 'pengumuman', { id: created.id, judul: 'Edit', isi: 'Isi', tanggal: '2026-12-17', aktif: false });
+      const contentRows = ctx.fetchJemaatContent(ss, 'pengumuman');
+      check('Code.gs content create/edit keeps one row',
+        created.success && edited.success === true && edited.updated === true && pengumumanRows.length === 3 &&
+        contentRows.filter(r => r.id === created.id).length === 1 && contentRows[0]?.judul === 'Edit' && contentRows[0]?.aktif === false,
+        `rows=${pengumumanRows.length}`);
+      const deleted = ctx.deleteJemaatContent(ss, 'pengumuman', String(created.id));
+      check('Code.gs content delete removes row', deleted.success && pengumumanRows.length === 2);
+      check('Code.gs content rejects missing date', ctx.saveJemaatContent(ss, 'pengumuman', { judul: 'X', tanggal: 'nope' }).success === false);
     }
 
     

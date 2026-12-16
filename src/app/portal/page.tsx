@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { usePortalData } from '@/lib/portal/usePortalData';
 import { usePortalAuth } from '@/context/PortalAuthContext';
+import RoleDashboardSections from '@/components/portal/RoleDashboardSections';
 import { Role } from '@/lib/portal/roles';
 import { displayPrayerStatus } from '@/lib/portal/prayer-status';
 
@@ -343,6 +344,7 @@ export default function PortalDashboardPage() {
             </Link>
           </div>
         </section>
+        <RoleDashboardSections role={user?.role} />
       </div>
     );
   }

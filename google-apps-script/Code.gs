@@ -41,7 +41,10 @@ var TAB_NAMES = {
   DOA: 'Pokok_Doa',
   ROSTER: 'Roster_Pelayanan',
   USERS: 'Users',
-  SITECONTENT: 'SiteContent'
+  SITECONTENT: 'SiteContent',
+  PENGUMUMAN: 'Pengumuman',
+  KEGIATAN: 'Kegiatan',
+  RENUNGAN: 'Renungan'
 };
 
 // BEGIN GENERATED PRAYER STATUS CONTRACT
@@ -114,6 +117,15 @@ function doGet(e) {
       case 'getSiteContent':
         return jsonResponse({ success: true, data: fetchSiteContent(ss) });
 
+      case 'getPengumuman':
+        return jsonResponse({ success: true, data: fetchJemaatContent(ss, 'pengumuman') });
+
+      case 'getKegiatan':
+        return jsonResponse({ success: true, data: fetchJemaatContent(ss, 'kegiatan') });
+
+      case 'getRenungan':
+        return jsonResponse({ success: true, data: fetchJemaatContent(ss, 'renungan') });
+
       case 'getSummaryStats':
         return jsonResponse({ success: true, data: fetchSummaryStats(ss) });
 
@@ -176,6 +188,24 @@ function doPost(e) {
 
       case 'updateSiteContent':
         return jsonResponse(handleUpdateSiteContent(ss, data));
+
+      case 'savePengumuman':
+        return jsonResponse(saveJemaatContent(ss, 'pengumuman', data));
+
+      case 'deletePengumuman':
+        return jsonResponse(deleteJemaatContent(ss, 'pengumuman', data.id));
+
+      case 'saveKegiatan':
+        return jsonResponse(saveJemaatContent(ss, 'kegiatan', data));
+
+      case 'deleteKegiatan':
+        return jsonResponse(deleteJemaatContent(ss, 'kegiatan', data.id));
+
+      case 'saveRenungan':
+        return jsonResponse(saveJemaatContent(ss, 'renungan', data));
+
+      case 'deleteRenungan':
+        return jsonResponse(deleteJemaatContent(ss, 'renungan', data.id));
 
       case 'updateDoaStatus':
         return jsonResponse(handleUpdateDoaStatus(ss, data));
@@ -700,6 +730,74 @@ function handleUpdateSiteContent(ss, data) {
     }
   });
   return { success: true, updatedCount: keys.length, message: 'Konten situs berhasil disimpan' };
+}
+
+/**
+ * Konten jemaat: Pengumuman, Kegiatan, Renungan. Satu helper per operasi,
+ * diparametri nama koleksi; skema kolom ada di JEMAAT_CONTENT.
+ */
+var JEMAAT_CONTENT = {
+  pengumuman: { tab: 'Pengumuman', prefix: 'PGM', headers: ['id', 'judul', 'isi', 'tanggal', 'aktif'] },
+  kegiatan: { tab: 'Kegiatan', prefix: 'KGT', headers: ['id', 'judul', 'deskripsi', 'tanggal', 'lokasi', 'gambar'] },
+  renungan: { tab: 'Renungan', prefix: 'RNG', headers: ['id', 'tanggal', 'judul', 'ayat', 'isi'] }
+};
+
+function fetchJemaatContent(ss, name) {
+  var conf = JEMAAT_CONTENT[name];
+  var sheet = ss.getSheetByName(conf.tab);
+  if (!sheet) return [];
+  var rows = getRowsWithHeaders(sheet);
+  return rows.sort(function(a, b) { return String(b.tanggal).localeCompare(String(a.tanggal)); });
+}
+
+function saveJemaatContent(ss, name, data) {
+  var conf = JEMAAT_CONTENT[name];
+  var sheet = ss.getSheetByName(conf.tab);
+  if (!sheet) {
+    sheet = ss.insertSheet(conf.tab);
+    sheet.appendRow(conf.headers);
+  }
+  var tanggal = String(data.tanggal || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) {
+    return { success: false, error: 'Tanggal wajib berformat YYYY-MM-DD.' };
+  }
+  var record = {};
+  conf.headers.forEach(function(field) {
+    if (field === 'id') return;
+    if (field === 'aktif') record[field] = data[field] !== false && data[field] !== 'false';
+    else record[field] = String(data[field] === undefined || data[field] === null ? '' : data[field]);
+  });
+  record.tanggal = tanggal;
+  var rows = getRowsWithHeaders(sheet);
+  if (data.id) {
+    var idx = -1;
+    for (var i = 0; i < rows.length; i++) { if (String(rows[i].id) === String(data.id)) { idx = i; break; } }
+    if (idx < 0) return { success: false, error: 'Data tidak ditemukan.' };
+    var rowNum = idx + 2;
+    conf.headers.forEach(function(field, col) {
+      if (field === 'id') return;
+      sheet.getRange(rowNum, col + 1).setValue(record[field]);
+    });
+    return { success: true, id: data.id, updated: true, message: 'Data berhasil diperbarui' };
+  }
+  var id = conf.prefix + '-' + Utilities.getUuid().substring(0, 8).toUpperCase();
+  var newRow = conf.headers.map(function(field) { return field === 'id' ? id : record[field]; });
+  sheet.appendRow(newRow);
+  return { success: true, id: id, inserted: true, message: 'Data berhasil disimpan' };
+}
+
+function deleteJemaatContent(ss, name, id) {
+  var conf = JEMAAT_CONTENT[name];
+  var sheet = ss.getSheetByName(conf.tab);
+  if (!sheet) return { success: false, error: 'Data tidak ditemukan.' };
+  var rows = getRowsWithHeaders(sheet);
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i].id) === String(id)) {
+      sheet.deleteRow(i + 2);
+      return { success: true, deleted: 1, message: 'Data berhasil dihapus' };
+    }
+  }
+  return { success: false, error: 'Data tidak ditemukan.' };
 }
 
 function normalizePhone(phone) {

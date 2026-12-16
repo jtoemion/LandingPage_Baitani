@@ -66,3 +66,32 @@ POST `updateSiteContent` (GAS + stand-in, bentuk identik)
 
 ## roles.ts (konten)
 `READ_ROLES.siteContent = ['Sekretariat']`, `WRITE_ROLES.siteContent = ['Sekretariat']`.
+
+## Konten jemaat: Pengumuman, Kegiatan, Renungan
+GET `getPengumuman`, `getKegiatan`, `getRenungan`
+```
+balasan data: [ { id, ...field } ]  // diurutkan tanggal terbaru dulu
+```
+- Pengumuman: `judul, isi, tanggal, aktif`; Kegiatan: `judul, deskripsi, tanggal, lokasi, gambar`; Renungan: `tanggal, judul, ayat, isi`.
+- Di Apps Script disimpan di sheet `Pengumuman` / `Kegiatan` / `Renungan` dengan header persis seperti field di atas (plus `id`).
+
+POST `savePengumuman` / `saveKegiatan` / `saveRenungan`
+```
+{ id?, ...field }
+```
+- Tanpa `id` = buat baris baru (`{ success:true, id, inserted:true }`); dengan `id` = perbarui baris itu di tempat (`{ success:true, id, updated:true }`), tidak menambah baris.
+- `tanggal` wajib `YYYY-MM-DD`; field wajib per entitas divalidasi di route (400 bila kosong/salah).
+
+POST `deletePengumuman` / `deleteKegiatan` / `deleteRenungan`
+```
+{ id }
+```
+- `{ success:true, deleted:1 }`, atau `{ success:false, error:'Data tidak ditemukan.' }`.
+
+## Next route `/api/portal/write/{pengumuman,kegiatan,renungan}`
+- POST = simpan (create/update), DELETE `?id=` = hapus; keduanya gated `requireWriteAccess('<nama>')` (Sekretariat saja).
+- Route baca `/api/portal/data/<nama>` gated `requireReadAccess('<nama>')` (semua 4 role). Pengumuman nonaktif hanya dikembalikan ke Sekretariat; role lain menerima pengumuman aktif saja.
+
+## roles.ts (konten jemaat)
+`READ_ROLES.pengumuman|kegiatan|renungan = ['Gembala','Sekretariat','Guru','Jemaat']`;
+`WRITE_ROLES.pengumuman|kegiatan|renungan = ['Sekretariat']`.
