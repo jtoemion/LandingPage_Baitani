@@ -22,7 +22,7 @@
     "Jalankan stand-in dan portal dengan konfigurasi demo di README.",
     "Masuk dengan akun sintetis dan buka halaman yang diizinkan peran."
   ],
-  "lineup": "GPT-6.1 Terra membangun dan self-review",
+  "lineup": "Terra ronde 1-7; Muse Ember ronde 8-9 builder-direct (self-review)",
   "ship": {
     "note": "Tidak ada preview deploy: kredensial Netlify dan Google tidak tersedia."
   },
@@ -30,8 +30,8 @@
   "hero": ".100x/shots/final-review-round6-fixed/dashboard-1440.png",
   "review": {
     "status": "reviewed",
-    "note": "Rounds 1-8 same-model GPT-6.1 Terra self-reviews (not independent); round 8 builder-direct after omp quota exhaustion. 0 blocker/major open; real Google deployment untested.",
-    "model": "gpt-6.1-terra (openai-codex)",
+    "note": "Rounds 1-7: separate omp GPT-6.1 Terra judge processes (same-model self-reviews). Rounds 8-9: builder-direct Muse Ember (kilo/meta/muse-ember-1.1:free) same-model self-review after omp Terra usage-limit exhaustion; attribution corrected per owner direction, verdicts unchanged. 0 blocker/major open; real Google deployment untested.",
+    "model": "gpt-6.1-terra (openai-codex) rounds 1-7; kilo/meta/muse-ember-1.1:free rounds 8-9",
     "flags": 62,
     "fixed": 59,
     "rejected": 3,

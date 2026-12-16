@@ -1,13 +1,16 @@
 # Round 8
 
-I would not ship to production yet, but no blocker or major stands in the documented local scope. This is a same-model GPT-6.1 Terra self-review, **not an independent review**.
+I would not ship to production yet, but no blocker or major stands in the documented local scope. This is a same-model self-review by the active builder model Muse Ember (`kilo/meta/muse-ember-1.1:free`), **not an independent review** and not a GPT-6.1 Terra process (correction of the original attribution; verdict and findings unchanged).
 
-Method note: the separate omp judge process hit the Codex usage limit twice
-(first after writing one finding, then immediately on retry), and `100x helper`
-is not set up (needs owner Cursor login). This round was therefore performed
-directly by the active builder session using the same model, stated plainly
-rather than dressed as a separate judge. Real Google Apps Script/Sheets were
-not exercised; the synthetic stand-in was.
+Method note (corrected): rounds 1–7 were run by separate omp judge processes
+on GPT-6.1 Terra. For round 8 that judge process hit the Codex usage limit
+twice (first after writing one finding, then immediately on retry), and
+`100x helper` was not set up (needs owner Cursor login). At the owner's
+direction, this round was therefore performed builder-direct by the active
+session model Muse Ember (`kilo/meta/muse-ember-1.1:free`) as a same-model
+self-review after the limit, stated plainly rather than dressed as a
+separate Terra judge. Real Google Apps Script/Sheets were not exercised;
+the synthetic stand-in was.
 
 Assumption: localhost:3100 runs the current production build against the
 synthetic stand-in (mock restarted to a clean seed before the checks below).

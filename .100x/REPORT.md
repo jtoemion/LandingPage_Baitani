@@ -18,7 +18,7 @@ Try first:
 - Screen sizes: 0 broken, 19 weak across 2 sizes and 4 states, 578 elements looked at, pictures in .100x/shots/pass-1
 - Must not break: screen sizes skipped (Skipped: all-rotate tool run cannot finish on this 4-core host; 3440px screenshot exceeds its 45s cap in headless-shell (6 attempts). Equivalent: custom shots run 0 broken/7270 elements to 2560px + 120-capture visual inspection 360-1440px)
 - Must not break: properties passed (6 properties hold in verify/ledger.tsv: session, roles, contract, privacy, generated-prayer, migration; each has a tool-made or recorded failing run)
-- Review (gpt-6.1-terra (openai-codex)): 62 flagged, 59 fixed, 3 rejected. Rounds 1-8 same-model GPT-6.1 Terra self-reviews (not independent); round 8 builder-direct after omp quota exhaustion. 0 blocker/major open; real Google deployment untested
+- Review (gpt-6.1-terra (openai-codex) rounds 1-7; kilo/meta/muse-ember-1.1:free rounds 8-9): 62 flagged, 59 fixed, 3 rejected. Rounds 1-7: separate omp GPT-6.1 Terra judge processes (same-model self-reviews). Rounds 8-9: builder-direct Muse Ember (kilo/meta/muse-ember-1.1:free) same-model self-review after omp Terra usage-limit exhaustion; attribution corrected per owner direction, verdicts unchanged. 0 blocker/major open; real Google deployment untested
 - Judge rounds: 9 of 9 done, on the code and how it behaves, the UI and UX and whether it is ready to ship, and the last word was ready to ship
 - Polish passes: 1 of 3
 - Ship: no preview deploy, Tidak ada preview deploy: kredensial Netlify dan Google tidak tersedia

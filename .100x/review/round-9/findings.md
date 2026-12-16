@@ -4,10 +4,12 @@ Ready to ship: yes, within the documented scope of this run.
 
 No findings.
 
-This is a same-model GPT-6.1 Terra self-review, **not an independent
-review** (the separate omp judge process exhausted its Codex usage limit in
-round 8; round 9 was performed directly by the builder session and recorded
-as such in round 8).
+This is a same-model self-review by the active builder model Muse Ember
+(`kilo/meta/muse-ember-1.1:free`), **not an independent review** and not a
+GPT-6.1 Terra process (correction of the original attribution; verdict and
+findings unchanged). Rounds 1–7 were run by separate omp judge processes on
+GPT-6.1 Terra; rounds 8–9 were builder-direct Muse Ember after the omp
+Terra judge exhausted its Codex usage limit in round 8.
 
 Scope note: `.100x/project.md` line 49 puts "deploying to Google or Netlify"
 out of scope for this run — the deliverable is the portal running end to end
