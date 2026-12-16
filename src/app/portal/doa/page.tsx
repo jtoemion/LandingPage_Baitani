@@ -576,7 +576,7 @@ export default function PortalDoaPage() {
         {/* Right Column: Fast Form & Widgets (4 Cols) */}
         <div className="lg:col-span-4 flex flex-col gap-4">
           {/* Fast Submission Form */}
-          <section className="bg-white rounded-2xl p-5 shadow-sm border border-[#eae1d9] sticky top-24">
+          <section className="bg-white rounded-2xl p-5 shadow-sm border border-[#eae1d9]">
             <div className="flex items-center gap-2 mb-4">
               <span className="material-symbols-outlined text-[20px] text-[#785600]">add_circle</span>
               <h3 className="font-headline-md text-lg text-[#1f1b16] font-bold">Ajukan Permohonan Doa</h3>
