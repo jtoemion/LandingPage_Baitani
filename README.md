@@ -60,6 +60,12 @@ Akses Portal Jemaat langsung di `http://localhost:3000/portal/login`. Gunakan kr
 Data di balik akun demo itu sintetis (12 jemaat, 3 kelas). Jangan pernah mengisi
 `scripts/mock-gas/seed.json` dengan data jemaat nyata.
 
+### Konten landing page
+
+Akun **Sekretariat** membuka `/portal/konten` untuk mengubah teks, tautan, dan gambar landing page (hero, marquee, navbar, footer, events, highlights, lokasi/jadwal, persembahan, gembala, identitas, KOI, koneksi, kampus, acara). Gambar bisa berupa URL/path atau unggahan file (disimpan sebagai data URL, maksimal ~512 KB) dengan pratinjau.
+
+Konten tersimpan sebagai override per key di sheet `SiteContent` (`key`, `value` JSON) melalui action `getSiteContent`/`updateSiteContent`; key yang belum pernah diubah memakai nilai awal yang sama dengan tampilan landing saat fitur ini ditambahkan (`src/lib/site-content/registry.ts`). Halaman publik membacanya lewat `/api/site-content` tanpa autentikasi (fallback ke nilai awal bila backend kosong/mati) dan tidak pernah menerima data jemaat.
+
 ### Yang belum dideploy
 
 - Google Spreadsheet (backend database)
