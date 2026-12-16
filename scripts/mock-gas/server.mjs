@@ -73,7 +73,7 @@ function filterPersembahan(tanggal, kelas) {
 
 function filterDoa(isGembala) {
   if (isGembala) return [...seed.doa].reverse();
-  return seed.doa.filter(d => String(d.kategori_doa).toLowerCase() === 'umum').map(d => {
+  return seed.doa.filter(d => String(d.kategori_doa).toLowerCase() !== 'khusus gembala').map(d => {
     const { id, tanggal_submit, kategori_doa, isi_doa, status_terjawab, anonymous } = d;
     const hidden = anonymous !== undefined && anonymous !== false && anonymous !== '';
     return {
@@ -157,6 +157,10 @@ function handleAuthLogin(noWhatsapp, pin) {
     return { success: false, error: 'Nomor WhatsApp belum terdaftar di sistem gereja. Silakan hubungi Sekretariat.' };
   }
 
+  if (user.is_active === false || user.is_active === 0 || String(user.is_active).toLowerCase() === 'false') {
+    return { success: false, error: 'Akun tidak aktif. Hubungi Sekretariat.' };
+  }
+
   const inputHash = sha256(pin);
   if (user.pin_hash !== inputHash && user.pin_hash !== pin) {
     return { success: false, error: 'PIN yang dimasukkan salah.' };
@@ -201,23 +205,36 @@ function handleSubmitPresensi(data) {
   const records = data.records || [];
   const timestamp = new Date().toISOString();
   let insertedCount = 0;
+  let updatedCount = 0;
 
   for (const rec of records) {
-    const id = 'PRS-' + Math.random().toString(36).substring(2, 10).toUpperCase();
-    seed.presensi.push({
-      id,
-      tanggal_ibadah: data.tanggal_ibadah,
-      kelas_kategorial: data.kelas_kategorial,
-      jemaat_id: rec.jemaat_id,
-      nama_jemaat: rec.nama_jemaat,
-      status_kehadiran: rec.status_kehadiran,
-      guru_pencatat: data.guru_pencatat,
-      waktu_submit: timestamp
-    });
-    insertedCount++;
+    const existing = seed.presensi.find(r =>
+      String(r.tanggal_ibadah) === String(data.tanggal_ibadah) &&
+      String(r.kelas_kategorial) === String(data.kelas_kategorial) &&
+      String(r.jemaat_id) === String(rec.jemaat_id));
+    if (existing) {
+      existing.nama_jemaat = rec.nama_jemaat;
+      existing.status_kehadiran = rec.status_kehadiran;
+      existing.guru_pencatat = data.guru_pencatat;
+      existing.waktu_submit = timestamp;
+      updatedCount++;
+    } else {
+      const id = 'PRS-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+      seed.presensi.push({
+        id,
+        tanggal_ibadah: data.tanggal_ibadah,
+        kelas_kategorial: data.kelas_kategorial,
+        jemaat_id: rec.jemaat_id,
+        nama_jemaat: rec.nama_jemaat,
+        status_kehadiran: rec.status_kehadiran,
+        guru_pencatat: data.guru_pencatat,
+        waktu_submit: timestamp
+      });
+      insertedCount++;
+    }
   }
 
-  return { success: true, insertedCount, message: 'Presensi kelas berhasil disimpan' };
+  return { success: true, insertedCount, updatedCount, message: 'Presensi kelas berhasil disimpan' };
 }
 
 function handleSubmitTamu(data) {

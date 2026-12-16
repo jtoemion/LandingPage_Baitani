@@ -240,9 +240,9 @@ function fetchPokokDoa(ss, isGembala) {
   if (!sheet) return [];
   var rows = getRowsWithHeaders(sheet);
   if (isGembala) return rows.reverse();
-  // Jemaat umum hanya melihat doa berkategori 'Umum'
+  // Pembaca komunal melihat semua kategori kecuali 'Khusus Gembala' (kontrak: CONTRACT.md).
   return rows.filter(function(r) {
-    return String(r.kategori_doa).toLowerCase() === 'umum';
+    return String(r.kategori_doa).toLowerCase() !== 'khusus gembala';
   }).map(function(r) {
     // Return only fields intended for communal readers, never pastoral notes.
     var hidden = r.anonymous !== undefined && r.anonymous !== '' && r.anonymous !== false;
@@ -291,17 +291,19 @@ function fetchUpcomingBirthdays(ss, daysAhead) {
     var diffTime = bThisYearForComparison.getTime() - today.getTime();
     var diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
+    var upcomingYear = today.getFullYear();
     if (diffDays < 0) {
       // Birthday already passed this year → use next year
-      bThisYearStr = today.getFullYear() + 1 + '-' + ('0' + bMonth).slice(-2) + '-' + ('0' + bDay).slice(-2);
-      var bNextYear = new Date(today.getFullYear() + 1, bDate.getMonth(), bDate.getDate());
+      upcomingYear++;
+      bThisYearStr = upcomingYear + '-' + ('0' + bMonth).slice(-2) + '-' + ('0' + bDay).slice(-2);
+      var bNextYear = new Date(upcomingYear, bDate.getMonth(), bDate.getDate());
       diffTime = bNextYear.getTime() - today.getTime();
       diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     }
 
     if (diffDays >= 0 && diffDays <= daysAhead) {
       // Calculate age at the upcoming birthday
-      var ageAtBirthday = (today.getFullYear() + (diffDays < 0 ? 1 : 0)) - bDate.getFullYear();
+      var ageAtBirthday = upcomingYear - bDate.getFullYear();
       results.push({
         nama_lengkap: j.nama_lengkap,
         kelas_kategorial: j.kelas_kategorial,
@@ -354,6 +356,10 @@ function handleAuthLogin(ss, noWhatsapp, pin) {
     return { success: false, error: 'Akun belum diaktifkan. Hubungi Sekretariat.' };
   }
 
+  if (user.is_active === false || user.is_active === 0 || String(user.is_active).toLowerCase() === 'false') {
+    return { success: false, error: 'Akun tidak aktif. Hubungi Sekretariat.' };
+  }
+
   // Verifikasi PIN (bandingkan hash atau plaintext jika fallback)
   var inputHash = hashString(pin);
   if (user.pin_hash !== inputHash && user.pin_hash !== pin) {
@@ -398,32 +404,50 @@ function handleUpdatePin(ss, noWhatsapp, oldPin, newPin) {
 
 function handleSubmitPresensi(ss, data) {
   // data: { tanggal_ibadah, kelas_kategorial, guru_pencatat, records: [ { jemaat_id, nama_jemaat, status_kehadiran } ] }
+  // Upsert per (tanggal_ibadah, kelas_kategorial, jemaat_id): re-saving a class updates rows, never duplicates.
   var sheet = ss.getSheetByName(TAB_NAMES.PRESENSI);
   if (!sheet) return { success: false, error: 'Presensi sheet not found' };
 
   var records = data.records || [];
   var timestamp = new Date().toISOString();
+  var existing = getRowsWithHeaders(sheet);
   var rowsToAppend = [];
+  var updatedCount = 0;
 
   records.forEach(function(rec) {
-    var id = 'PRS-' + Utilities.getUuid().substring(0, 8);
-    rowsToAppend.push([
-      id,
-      data.tanggal_ibadah,
-      data.kelas_kategorial,
-      rec.jemaat_id,
-      rec.nama_jemaat,
-      rec.status_kehadiran,
-      data.guru_pencatat,
-      timestamp
-    ]);
+    var idx = -1;
+    for (var i = 0; i < existing.length; i++) {
+      if (String(existing[i].tanggal_ibadah) === String(data.tanggal_ibadah) &&
+          String(existing[i].kelas_kategorial) === String(data.kelas_kategorial) &&
+          String(existing[i].jemaat_id) === String(rec.jemaat_id)) { idx = i; break; }
+    }
+    if (idx >= 0) {
+      var rowNum = idx + 2; // +1 header, +1 for 1-based sheet rows
+      sheet.getRange(rowNum, 5).setValue(rec.nama_jemaat);
+      sheet.getRange(rowNum, 6).setValue(rec.status_kehadiran);
+      sheet.getRange(rowNum, 7).setValue(data.guru_pencatat);
+      sheet.getRange(rowNum, 8).setValue(timestamp);
+      updatedCount++;
+    } else {
+      var id = 'PRS-' + Utilities.getUuid().substring(0, 8);
+      rowsToAppend.push([
+        id,
+        data.tanggal_ibadah,
+        data.kelas_kategorial,
+        rec.jemaat_id,
+        rec.nama_jemaat,
+        rec.status_kehadiran,
+        data.guru_pencatat,
+        timestamp
+      ]);
+    }
   });
 
   if (rowsToAppend.length > 0) {
     sheet.getRange(sheet.getLastRow() + 1, 1, rowsToAppend.length, rowsToAppend[0].length).setValues(rowsToAppend);
   }
 
-  return { success: true, insertedCount: rowsToAppend.length, message: 'Presensi kelas berhasil disimpan' };
+  return { success: true, insertedCount: rowsToAppend.length, updatedCount: updatedCount, message: 'Presensi kelas berhasil disimpan' };
 }
 
 function handleSubmitTamu(ss, data) {

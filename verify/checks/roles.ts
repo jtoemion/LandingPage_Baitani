@@ -25,7 +25,7 @@ const expectedReadRoles: Record<ResourceName, Role[]> = {
   doa: ['Gembala'],
   roster: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
   stats: ['Gembala', 'Sekretariat'],
-  birthdays: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
+  birthdays: ['Gembala', 'Sekretariat'],
 };
 
 // Expected write roles from CONTRACT.md
@@ -111,13 +111,13 @@ check('persembahan read = Gembala + Sekretariat + Guru',
   `got ${JSON.stringify(READ_ROLES.persembahan)}`
 );
 
-// roster/birthdays read = all four roles
+// roster read = all four roles; birthdays read = Gembala + Sekretariat only (round 7 F3)
 check('roster read = all four roles',
   JSON.stringify(READ_ROLES.roster) === JSON.stringify(['Gembala', 'Sekretariat', 'Guru', 'Jemaat']),
   `got ${JSON.stringify(READ_ROLES.roster)}`
 );
-check('birthdays read = all four roles',
-  JSON.stringify(READ_ROLES.birthdays) === JSON.stringify(['Gembala', 'Sekretariat', 'Guru', 'Jemaat']),
+check('birthdays read = Gembala + Sekretariat',
+  JSON.stringify(READ_ROLES.birthdays) === JSON.stringify(['Gembala', 'Sekretariat']),
   `got ${JSON.stringify(READ_ROLES.birthdays)}`
 );
 

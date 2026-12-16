@@ -27,7 +27,7 @@ export const READ_ROLES: Record<ResourceName, Role[]> = {
   doa: ['Gembala'],
   roster: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
   stats: ['Gembala', 'Sekretariat'],
-  birthdays: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
+  birthdays: ['Gembala', 'Sekretariat'],
 };
 
 export const WRITE_ROLES: Record<WriteName, Role[]> = {

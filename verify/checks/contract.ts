@@ -2,6 +2,7 @@ import { spawn, spawnSync, ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { createHash } from 'node:crypto';
 
 const SERVER_HOST = '127.0.0.1';
 const MOCK_GAS_KEY = 'local-dev-key';
@@ -503,6 +504,93 @@ async function main() {
       check('Code.gs rejects malformed sheet without appending',
         !script.handleSubmitDoa({ getSheetByName: () => malformed }, { ...input, anonymous: true }).success &&
         malformed.cells.length === 1);
+    }
+
+    // Round 7: presensi upsert (mock), communal classification (mock),
+    // inactive login + birthday age across New Year + Code.gs presensi upsert.
+    {
+      const pres = (status: string) => request('', {
+        method: 'POST',
+        body: JSON.stringify({ apiKey: MOCK_GAS_KEY, action: 'submitPresensi', data: { tanggal_ibadah: '2099-01-03', kelas_kategorial: 'Anak-Anak', guru_pencatat: 'Test', records: [{ jemaat_id: 'JMT-R7', nama_jemaat: 'Round Seven', status_kehadiran: status }] } }),
+      });
+      await pres('Hadir');
+      const second = await pres('Sakit');
+      const all = await request<Array<Record<string, string>>>(`?action=getPresensi&apiKey=${MOCK_GAS_KEY}`);
+      const mine = (all.body.data ?? []).filter(r => String(r.tanggal_ibadah) === '2099-01-03' && String(r.jemaat_id) === 'JMT-R7');
+      check('mock presensi re-save updates instead of duplicating', second.body.success === true && mine.length === 1 && mine[0]?.status_kehadiran === 'Sakit', `rows=${mine.length} status=${mine[0]?.status_kehadiran}`);
+
+      const submitDoa = (kategori_doa: string, isi_doa: string) => request('', {
+        method: 'POST',
+        body: JSON.stringify({ apiKey: MOCK_GAS_KEY, action: 'submitDoa', data: { nama_pemohon: 'Round Seven', no_hp: '0800000001', kategori_doa, isi_doa, anonymous: false } }),
+      });
+      const kes = await submitDoa('Kesehatan & Pemulihan', 'round7 kesehatan');
+      const khs = await submitDoa('Khusus Gembala', 'round7 khusus');
+      const communalNow = await request<Array<Record<string, unknown>>>(`?action=getPokokDoa&apiKey=${MOCK_GAS_KEY}`);
+      const communalIds = (communalNow.body.data ?? []).map(r => r.id);
+      check('mock communal read includes non-Khusus categories, excludes Khusus Gembala',
+        communalIds.includes(kes.body.id) && !communalIds.includes(khs.body.id), `kes=${kes.body.success} khs=${khs.body.success}`);
+
+      type FakeRows = unknown[][];
+      const fakeSheet = (rows: FakeRows) => ({
+        getDataRange: () => ({ getValues: () => rows.map(r => [...r]) }),
+        getRange: (row: number, column: number) => ({ setValue: (v: unknown) => { rows[row - 1][column - 1] = v; } }),
+        getLastRow: () => rows.length,
+      });
+      const doaRows: FakeRows = [
+        ['id', 'tanggal_submit', 'nama_pemohon', 'no_hp', 'kategori_doa', 'isi_doa', 'status_terjawab', 'catatan_pastoral', 'anonymous'],
+        ['D1', '2026-12-01', 'Kes Person', '0801', 'Kesehatan & Pemulihan', 'kes', 'Aktif', 'note', false],
+        ['D2', '2026-12-01', 'Pastor Person', '0802', 'Khusus Gembala', 'khs', 'Aktif', 'note', false],
+      ];
+      const presRows: FakeRows = [
+        ['id', 'tanggal_ibadah', 'kelas_kategorial', 'jemaat_id', 'nama_jemaat', 'status_kehadiran', 'guru_pencatat', 'waktu_submit'],
+        ['PRS-1', '2099-01-03', 'Anak-Anak', 'JMT-R7', 'Round Seven', 'Hadir', 'Test', '2026-01-01'],
+      ];
+      const jemaatRows: FakeRows = [
+        ['id', 'nama_lengkap', 'nama_panggilan', 'tanggal_lahir', 'jenis_kelamin', 'kelas_kategorial', 'no_hp', 'nama_wali', 'hp_wali', 'alamat', 'status_keanggotaan', 'is_baptis', 'catatan_pastoral'],
+        ['J1', 'New Year Baby', 'Baby', '2000-01-02', '', 'Dewasa', '0812', '', '', '', '', '', ''],
+      ];
+      const RealDate = Date;
+      class FixedDate extends RealDate {
+        constructor(...args: never[]) {
+          super(...((args.length ? args : [new RealDate('2026-12-28T00:00:00').getTime()]) as [number]));
+        }
+        static now() { return new RealDate('2026-12-28T00:00:00').getTime(); }
+      }
+      const ctx = runInNewContext(codeGs + '\n;({ handleAuthLogin, fetchPokokDoa, fetchUpcomingBirthdays, handleSubmitPresensi, hashString })', {
+        Date: FixedDate,
+        Utilities: { getUuid: () => '12345678-abcd', formatDate: (d: Date) => d.toISOString().slice(0, 10), DigestAlgorithm: { SHA_256: 'SHA_256' }, Charset: { UTF_8: 'UTF_8' }, computeDigest: (_alg: string, s: string) => Array.from(createHash('sha256').update(String(s)).digest()) },
+        Session: { getScriptTimeZone: () => 'Asia/Jakarta' },
+      }) as {
+        handleAuthLogin: (ss: unknown, wa: string, pin: string) => { success: boolean; error?: string };
+        fetchPokokDoa: (ss: unknown, g: boolean) => Array<Record<string, unknown>>;
+        fetchUpcomingBirthdays: (ss: unknown, days: number) => Array<Record<string, unknown>>;
+        handleSubmitPresensi: (ss: unknown, data: Record<string, unknown>) => { success: boolean; updatedCount?: number };
+        hashString: (s: string) => string;
+      };
+      const pinHash = ctx.hashString('123456');
+      const usersRows: FakeRows = [
+        ['id', 'no_whatsapp', 'pin_hash', 'nama', 'role', 'kelas_asuhan', 'is_active', 'last_login'],
+        ['U1', '081200000009', pinHash, 'Inactive Staff', 'Gembala', '', 'FALSE', ''],
+        ['U2', '081200000010', pinHash, 'Active Staff', 'Guru', '', 'TRUE', ''],
+      ];
+      interface FakeSheet {
+        getDataRange: () => { getValues: () => unknown[][] };
+        getRange: (row: number, column: number) => { setValue: (v: unknown) => void };
+        getLastRow: () => number;
+      }
+      const sheets: Record<string, FakeSheet> = {
+        Pokok_Doa: fakeSheet(doaRows), Presensi: fakeSheet(presRows), Jemaat: fakeSheet(jemaatRows), Users: fakeSheet(usersRows),
+      };
+      const ss = { getSheetByName: (n: string) => sheets[n] };
+      check('Code.gs rejects inactive account login', ctx.handleAuthLogin(ss, '081200000009', '123456').success === false);
+      check('Code.gs accepts active account login', ctx.handleAuthLogin(ss, '081200000010', '123456').success === true);
+      const communal = ctx.fetchPokokDoa(ss, false);
+      check('Code.gs communal read excludes Khusus Gembala only', communal.length === 1 && communal[0]?.id === 'D1', `ids=${communal.map(r => r.id)}`);
+      const bdays = ctx.fetchUpcomingBirthdays(ss, 30);
+      check('Code.gs birthday age across New Year (2000-01-02 at 2026-12-28 turns 27 in 5 days)',
+        bdays.length === 1 && bdays[0]?.ulang_tahun_ke === 27 && bdays[0]?.sisa_hari === 5, JSON.stringify(bdays));
+      const up = ctx.handleSubmitPresensi(ss, { tanggal_ibadah: '2099-01-03', kelas_kategorial: 'Anak-Anak', guru_pencatat: 'Test', records: [{ jemaat_id: 'JMT-R7', nama_jemaat: 'Round Seven', status_kehadiran: 'Izin' }] });
+      check('Code.gs presensi re-save updates in place', up.success && up.updatedCount === 1 && presRows.length === 2 && presRows[1][5] === 'Izin', `rows=${presRows.length} status=${presRows[1][5]}`);
     }
 
     

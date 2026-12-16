@@ -61,10 +61,10 @@ function extractRealPII(): { names: string[]; phones: string[]; niks: string[] }
     if (value.length >= 2) {
       // Phones: Indonesian mobile format
       const digitsOnly = value.replace(/\D/g, '');
-      if (/^08\d{8,}$/.test(digitsOnly)) {
-        phones.add(digitsOnly);
-      } else if (/^\d{16}$/.test(digitsOnly)) {
+      if (/^\d{16}$/.test(digitsOnly)) {
         niks.add(digitsOnly);
+      } else if (/^08\d{8,}$/.test(digitsOnly)) {
+        phones.add(digitsOnly);
       } else if (isValidName(value)) {
         names.add(value);
       }
@@ -78,10 +78,10 @@ function extractRealPII(): { names: string[]; phones: string[]; niks: string[] }
     const value = match[1].trim();
     if (value.length >= 2) {
       const digitsOnly = value.replace(/\D/g, '');
-      if (/^08\d{8,}$/.test(digitsOnly)) {
-        phones.add(digitsOnly);
-      } else if (/^\d{16}$/.test(digitsOnly)) {
+      if (/^\d{16}$/.test(digitsOnly)) {
         niks.add(digitsOnly);
+      } else if (/^08\d{8,}$/.test(digitsOnly)) {
+        phones.add(digitsOnly);
       } else {
         // Remove " (Keluarga)" suffix
         const cleanName = value.replace(/ \(Keluarga\)$/, '');
@@ -164,10 +164,9 @@ function collectFiles(dir: string): string[] {
         files.push(...collectFiles(fullPath));
       }
     } else {
-      const ext = extname(entry.name);
-      if (['.ts', '.tsx', '.js', '.jsx', '.json', '.html', '.css', '.txt', '.md', '.svg'].includes(ext)) {
-        files.push(fullPath);
-      }
+      // Every shipped file is scanned, including binaries (images/fonts/media
+      // under public/ and .next/static): a legacy token embedded in one is a leak.
+      files.push(fullPath);
     }
   }
   
@@ -182,7 +181,7 @@ function scanForTokens(
   
   for (const file of files) {
     try {
-      const content = readFileSync(file, 'utf-8');
+      const content = readFileSync(file, 'latin1');
       const lines = content.split('\n');
       
       for (let i = 0; i < lines.length; i++) {
@@ -238,6 +237,15 @@ function scanForTokens(
             });
           }
         }
+
+        // Generic NIK pattern: legacy data carries no NIK field, so also flag
+        // any standalone 16-digit sequence (not flanked by alphanumerics, which
+        // excludes hex hashes) in shipped files. Token stored masked.
+        for (const m of line.matchAll(/(?<![0-9A-Za-z])\d{16}(?![0-9A-Za-z])/g)) {
+          const digits = m[0];
+          if (digits === '9007199254740991') continue; // Number.MAX_SAFE_INTEGER polyfill constant, not an identifier
+          findings.push({ file, token: `${digits.slice(0, 2)}•••${digits.slice(-2)}`, type: 'nik', line: i + 1, context: '' });
+        }
       }
     } catch {
       // Skip unreadable files
@@ -260,9 +268,10 @@ async function main() {
   const phoneCount = tokens.phones.length;
   const nikCount = tokens.niks.length;
   console.log(`Loaded ${nameCount} names, ${phoneCount} phones, ${nikCount} NIKs from legacy data`);
-  
-  if (nameCount === 0 && phoneCount === 0 && nikCount === 0) {
-    console.error('ERROR: No tokens extracted from legacy data');
+  console.log('Legacy carries no NIK field; generic standalone 16-digit sequences in shipped files are also flagged as NIK-pattern findings.');
+
+  if (nameCount === 0 || phoneCount === 0) {
+    console.error('ERROR: No name/phone tokens extracted from legacy data — scan cannot prove absence');
     process.exit(1);
   }
   
@@ -279,7 +288,7 @@ async function main() {
     console.log(`  ${d}`);
   }
   
-  let allFiles: string[] = [];
+  const allFiles: string[] = [];
   for (const dir of scanDirs) {
     if (existsSync(dir)) {
       allFiles.push(...collectFiles(dir));

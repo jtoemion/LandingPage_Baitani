@@ -52,6 +52,7 @@ range before finalizing. Only open source files when a node genuinely lacks a
 needed detail, and then at the exact file:line the node points to — never
 re-read whole files.
 
-After big code changes, refresh the graph with `graft build` (deterministic,
-no API key, $0).
+After big code changes, coding agents refresh the graph with `graft build`
+(deterministic, no API key, $0). Reviewers: see the Audience note above —
+not asked to run this.
 <!-- graft:end -->

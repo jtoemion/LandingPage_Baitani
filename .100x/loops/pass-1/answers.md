@@ -30,12 +30,13 @@ no longer present.
 Evidence: live Gembala prayer page contains "Ringkasan Semua Permohonan" and
 "Pokok Doa Stream 1 Aktif"; "Pekan Ini" absent.
 
-## F4 [minor] Mobile attendance rows hard to scan — ACCEPTED, PARTIALLY FIXED
-The attendance table now has `min-w-[620px]` inside its existing labelled
-horizontal scroll region (`tabIndex={0}`, role=region), so the name column
-keeps readable width on phones instead of crushing into multi-line wraps.
-Not re-captured at 15 widths in this pass; the main round-7 judge can assess
-the current build. Recorded trade-off from round 6 stands for other screens.
+## F4 [minor] Mobile attendance rows hard to scan — ACCEPTED, FIXED (round 7)
+An interim `min-w-[620px]` table pushed the status controls offscreen on
+phones (found by the round-7 recapture inspection) and was reverted. The
+attendance table is full-width again and the Catatan column is hidden below
+md, so name and status controls stay in the initial view at 360px. Presensi
+was recaptured at all 15 widths on the current build and re-inspected:
+0 layout defects.
 
 ## F5 [minor] "Pdt. Dummy, M.Th." placeholder — ACCEPTED, FIXED
 Stream-2 card now reads "Otoritas Eksklusif: Gembala yang bertugas" — no

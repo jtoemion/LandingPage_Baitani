@@ -46,6 +46,7 @@ interface ClassSummary {
 // Derived pupil attendance for UI
 interface PupilAttendance {
   id: string;
+  jemaatId: string;
   name: string;
   nickname: string;
   age: string;
@@ -124,8 +125,13 @@ export default function PortalPresensiPage() {
 
     // Build class summaries
     return Array.from(grouped.entries()).map(([code, data]) => {
-      const presentCount = data.rows.filter(r => r.status_kehadiran === 'Hadir').length;
-      const uniqueJemaat = new Set(data.rows.map(r => r.jemaat_id)).size;
+      const latestByJemaat = new Map<string, PresensiRow>();
+      for (const r of data.rows) {
+        const prev = latestByJemaat.get(r.jemaat_id);
+        if (!prev || r.waktu_submit > prev.waktu_submit) latestByJemaat.set(r.jemaat_id, r);
+      }
+      const presentCount = [...latestByJemaat.values()].filter(r => r.status_kehadiran === 'Hadir').length;
+      const uniqueJemaat = latestByJemaat.size;
       const targetCount = uniqueJemaat || 1;
       const ratio = targetCount > 0 ? `${Math.min(100, Math.round((presentCount / targetCount) * 100))}%` : '0%';
       
@@ -159,6 +165,7 @@ export default function PortalPresensiPage() {
 
     return Array.from(pupilMap.values()).map(row => ({
       id: row.id,
+      jemaatId: row.jemaat_id,
       name: row.nama_jemaat,
       nickname: row.nama_jemaat, // backend doesn't have nickname
       age: '—', // not in backend
@@ -198,7 +205,7 @@ export default function PortalPresensiPage() {
       const records = rows.map(r => ({
         jemaat_id: r.jemaat_id,
         nama_jemaat: r.nama_jemaat,
-        status_kehadiran: r.status_kehadiran,
+        status_kehadiran: editedStatus[r.jemaat_id] || r.status_kehadiran,
       }));
       
       try {
@@ -226,7 +233,7 @@ export default function PortalPresensiPage() {
     }
     
     reload();
-  }, [presensiRows, reload, showToast]);
+  }, [presensiRows, editedStatus, reload, showToast]);
 
   const handleSetAllPresent = useCallback(() => {
     // Update all visible roster to Hadir
@@ -252,14 +259,21 @@ export default function PortalPresensiPage() {
       if (filterGroup === 'all') return true;
       // Map group filter to class codes (simplified)
       const groupMap: Record<string, string[]> = {
-        sm: ['KAT-01', 'KAT-02', 'KAT-03', 'KAT-04'],
-        youth: ['KAT-05', 'KAT-06'],
-        adult: ['KAT-07', 'KAT-08', 'KAT-09'],
-        senior: ['KAT-10', 'KAT-11'],
+        sm: ['Anak-Anak', 'Asuhan (0-3 Tahun)', 'Indria (4-6 Tahun)', 'Gabungan Pratama (7-9 Tahun)', 'Madya (10-12 Tahun)'],
+        youth: ['Remaja', 'Remaja (16-19 Tahun)', 'Tunas Muda (13-15 Tahun)', 'Pemuda (20-29 Tahun)'],
+        adult: ['Dewasa', 'Dewasa (30-55 Tahun)', 'Dewasa Online (30-55 Tahun)', 'Dewasa on line'],
+        senior: ['Senior 1 (56-67 Tahun)', 'Senior 2 (68+ Tahun)', 'SENIOR 1', 'SENIOR 2'],
       };
       return groupMap[filterGroup]?.includes(c.code) ?? false;
     });
   }, [classCards, filterGroup]);
+
+  // Keep the selected class visible after filtering: fall back to first shown card.
+  useEffect(() => {
+    if (filteredCards.length > 0 && !filteredCards.some(c => c.id === selectedClassId)) {
+      setTimeout(() => setSelectedClassId(filteredCards[0].id), 0);
+    }
+  }, [filteredCards, selectedClassId]);
 
   const filteredRoster = useMemo(() => {
     if (!roster) return [];
@@ -275,17 +289,24 @@ export default function PortalPresensiPage() {
     const latestDate = [...new Set(presensiRows.map(r => r.tanggal_ibadah))].sort().reverse()[0] ?? '';
     const todayRows = presensiRows.filter(r => r.tanggal_ibadah === latestDate);
     const totalTerdaftar = new Set(presensiRows.map(r => r.jemaat_id)).size;
-    const hadir = todayRows.filter(r => r.status_kehadiran === 'Hadir').length;
-    const sakit = todayRows.filter(r => r.status_kehadiran === 'Sakit').length;
-    const izin = todayRows.filter(r => r.status_kehadiran === 'Izin').length;
-    const alpa = todayRows.filter(r => r.status_kehadiran === 'Alpa').length;
+    const latestByJemaat = new Map<string, PresensiRow>();
+    for (const r of todayRows) {
+      const prev = latestByJemaat.get(r.jemaat_id);
+      if (!prev || r.waktu_submit > prev.waktu_submit) latestByJemaat.set(r.jemaat_id, r);
+    }
+    const counted = [...latestByJemaat.values()];
+    const hadir = counted.filter(r => r.status_kehadiran === 'Hadir').length;
+    const sakit = counted.filter(r => r.status_kehadiran === 'Sakit').length;
+    const izin = counted.filter(r => r.status_kehadiran === 'Izin').length;
+    const alpa = counted.filter(r => r.status_kehadiran === 'Alpa').length;
     return { totalTerdaftar, hadir, sakit, izin, alpa, totalKolekte: 0, latestDate };
   }, [presensiRows]);
 
   // Map tamu rows to UI format
   const tamu = useMemo(() => {
     if (!tamuRows) return [];
-    return tamuRows.map(t => ({
+    const latest = [...new Set(tamuRows.map(t => t.tanggal_ibadah))].sort().reverse()[0];
+    return tamuRows.filter(t => t.tanggal_ibadah === latest).map(t => ({
       id: t.id,
       nama: t.nama_tamu,
       usia: '—',
@@ -539,10 +560,10 @@ export default function PortalPresensiPage() {
                 className="px-3 py-1.5 text-xs rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
               >
                 <option value="all">Semua</option>
-                <option value="sm">Sekolah Minggu (KAT-01 sd 04)</option>
-                <option value="youth">Remaja (KAT-05 sd 06)</option>
-                <option value="adult">Dewasa (KAT-07 sd 09)</option>
-                <option value="senior">Lansia (KAT-10 sd 11)</option>
+                <option value="sm">Sekolah Minggu</option>
+                <option value="youth">Remaja dan Pemuda</option>
+                <option value="adult">Dewasa</option>
+                <option value="senior">Lansia</option>
               </select>
               </label>
               <label className="flex items-center gap-2">
@@ -607,14 +628,14 @@ export default function PortalPresensiPage() {
           <span className="text-xs text-[#665d52]">{filteredRoster.length} jemaat</span>
         </div>
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Daftar kehadiran">
-          <table className="w-full min-w-[620px]">
+          <table className="w-full">
             <thead>
               <tr className="bg-[#fbf2ea] text-left text-xs font-semibold text-[#665d52] uppercase tracking-wider">
                 <th className="p-3 w-10">No</th>
                 <th className="p-3">Nama</th>
                 <th className="p-3 hidden sm:table-cell">Kategori</th>
                 <th className="p-3 w-32">Status</th>
-                <th className="p-3 w-32">Catatan</th>
+                <th className="p-3 w-32 hidden md:table-cell">Catatan</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#eae1d9]">
@@ -636,7 +657,7 @@ export default function PortalPresensiPage() {
                     <td className="p-3">
                       <select
                         value={pupil.status}
-                        onChange={(e) => handleStatusChange(pupil.id, e.target.value as AttendanceStatus)}
+                        onChange={(e) => handleStatusChange(pupil.jemaatId, e.target.value as AttendanceStatus)}
                         className="w-full min-w-24 px-2 py-1.5 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-xs focus:outline-none focus:ring-1 focus:ring-[#785600] cursor-pointer"
                       >
                         <option value="Hadir">Hadir</option>
@@ -645,7 +666,7 @@ export default function PortalPresensiPage() {
                         <option value="Alpa">Alpa</option>
                       </select>
                     </td>
-                    <td className="p-3 text-xs text-[#665d52] max-w-xs break-words">{pupil.note}</td>
+                    <td className="p-3 text-xs text-[#665d52] max-w-xs break-words hidden md:table-cell">{pupil.note}</td>
                   </tr>
                 ))
               )}
@@ -660,7 +681,7 @@ export default function PortalPresensiPage() {
           <div className="p-4 md:p-6 border-b border-[#eae1d9] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-[20px] text-[#785600]">person_add</span>
-              <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Tamu Hari Ini</h2>
+              <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Tamu {tamuRows && tamuRows.length > 0 ? [...new Set(tamuRows.map(t => t.tanggal_ibadah))].sort().reverse()[0] : ''}</h2>
             </div>
             <span className="text-xs text-[#665d52]">{tamu.length} tamu</span>
           </div>
