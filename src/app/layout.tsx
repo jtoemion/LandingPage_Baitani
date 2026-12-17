@@ -46,6 +46,11 @@ export default function RootLayout({
   return (
     <html lang="id" data-scroll-behavior="smooth" className={`h-full ${ebGaramond.variable} ${plusJakartaSans.variable}`}>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var orig=Node.prototype.appendChild;Node.prototype.appendChild=function(node){try{if(node&&node.nodeType===1&&node.tagName==='IFRAME'&&(node.id==='nl-badge-frame'||node.id==='nl-hud-frame')){var parent=this;var mount=function(){orig.call(parent,node);};var schedule=function(){setTimeout(mount,2000);};if(document.readyState==='complete'){schedule();}else{window.addEventListener('load',schedule,{once:true});}return node;}}catch(e){}return orig.apply(this,arguments);};})();`,
+          }}
+        />
         <link rel="icon" href="/images/logo/logo-baitani.jpeg" type="image/jpeg" />
         <link rel="shortcut icon" href="/images/logo/logo-baitani.jpeg" />
         <link rel="apple-touch-icon" href="/images/logo/logo-baitani.jpeg" />

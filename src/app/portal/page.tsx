@@ -60,7 +60,7 @@ interface BirthdayItem {
   tanggal_lahir: string;
   ulang_tahun_ke: number;
   sisa_hari: number;
-  no_hp: string;
+  no_hp?: string;
 }
 
 // Computed stats for UI (derived from raw payloads above)
@@ -677,15 +677,17 @@ export default function PortalDashboardPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <a
-                    href={`https://wa.me/${b.no_hp.replace(/\D/g, '').replace(/^0/, '62')}?text=${encodeURIComponent(`Selamat ulang tahun ke-${b.ulang_tahun_ke}, ${b.nama_lengkap}! Tuhan Yesus memberkati.`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2.5 rounded-xl bg-[#fbf2ea] text-[#785600] font-label-sm text-xs font-bold hover:bg-[#f6ece4] border border-[#d2c5b2] transition-all whitespace-nowrap min-h-[44px] min-w-[44px] flex items-center justify-center gap-2"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">chat</span>
-                    <span>WhatsApp</span>
-                  </a>
+                  {b.no_hp ? (
+                    <a
+                      href={`https://wa.me/${b.no_hp.replace(/\D/g, '').replace(/^0/, '62')}?text=${encodeURIComponent(`Selamat ulang tahun ke-${b.ulang_tahun_ke}, ${b.nama_lengkap}! Tuhan Yesus memberkati.`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2.5 rounded-xl bg-[#fbf2ea] text-[#785600] font-label-sm text-xs font-bold hover:bg-[#f6ece4] border border-[#d2c5b2] transition-all whitespace-nowrap min-h-[44px] min-w-[44px] flex items-center justify-center gap-2"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">chat</span>
+                      <span>WhatsApp</span>
+                    </a>
+                  ) : null}
                 </div>
               </div>
             ))
