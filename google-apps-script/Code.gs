@@ -213,6 +213,12 @@ function doPost(e) {
       case 'confirmRoster':
         return jsonResponse(handleConfirmRoster(ss, data.roster_id, data.status_konfirmasi));
 
+      case 'appendJemaat':
+        return jsonResponse(handleAppendJemaat(ss, data));
+
+      case 'repairJemaatText':
+        return jsonResponse(handleRepairJemaatText(ss, data));
+
       default:
         return jsonResponse({ success: false, error: 'Unknown POST action: ' + action }, 400);
     }
@@ -612,6 +618,291 @@ function handleUpdateDoaStatus(ss, data) {
   }
 
   return { success: false, error: 'Jadwal doa tidak ditemukan' };
+}
+
+function handleAppendJemaat(ss, data) {
+  var rows = data.rows || [];
+  var dryRun = data.dryRun === true;
+
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return { success: false, error: 'data.rows harus array non-kosong' };
+  }
+
+  var sheet = ss.getSheetByName(TAB_NAMES.JEMAAT);
+  if (!sheet) {
+    return { success: false, error: 'Sheet Jemaat tidak ditemukan' };
+  }
+
+  // Validasi header 13 kolom kanonik (trim, allow extra trailing blank columns)
+  var rawHeaders = sheet.getDataRange().getValues()[0] || [];
+  var CANONICAL_HEADERS = [
+    'id', 'nama_lengkap', 'nama_panggilan', 'tanggal_lahir', 'jenis_kelamin',
+    'kelas_kategorial', 'no_hp', 'nama_wali', 'hp_wali', 'alamat',
+    'status_keanggotaan', 'is_baptis', 'catatan_pastoral'
+  ];
+  var headers = rawHeaders.map(function(h) { return String(h || '').trim(); });
+  if (headers.length < 13 || headers.slice(0, 13).some(function(h, i) { return h !== CANONICAL_HEADERS[i]; })) {
+    return { success: false, error: 'Header Jemaat tidak valid (harus 13 kolom kanonik)' };
+  }
+
+  // Load existing data untuk dedup
+  var existingData = getRowsWithHeaders(sheet);
+  
+  // Build lookup: normalized name + DOB -> index; track existing DOB presence per name
+  var nameDobMap = {};
+  var nameHasDob = {}; // normName -> boolean (whether any existing row with this name has DOB)
+  existingData.forEach(function(row, idx) {
+    var normName = normalizeName(row.nama_lengkap);
+    var dobKey = dateKey_(row.tanggal_lahir);
+    if (normName && dobKey) {
+      nameDobMap[normName + '|' + dobKey] = idx;
+    }
+    if (normName) {
+      if (dobKey) nameHasDob[normName] = true;
+      else if (nameHasDob[normName] === undefined) nameHasDob[normName] = false;
+    }
+  });
+
+  // Determine max existing JMT ID
+  var maxJmtNum = 0;
+  existingData.forEach(function(row) {
+    var id = String(row.id || '');
+    var match = id.match(/^JMT-(\d+)$/);
+    if (match) {
+      var num = parseInt(match[1], 10);
+      if (num > maxJmtNum) maxJmtNum = num;
+    }
+  });
+
+  var received = rows.length;
+  var wouldAdd = 0;
+  var skipped = 0;
+  var newRows = [];
+
+  rows.forEach(function(incoming) {
+    var nama = String(incoming.nama_lengkap || '').trim();
+    var dobKey = dateKey_(incoming.tanggal_lahir);
+    var normName = normalizeName(nama);
+
+    var isDuplicate = false;
+    if (normName && dobKey) {
+      if (nameDobMap[normName + '|' + dobKey] !== undefined) {
+        isDuplicate = true;
+      }
+    } else if (normName) {
+      // Name-only fallback: match if incoming DOB blank OR existing row with this name has blank DOB
+      if (!dobKey || nameHasDob[normName] === false) {
+        if (nameDobMap[normName] !== undefined || nameHasDob[normName] !== undefined) {
+          isDuplicate = true;
+        }
+      }
+    }
+
+    if (isDuplicate) {
+      skipped++;
+      return;
+    }
+
+    wouldAdd++;
+    maxJmtNum++;
+    var newId = 'JMT-' + String(maxJmtNum).padStart(4, '0');
+
+    // Compute kelas_kategorial from DOB
+    var kelas = '';
+    if (dobKey) {
+      var birthDate = new Date(dobKey);
+      if (!isNaN(birthDate.getTime())) {
+        var age = calculateAge(birthDate, new Date('2026-12-17'));
+        kelas = getKelasFromAge(age);
+      }
+    }
+
+    // is_baptis: prioritize boolean field, fallback to date/name fields
+    var isBaptis = false;
+    var ib = incoming.is_baptis;
+    if (ib === true || ib === 'TRUE' || ib === 'True' || ib === 'true') {
+      isBaptis = true;
+    } else if (incoming.tanggal_baptis) {
+      isBaptis = true;
+    } else if (incoming['Dibaptiskan Oleh']) {
+      isBaptis = true;
+    } else if (incoming.Dibaptiskan_Oleh) {
+      isBaptis = true;
+    }
+
+    var rowValues = [
+      newId,
+      nama,
+      String(incoming.nama_panggilan || '').trim(),
+      dobKey,
+      String(incoming.jenis_kelamin || '').trim(),
+      kelas,
+      String(incoming.no_hp || incoming.handphone || '').trim(),
+      String(incoming.nama_wali || '').trim(),
+      String(incoming.hp_wali || '').trim(),
+      String(incoming.alamat || '').trim(),
+      String(incoming.status_keanggotaan || 'Anggota Tetap').trim(),
+      isBaptis,
+      String(incoming.catatan_pastoral || '').trim()
+    ];
+    newRows.push(rowValues);
+  });
+
+  if (dryRun) {
+    return {
+      success: true,
+      data: {
+        dryRun: true,
+        received: received,
+        wouldAdd: wouldAdd,
+        skipped: skipped
+      }
+    };
+  }
+
+  // Real run: append all new rows in one setValues
+  if (newRows.length > 0) {
+    var startRow = sheet.getLastRow() + 1;
+    var range = sheet.getRange(startRow, 1, newRows.length, 13);
+    // Pre-format text columns (D=tanggal_lahir, G=no_hp, I=hp_wali) to prevent Sheets coercion
+    sheet.getRange(startRow, 4, newRows.length, 1).setNumberFormat('@');
+    sheet.getRange(startRow, 7, newRows.length, 1).setNumberFormat('@');
+    sheet.getRange(startRow, 9, newRows.length, 1).setNumberFormat('@');
+    range.setValues(newRows);
+  }
+
+  var firstId = newRows.length > 0 ? newRows[0][0] : null;
+  var lastId = newRows.length > 0 ? newRows[newRows.length - 1][0] : null;
+
+  return {
+    success: true,
+    data: {
+      added: wouldAdd,
+      skipped: skipped,
+      firstId: firstId,
+      lastId: lastId
+    }
+  };
+}
+
+function handleRepairJemaatText(ss, data) {
+  var rows = data.rows || [];
+
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return { success: false, error: 'data.rows harus array non-kosong' };
+  }
+
+  var sheet = ss.getSheetByName(TAB_NAMES.JEMAAT);
+  if (!sheet) {
+    return { success: false, error: 'Sheet Jemaat tidak ditemukan' };
+  }
+
+  // Validasi header 13 kolom kanonik (same style as append)
+  var rawHeaders = sheet.getDataRange().getValues()[0] || [];
+  var CANONICAL_HEADERS = [
+    'id', 'nama_lengkap', 'nama_panggilan', 'tanggal_lahir', 'jenis_kelamin',
+    'kelas_kategorial', 'no_hp', 'nama_wali', 'hp_wali', 'alamat',
+    'status_keanggotaan', 'is_baptis', 'catatan_pastoral'
+  ];
+  var headers = rawHeaders.map(function(h) { return String(h || '').trim(); });
+  if (headers.length < 13 || headers.slice(0, 13).some(function(h, i) { return h !== CANONICAL_HEADERS[i]; })) {
+    return { success: false, error: 'Header Jemaat tidak valid (harus 13 kolom kanonik)' };
+  }
+
+  // Pre-format text columns (D=4, G=7, I=9) for entire data range
+  var lastRow = sheet.getLastRow();
+  if (lastRow >= 2) {
+    sheet.getRange(2, 4, lastRow - 1, 1).setNumberFormat('@');
+    sheet.getRange(2, 7, lastRow - 1, 1).setNumberFormat('@');
+    sheet.getRange(2, 9, lastRow - 1, 1).setNumberFormat('@');
+  }
+
+  // Build map of existing id -> 1-based sheet row
+  var idToRow = {};
+  var dataValues = sheet.getDataRange().getValues();
+  for (var i = 1; i < dataValues.length; i++) {
+    var id = String(dataValues[i][0] || '').trim();
+    if (id) idToRow[id] = i + 1; // +1 for header, already 0-based
+  }
+
+  var updated = 0;
+  var notFound = [];
+
+  rows.forEach(function(incoming) {
+    var id = String(incoming.id || '').trim();
+    if (!id) {
+      notFound.push(id);
+      return;
+    }
+    var rowNum = idToRow[id];
+    if (!rowNum) {
+      notFound.push(id);
+      return;
+    }
+
+    // Update columns 4 (tanggal_lahir), 7 (no_hp), 9 (hp_wali)
+    var tgl = incoming.tanggal_lahir == null ? '' : String(incoming.tanggal_lahir);
+    var hp = incoming.no_hp == null ? '' : String(incoming.no_hp);
+    var hpWali = incoming.hp_wali == null ? '' : String(incoming.hp_wali);
+
+    sheet.getRange(rowNum, 4).setValue(tgl);
+    sheet.getRange(rowNum, 7).setValue(hp);
+    sheet.getRange(rowNum, 9).setValue(hpWali);
+    updated++;
+  });
+
+  return {
+    success: true,
+    data: {
+      updated: updated,
+      notFound: notFound
+    }
+  };
+}
+
+/** Normalize name: trim, lowercase, strip accents (NFD), collapse non-alnum to space. */
+function normalizeName(name) {
+  if (!name) return '';
+  var s = String(name).trim().toLowerCase();
+  try {
+    // NFD decomposition + strip diacritics (Mn category)
+    s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  } catch (e) {
+    // normalize() may not be available in older GAS runtime
+  }
+  return s.replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/** Normalize date to YYYY-MM-DD key. Handles Date objects and strings. */
+function dateKey_(v) {
+  if (!v) return '';
+  if (v instanceof Date) {
+    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  }
+  return String(v).slice(0, 10);
+}
+
+function calculateAge(birthDate, referenceDate) {
+  var age = referenceDate.getFullYear() - birthDate.getFullYear();
+  var m = referenceDate.getMonth() - birthDate.getMonth();
+  if (m < 0 || (m === 0 && referenceDate.getDate() < birthDate.getDate())) {
+    age--;
+  }
+  return age;
+}
+
+function getKelasFromAge(age) {
+  if (age >= 0 && age <= 3) return 'Asuhan (0-3 Tahun)';
+  if (age >= 4 && age <= 6) return 'Indria (4-6 Tahun)';
+  if (age >= 7 && age <= 9) return 'Gabungan Pratama (7-9 Tahun)';
+  if (age >= 10 && age <= 12) return 'Madya (10-12 Tahun)';
+  if (age >= 13 && age <= 15) return 'Tunas Muda (13-15 Tahun)';
+  if (age >= 16 && age <= 19) return 'Remaja (16-19 Tahun)';
+  if (age >= 20 && age <= 29) return 'Pemuda (20-29 Tahun)';
+  if (age >= 30 && age <= 55) return 'Dewasa (30-55 Tahun)';
+  if (age >= 56 && age <= 67) return 'Senior 1 (56-67 Tahun)';
+  if (age >= 68) return 'Senior 2 (68+ Tahun)';
+  return '';
 }
 
 // ============================================================================
