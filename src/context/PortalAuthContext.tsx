@@ -1,6 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { toLocalWhatsapp } from '@/lib/portal/phone';
 
 export type PortalRole = 'Gembala' | 'Sekretariat' | 'Guru' | 'Jemaat';
 
@@ -13,166 +14,113 @@ export interface PortalAuthUser {
   title?: string;
 }
 
-export interface DemoProfile {
-  key: string;
+export interface FamilyMember {
   id: string;
   nama: string;
   role: PortalRole;
   no_whatsapp: string;
-  kelas_asuhan: string;
-  title: string;
-  pin: string;
+  kelas_asuhan?: string;
+  title?: string;
 }
-
-export const DEMO_PROFILES: DemoProfile[] = [
-  {
-    key: 'kristianto',
-    id: 'USR-0076',
-    nama: 'Pdt. Kristianto, M.Th.',
-    role: 'Gembala',
-    no_whatsapp: '081283164343',
-    kelas_asuhan: 'Dewasa (30-55 Tahun)',
-    title: 'Gembala Sidang',
-    pin: '120572',
-  },
-  {
-    key: 'cheren',
-    id: 'USR-0015',
-    nama: 'Cheren Masria Kristiana',
-    role: 'Guru',
-    no_whatsapp: '082210154946',
-    kelas_asuhan: 'Indria (4-6 Tahun)',
-    title: 'Guru Kelas Indria',
-    pin: '240391',
-  },
-  {
-    key: 'merla',
-    id: 'USR-0006',
-    nama: 'Ibu Merla Saputra',
-    role: 'Jemaat',
-    no_whatsapp: '081214582962',
-    kelas_asuhan: 'Indria (Wali Murid)',
-    title: 'Jemaat & Wali Murid (Axel)',
-    pin: '180986',
-  },
-  {
-    key: 'sekretariat',
-    id: 'USR-0007',
-    nama: 'Sekretariat GBI Baitani',
-    role: 'Sekretariat',
-    no_whatsapp: '081295859490',
-    kelas_asuhan: 'Semua 11 Kelas Kategorial',
-    title: 'Admin Presensi & Sensus',
-    pin: '010195',
-  },
-];
 
 interface PortalAuthContextType {
   user: PortalAuthUser | null;
+  familyMembers: FamilyMember[];
   isLoadingAuth: boolean;
-  login: (phone: string, pin: string) => Promise<{ success: boolean; message?: string }>;
+  login: (phone: string, pin: string) => Promise<{ success: boolean; message?: string; status?: number }>;
   logout: () => void;
-  switchRole: (profileKey: string) => void;
-  demoProfiles: DemoProfile[];
 }
 
 const PortalAuthContext = createContext<PortalAuthContextType | undefined>(undefined);
 
 export function PortalAuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<PortalAuthUser | null>(() => {
-    if (typeof window !== 'undefined') {
+  const [user, setUser] = useState<PortalAuthUser | null>(null);
+  const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+
+  useEffect(() => {
+    const hydrate = async () => {
       try {
-        const saved = localStorage.getItem('gbi_baitani_portal_user');
-        return saved ? JSON.parse(saved) : null;
+        const res = await fetch('/api/portal/session', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
+
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload.success && payload.user) {
+            const { id, nama, role, no_whatsapp, kelas_asuhan, title } = payload.user;
+            setUser({ id, nama, role, no_whatsapp, kelas_asuhan, title });
+            if (payload.familyMembers) {
+              setFamilyMembers(payload.familyMembers);
+            }
+          }
+          // payload.success === false means logged out — stay unauthenticated
+        }
       } catch {
-        return null;
+        // Network error — remain unauthenticated
+      } finally {
+        setIsLoadingAuth(false);
       }
-    }
-    return null;
-  });
-  const [isLoadingAuth] = useState(false);
+    };
+    hydrate();
+  }, []);
 
-  const saveUserSession = (newUser: PortalAuthUser | null) => {
-    setUser(newUser);
-    if (typeof window !== 'undefined') {
-      if (newUser) {
-        localStorage.setItem('gbi_baitani_portal_user', JSON.stringify(newUser));
-      } else {
-        localStorage.removeItem('gbi_baitani_portal_user');
-      }
+  const login = async (phone: string, pin: string): Promise<{ success: boolean; message?: string; status?: number }> => {
+    const cleanPhone = toLocalWhatsapp(phone);
+
+    let res: Response;
+    try {
+      res = await fetch('/api/portal/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ no_whatsapp: cleanPhone, pin }),
+      });
+    } catch {
+      return { success: false, message: 'Terjadi kendala jaringan saat autentikasi.', status: 0 };
     }
+
+    let payload: { success?: boolean; message?: string; user?: PortalAuthUser; familyMembers?: FamilyMember[] } = {};
+    try {
+      payload = await res.json();
+    } catch {
+      return { success: false, message: 'Terjadi kendala jaringan saat autentikasi.', status: res.status };
+    }
+
+    if (!res.ok || !payload.success || !payload.user) {
+      return { success: false, message: payload.message || 'Nomor WhatsApp atau PIN tidak cocok.', status: res.status };
+    }
+
+    const { id, nama, role, no_whatsapp, kelas_asuhan, title } = payload.user;
+    setUser({ id, nama, role, no_whatsapp, kelas_asuhan, title });
+    if (payload.familyMembers) {
+      setFamilyMembers(payload.familyMembers);
+    }
+    return { success: true, status: res.status };
   };
 
-  const login = async (phone: string, pin: string): Promise<{ success: boolean; message?: string }> => {
-    // Normalization
-    const cleanPhone = phone.replace(/\D/g, '');
-    
-    // Check if matches any demo profile
-    const matched = DEMO_PROFILES.find((p) => {
-      const pClean = p.no_whatsapp.replace(/\D/g, '');
-      return (cleanPhone.endsWith(pClean.slice(-8)) || cleanPhone === pClean) && (pin === p.pin || pin === '123456' || pin.length === 6);
-    });
-
-    if (matched) {
-      const newUser: PortalAuthUser = {
-        id: matched.id,
-        nama: matched.nama,
-        role: matched.role,
-        no_whatsapp: matched.no_whatsapp,
-        kelas_asuhan: matched.kelas_asuhan,
-        title: matched.title,
-      };
-      saveUserSession(newUser);
-      return { success: true };
+  const logout = async () => {
+    try {
+      await fetch('/api/portal/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+      });
+    } catch {
+      // Ignore network errors on logout
     }
-
-    // Generic match fallback if valid 6-digit pin and phone
-    if (cleanPhone.length >= 8 && pin.length === 6) {
-      const genericUser: PortalAuthUser = {
-        id: 'USR-TEMP',
-        nama: 'Warga Jemaat Baitani',
-        role: 'Jemaat',
-        no_whatsapp: cleanPhone,
-        kelas_asuhan: 'Dewasa Onsite',
-        title: 'Warga Jemaat',
-      };
-      saveUserSession(genericUser);
-      return { success: true };
-    }
-
-    return { success: false, message: 'Nomor WhatsApp atau PIN tidak terdaftar dalam sensus.' };
-  };
-
-  const logout = () => {
-    saveUserSession(null);
-  };
-
-  const switchRole = (profileKey: string) => {
-    const matched = DEMO_PROFILES.find((p) => p.key === profileKey);
-    if (matched) {
-      const newUser: PortalAuthUser = {
-        id: matched.id,
-        nama: matched.nama,
-        role: matched.role,
-        no_whatsapp: matched.no_whatsapp,
-        kelas_asuhan: matched.kelas_asuhan,
-        title: matched.title,
-      };
-      saveUserSession(newUser);
+    setUser(null);
+    setFamilyMembers([]);
+    // Clean up old localStorage key if it exists (harmless no-op)
+    try {
+      localStorage.removeItem('gbi_baitani_portal_user');
+    } catch {
+      // localStorage unavailable
     }
   };
 
   return (
-    <PortalAuthContext.Provider
-      value={{
-        user,
-        isLoadingAuth,
-        login,
-        logout,
-        switchRole,
-        demoProfiles: DEMO_PROFILES,
-      }}
-    >
+    <PortalAuthContext.Provider value={{ user, familyMembers, isLoadingAuth, login, logout }}>
       {children}
     </PortalAuthContext.Provider>
   );

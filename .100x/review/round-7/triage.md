@@ -1,0 +1,10 @@
+F1 accept. Edits keyed by jemaat_id and sent on save in `src/app/portal/presensi/page.tsx`; both backends upsert per (tanggal, kelas, jemaat_id) in `scripts/mock-gas/server.mjs` and `google-apps-script/Code.gs`; contract cases in `verify/checks/contract.ts` (mock re-save 1 row Sakit, Code.gs updatedCount 1). Commit cfa3fe8cdc.
+F2 accept. Inactive rejection in `scripts/mock-gas/server.mjs` handleAuthLogin and Code.gs handleAuthLogin, fixtures in `verify/checks/contract.ts`; live-session window documented in `README.md`.
+F3 accept. Birthdays restricted in `src/lib/portal/roles.ts` to Gembala+Sekretariat (roles property amended); `src/app/api/portal/data/birthdays/route.ts` clamps days to 90 and strips no_hp for non-Gembala.
+F4 accept. Recaptured 120 screens at 15 widths into `.100x/shots/final-review-round7`, 343 slices inspected, 0 confirmed defects after the presensi phone-table fix (details in round-7/triage.md).
+F5 accept. Age derives from upcoming birthday year in `google-apps-script/Code.gs`; fixed-clock case (2026-12-28, born 2000-01-02, turns 27 in 5 days) in `verify/checks/contract.ts`.
+F6 accept. Guest section filters to latest tanggal_ibadah and headings that date in `src/app/portal/presensi/page.tsx`.
+F7 accept. Group filter maps to real kelas_kategorial values (Anak-Anak/Remaja/Dewasa/Senior labels) in `src/app/portal/presensi/page.tsx`, selection falls back to first visible card.
+F8 accept. `verify/checks/privacy.ts` now scans binaries under public/.next/static and flags generic standalone 16-digit patterns (MAX_SAFE_INTEGER allowlisted), fails on empty name/phone token sets; clean run 206 files exit 0, planted tmp copy detected.
+F9 accept. One classification (!= Khusus Gembala) in `src/app/portal/doa/page.tsx`, `scripts/mock-gas/server.mjs` filterDoa, `google-apps-script/Code.gs` fetchPokokDoa, documented in `README.md`; portal read stays Gembala-only.
+F10 accept. Reviewer scope clarified inline in `AGENTS.md`: Audience note at graft section head plus reviewer note on the graft build line.

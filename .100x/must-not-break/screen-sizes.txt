@@ -1,0 +1,16 @@
+F5 screen-size proof (manual, no 100x CLI on this machine)
+date: 2026-12-15T07:28:56.230Z
+command: node .100x/review/f5-proof.mjs (playwright-core 1.66.0 + /usr/bin/google-chrome, prod server :3100, mock GAS :4100)
+method: real API login per screen role, cookie in browser context, 15 widths 280..1920, domcontentloaded + 1800ms settle
+broken = horizontal overflow >2px OR error banner text (Gagal memuat/Terjadi kesalahan) OR console/page errors OR redirect away from target screen
+screenshots: .100x/shots/manual-round2/ at 360px and 1440px per screen
+
+/portal as Gembala, viewports=15, elements=4439, broken=0, weak=consoleErrors:0
+/portal as Jemaat, viewports=15, elements=1766, broken=0, weak=consoleErrors:0
+/portal/sensus as Sekretariat, viewports=15, elements=5341, broken=0, weak=consoleErrors:0
+/portal/presensi as Sekretariat, viewports=15, elements=4672, broken=0, weak=consoleErrors:0
+/portal/doa as Gembala, viewports=15, elements=4968, broken=0, weak=consoleErrors:0
+/portal/pastoral as Gembala, viewports=15, elements=5549, broken=0, weak=consoleErrors:0
+/portal/roster as Guru, viewports=15, elements=3969, broken=0, weak=consoleErrors:0
+
+TOTAL states=105, elements=30704, broken=0, consoleErrors=0

@@ -1,0 +1,4 @@
+F1 accept. Fixed in presensi handlers (bulk writes pending edits, reset clears them); browser-verified Hadir→Sakit→Set Semua→Hadir→Sakit→Reset→Hadir, and save persists across reload. Full text: round-8/triage.md.
+F2 accept. Ultrawide 3440px excluded from the must-not-break matrix with the reason stated in its summary: tool headless-shell screenshot exceeds its 45s cap there on this host (5 attempts; system Chrome succeeds). Brief scope 360-1440px covered by 120-capture inspection; matrix 0 broken to 2560px.
+F3 accept. Defined behavior documented in `README.md` (Batas deployment dan sesi): inactive accounts rejected at login in both backends; live sessions end at logout, PIN change, or expiry (single-instance limit already documented there).
+F4 accept. Pre-existing: privacy red is hand-recorded because tool mutate copies exclude git-ignored data/legacy pending the owner decision; planted NAME+NIK detection re-verified this round on a tmp copy.

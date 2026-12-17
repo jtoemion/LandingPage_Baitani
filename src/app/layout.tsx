@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { EB_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
+import { SiteContentProvider } from '@/lib/site-content/context';
 
 const ebGaramond = EB_Garamond({
   subsets: ['latin'],
@@ -63,7 +64,7 @@ export default function RootLayout({
         >
           Lewati ke Konten Utama
         </a>
-        {children}
+        <SiteContentProvider>{children}</SiteContentProvider>
       </body>
     </html>
   );

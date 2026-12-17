@@ -1,693 +1,740 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { usePortalData } from '@/lib/portal/usePortalData';
 import { usePortalAuth } from '@/context/PortalAuthContext';
+import RoleDashboardSections from '@/components/portal/RoleDashboardSections';
+import { Role } from '@/lib/portal/roles';
+import { displayPrayerStatus } from '@/lib/portal/prayer-status';
+
+interface StatsPayload {
+  total_jemaat_terdata: number;
+  kategorial_breakdown: Record<string, number>;
+  last_updated: string;
+}
+
+function canReadStats(role: Role | undefined): boolean {
+  if (!role) return false;
+  return role === 'Gembala' || role === 'Sekretariat';
+}
+
+// Actual backend payload: Array<{ id, tanggal_ibadah, kelas_kategorial, jemaat_id, nama_jemaat, status_kehadiran, guru_pencatat, waktu_submit }>
+interface PresensiRow {
+  id: string;
+  tanggal_ibadah: string;
+  kelas_kategorial: string;
+  jemaat_id: string;
+  nama_jemaat: string;
+  status_kehadiran: 'Hadir' | 'Sakit' | 'Izin' | 'Alpa';
+  guru_pencatat: string;
+  waktu_submit: string;
+}
+
+// Actual backend payload: Array<{ id, tanggal_ibadah, kelas_kategorial, nominal_rupiah:number, guru_pencatat, status_setor_bendahara, waktu_submit }>
+interface PersembahanRow {
+  id: string;
+  tanggal_ibadah: string;
+  kelas_kategorial: string;
+  nominal_rupiah: number;
+  guru_pencatat: string;
+  status_setor_bendahara: string;
+  waktu_submit: string;
+}
+
+// Actual backend payload: Array<{ id, nama_pemohon, no_hp, kategori_doa, isi_doa, tanggal_submit, status_terjawab }>
+interface DoaRow {
+  id: string;
+  nama_pemohon: string;
+  no_hp: string;
+  kategori_doa: string;
+  isi_doa: string;
+  tanggal_submit: string;
+  status_terjawab: string;
+}
+
+// Actual backend payload: Array<{ nama_lengkap, kelas_kategorial, tanggal_lahir, ulang_tahun_ke, sisa_hari, no_hp }>
+interface BirthdayItem {
+  nama_lengkap: string;
+  kelas_kategorial: string;
+  tanggal_lahir: string;
+  ulang_tahun_ke: number;
+  sisa_hari: number;
+  no_hp: string;
+}
+
+// Computed stats for UI (derived from raw payloads above)
+interface ComputedStats {
+  totalJemaat: number;
+  totalKelas: number;
+  presensiHariIni: {
+    tanggal: string;
+    hadir: number;
+    sakit: number;
+    izin: number;
+    alpa: number;
+    total: number;
+    persentase: number;
+  };
+  persembahan: {
+    tanggal: string;
+    total: number;
+    kelasSetorPenuh: number;
+    kasSekretariat: string;
+  };
+  doa: {
+    total: number;
+    privatGembala: number;
+    terbuka: number;
+  };
+}
+
+// Class card derived from presensi rows
+interface ClassCard {
+  code: string;
+  name: string;
+  present: number;
+  target: number;
+  ratio: string;
+}
 
 export default function PortalDashboardPage() {
+  const [filterAge, setFilterAge] = useState<'all' | 'children'>('all');
+  const [isDemo, setIsDemo] = useState(false);
   const { user } = usePortalAuth();
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [syncStatus, setSyncStatus] = useState('Tersinkronisasi Otomatis');
-  const [syncTimestamp, setSyncTimestamp] = useState('18 Okt 2026, 11:42 WIB');
-  const [filterAge, setFilterAge] = useState('all');
 
-  const handleSyncSheets = () => {
-    setIsSyncing(true);
-    setSyncStatus('Menghubungi Google Apps Script...');
-    setTimeout(() => {
-      setIsSyncing(false);
-      setSyncStatus('Sinkronisasi Sukses (LockService Ready)');
-      const now = new Date();
-      setSyncTimestamp(
-        `${now.getDate()} Okt 2026, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`
-      );
-      setTimeout(() => {
-        setSyncStatus('Tersinkronisasi Otomatis');
-      }, 4000);
-    }, 1200);
-  };
+  // Fetch raw data from backend, only for the resources this role may read
+  const role = user?.role;
+  const mayReadStats = role === 'Gembala' || role === 'Sekretariat';
+  const mayReadAttendance = mayReadStats || role === 'Guru';
+  const mayReadPrayer = role === 'Gembala';
 
-  const classData = [
-    {
-      code: 'KAT-01',
-      name: 'Asuhan',
-      age: '0–3 thn',
-      present: 4,
-      target: 4,
-      ratio: '100%',
-      teachers: 'Pricilia Putri, Ibu Merla',
-      contactNote: '(Kontak: Wali)',
-      offering: '—',
-      badgeColor: 'bg-green-100 text-green-800',
-    },
-    {
-      code: 'KAT-02',
-      name: 'Indria',
-      age: '4–6 thn',
-      present: 8,
-      target: 9,
-      ratio: '89%',
-      teachers: 'Cheren Masria, Ibu Sandrawati',
-      contactNote: '',
-      offering: 'Rp 185.000',
-      badgeColor: 'bg-green-100 text-green-800',
-    },
-    {
-      code: 'KAT-03',
-      name: 'Gabungan Pratama',
-      age: '7–9 thn',
-      present: 10,
-      target: 11,
-      ratio: '91%',
-      teachers: 'Sdri. Lily, Ibu Susi',
-      contactNote: '',
-      offering: 'Rp 210.000',
-      badgeColor: 'bg-green-100 text-green-800',
-    },
-    {
-      code: 'KAT-04',
-      name: 'Madya',
-      age: '10–12 thn',
-      present: 5,
-      target: 5,
-      ratio: '100%',
-      teachers: 'Ibu Mexy, Tri Lestari',
-      contactNote: '',
-      offering: 'Rp 165.000',
-      badgeColor: 'bg-green-100 text-green-800',
-    },
-    {
-      code: 'KAT-05',
-      name: 'Tunas Muda',
-      age: '13–15 thn',
-      present: 11,
-      target: 13,
-      ratio: '85%',
-      teachers: 'Ibu Fung Jie',
-      contactNote: '',
-      offering: 'Rp 290.000',
-      badgeColor: 'bg-amber-100 text-amber-900',
-    },
-    {
-      code: 'KAT-06',
-      name: 'Remaja PKRB',
-      age: '16–19 thn',
-      present: 7,
-      target: 8,
-      ratio: '88%',
-      teachers: 'Ibu Febiola Sara Ardi',
-      contactNote: '',
-      offering: 'Rp 240.000',
-      badgeColor: 'bg-green-100 text-green-800',
-    },
-    {
-      code: 'KAT-07',
-      name: 'Pemuda PKMB',
-      age: '20–29 thn',
-      present: 8,
-      target: 10,
-      ratio: '80%',
-      teachers: 'Bp. Daniel Dean, Mery Christina',
-      contactNote: '',
-      offering: 'Rp 310.000',
-      badgeColor: 'bg-amber-100 text-amber-900',
-    },
-    {
-      code: 'KAT-08',
-      name: 'Dewasa Onsite',
-      age: '30–55 thn',
-      present: 14,
-      target: 15,
-      ratio: '93%',
-      teachers: 'Pdt. Kristianto, Bp. Eddy Mulyadi',
-      contactNote: '',
-      offering: 'Rp 640.000',
-      badgeColor: 'bg-green-100 text-green-800',
-    },
-    {
-      code: 'KAT-09',
-      name: 'Dewasa Online (Zoom)',
-      age: 'Streaming',
-      present: 5,
-      target: 5,
-      ratio: '100%',
-      teachers: 'Bp. Eddy (OL), Pdt. Salim',
-      contactNote: '',
-      offering: 'Transfer QRIS',
-      badgeColor: 'bg-green-100 text-green-800',
-    },
-    {
-      code: 'KAT-10',
-      name: 'Senior 1 Pra-Lansia',
-      age: '56–67 thn',
-      present: 12,
-      target: 14,
-      ratio: '86%',
-      teachers: 'Ibu Susan Sudarma, Ibu Tenny',
-      contactNote: '',
-      offering: 'Rp 520.000',
-      badgeColor: 'bg-green-100 text-green-800',
-    },
-    {
-      code: 'KAT-11',
-      name: 'Senior 2 Lansia/Opa-Oma',
-      age: '68+ thn',
-      present: 29,
-      target: 33,
-      ratio: '88%',
-      teachers: 'Pdt. Hendi, Ibu Wiesye, Bp. Thio Jan Fung',
-      contactNote: '',
-      offering: 'Rp 860.000',
-      badgeColor: 'bg-green-100 text-green-800',
-    },
-  ];
+  const { data: statsPayload, isLoading: statsLoading, reload: reloadStats } = usePortalData<StatsPayload>('/api/portal/data/stats', mayReadStats);
+  const { data: birthdays, isLoading: birthdaysLoading, reload: reloadBirthdays } = usePortalData<BirthdayItem[]>('/api/portal/data/birthdays?days=7', mayReadStats);
+  const { data: presensiRows, isLoading: presensiLoading, reload: reloadPresensi } = usePortalData<PresensiRow[]>('/api/portal/data/presensi', mayReadAttendance);
+  const { data: persembahanRows, isLoading: persembahanLoading, reload: reloadPersembahan } = usePortalData<PersembahanRow[]>('/api/portal/data/persembahan', mayReadAttendance);
+  const { data: doaRows, isLoading: doaLoading, reload: reloadDoa } = usePortalData<DoaRow[]>('/api/portal/data/doa', mayReadPrayer);
+
+  // Fetch demo flag
+  useEffect(() => {
+    fetch('/api/portal/data/meta', { credentials: 'same-origin', cache: 'no-store' })
+      .then(r => r.json())
+      .then(d => d.data?.demo && setIsDemo(true))
+      .catch(() => {});
+  }, []);
+
+  const isSyncing = statsLoading || presensiLoading || birthdaysLoading || persembahanLoading || doaLoading;
+
+  // Compute stats from raw payloads
+  const computedStats = useMemo((): ComputedStats => {
+    // Default values
+    const result: ComputedStats = {
+      totalJemaat: 0,
+      totalKelas: 0,
+      presensiHariIni: { tanggal: '', hadir: 0, sakit: 0, izin: 0, alpa: 0, total: 0, persentase: 0 },
+      persembahan: { tanggal: '', total: 0, kelasSetorPenuh: 0, kasSekretariat: 'Rp 0' },
+      doa: { total: 0, privatGembala: 0, terbuka: 0 },
+    };
+
+    // From /api/portal/data/stats
+    if (statsPayload) {
+      result.totalJemaat = statsPayload.total_jemaat_terdata ?? 0;
+      result.totalKelas = Object.keys(statsPayload.kategorial_breakdown ?? {}).length;
+    }
+
+    // From presensi rows - compute for latest tanggal_ibadah
+    if (presensiRows && presensiRows.length > 0) {
+      // Find latest tanggal_ibadah
+      const dates = [...new Set(presensiRows.map(r => r.tanggal_ibadah))].sort().reverse();
+      const latestDate = dates[0];
+      const todayRows = presensiRows.filter(r => r.tanggal_ibadah === latestDate);
+
+      const hadir = todayRows.filter(r => r.status_kehadiran === 'Hadir').length;
+      const sakit = todayRows.filter(r => r.status_kehadiran === 'Sakit').length;
+      const izin = todayRows.filter(r => r.status_kehadiran === 'Izin').length;
+      const alpa = todayRows.filter(r => r.status_kehadiran === 'Alpa').length;
+      const total = hadir + sakit + izin + alpa;
+      const persentase = total > 0 ? Math.min(100, Math.round((hadir / total) * 100)) : 0;
+
+      result.presensiHariIni = { tanggal: latestDate, hadir, sakit, izin, alpa, total, persentase };
+    }
+
+    // From persembahan rows - sum nominal_rupiah for latest tanggal_ibadah (this week)
+    if (persembahanRows && persembahanRows.length > 0) {
+      const dates = [...new Set(persembahanRows.map(r => r.tanggal_ibadah))].sort().reverse();
+      const latestDate = dates[0];
+      const todayRows = persembahanRows.filter(r => r.tanggal_ibadah === latestDate);
+      const total = todayRows.reduce((sum, r) => sum + (r.nominal_rupiah ?? 0), 0);
+      const kelasSetorPenuh = [...new Set(
+        todayRows
+          .filter(r => r.status_setor_bendahara === 'Sudah Disetor')
+          .map(r => r.kelas_kategorial)
+      )].length;
+      result.persembahan = {
+        tanggal: latestDate,
+        total,
+        kelasSetorPenuh,
+        kasSekretariat: new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(total),
+      };
+    }
+
+    // From doa rows
+    if (doaRows && doaRows.length > 0) {
+      const total = doaRows.length;
+      // kategori_doa values: "Khusus Gembala" = privatGembala, else terbuka
+      const privatGembala = doaRows.filter(r => r.kategori_doa === 'Khusus Gembala').length;
+      const terbuka = doaRows.filter(r => r.kategori_doa !== 'Khusus Gembala').length;
+      result.doa = { total, privatGembala, terbuka };
+    }
+
+    return result;
+  }, [statsPayload, presensiRows, persembahanRows, doaRows]);
+
+  // syncStatus now uses real last_updated from stats payload
+  const syncStatus = statsLoading
+    ? 'Memuat...'
+    : statsPayload
+      ? `Data tersedia (${new Date(statsPayload.last_updated).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })})`
+      : 'Data tidak tersedia';
+  const syncTimestamp = statsPayload
+    ? new Date(statsPayload.last_updated).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+    : '—';
+
+  const handleSyncSheets = useCallback(async () => {
+    await Promise.all([reloadStats(), reloadPresensi(), reloadPersembahan(), reloadDoa(), reloadBirthdays()]);
+  }, [reloadStats, reloadPresensi, reloadPersembahan, reloadDoa, reloadBirthdays]);
+
+  const filteredClassData = useMemo((): ClassCard[] => {
+    if (!presensiRows || presensiRows.length === 0) return [];
+    // Same date window as the presensi card: latest tanggal_ibadah only
+    const latestDate = [...new Set(presensiRows.map((r) => r.tanggal_ibadah))].sort().reverse()[0];
+    const todayRows = presensiRows.filter((r) => r.tanggal_ibadah === latestDate);
+
+    const grouped = new Map<string, ClassCard>();
+    for (const row of todayRows) {
+      const existing = grouped.get(row.kelas_kategorial) || {
+        code: row.kelas_kategorial,
+        name: row.kelas_kategorial,
+        present: 0,
+        target: 0,
+        ratio: '0%',
+      };
+      // Denominator = unique jemaat recorded for this class on this date
+      if (row.status_kehadiran === 'Hadir') existing.present++;
+      grouped.set(row.kelas_kategorial, existing);
+    }
+    for (const [key, val] of grouped) {
+      const uniqueJemaat = new Set(
+        todayRows.filter((r) => r.kelas_kategorial === key).map((r) => r.jemaat_id),
+      ).size;
+      val.target = uniqueJemaat;
+      val.ratio = uniqueJemaat > 0
+        ? `${Math.min(100, Math.round((val.present / uniqueJemaat) * 100))}% (${val.present}/${uniqueJemaat})`
+        : '0% (0/0)';
+    }
+    let result = Array.from(grouped.values());
+    if (filterAge === 'children') {
+      // Compare against real class strings present in the data
+      result = result.filter((c) => c.code === 'Anak-Anak');
+    }
+    return result;
+  }, [presensiRows, filterAge]);
+
+  // Render state handlers
+  if (isSyncing) {
+    return (
+      <div className="flex flex-col w-full pb-16 space-y-6">
+        <div className="relative overflow-hidden rounded-2xl bg-[#fbf2ea] p-6 md:p-8 shadow-xs border border-[#eae1d9] animate-pulse">
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="flex flex-col gap-2 max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[#785600] font-label-sm text-xs font-bold w-fit shadow-xs border border-[#eae1d9]">
+                <span className="material-symbols-outlined text-[16px]">dashboard</span>
+                <span className="uppercase tracking-wider">Dasbor Eksekutif GBI Baitani</span>
+              </div>
+              <h1 className="font-headline-lg text-2xl md:text-3xl text-[#785600] font-bold tracking-tight">
+                Ringkasan Kehidupan Jemaat &amp; Pelayanan
+              </h1>
+              <p className="font-body-md text-xs sm:text-sm text-[#665d52]">
+                Sinkronisasi real-time dari Google Sheet — Presensi 11 Kelas, Persembahan, Doa Syafaat, Radar Ulang Tahun, &amp; Perhatian Pastoral
+              </p>
+            </div>
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+              <button
+                onClick={handleSyncSheets}
+                disabled={isSyncing}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#785600] text-white font-label-md text-xs font-bold shadow-sm hover:bg-[#5a4000] disabled:opacity-60 disabled:cursor-not-allowed transition-all"
+              >
+                <span className="material-symbols-outlined text-[18px] animate-spin">refresh</span>
+                <span>Menyinkronkan...</span>
+              </button>
+              <Link
+                href="/portal/presensi"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#785600] font-label-md text-xs font-bold shadow-xs hover:bg-[#f6ece4] border border-[#d2c5b2] transition-all"
+              >
+                <span className="material-symbols-outlined text-[18px]">visibility</span>
+                <span>Lihat Detail Presensi</span>
+              </Link>
+              <Link
+                href="/portal/pastoral"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#f6ece4] text-[#1f1b16] font-label-md text-xs font-semibold hover:bg-[#eae1d9] transition-all"
+              >
+                <span className="material-symbols-outlined text-[18px] text-[#785600]">volunteer_activism</span>
+                <span>Pastoral Care</span>
+              </Link>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mt-6">
+            <div className="lg:col-span-8 space-y-6 animate-pulse">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="bg-white p-5 rounded-2xl shadow-sm border border-[#eae1d9] flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-[#eae1d9]"></div>
+                  <div className="flex flex-col min-w-0">
+                    <div className="h-2 w-24 bg-[#eae1d9] rounded"></div>
+                    <div className="h-6 w-16 bg-[#eae1d9] rounded mt-0.5"></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="lg:col-span-4 flex flex-col gap-6 animate-pulse">
+              <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#eae1d9]">
+                <div className="h-4 w-48 bg-[#eae1d9] rounded mb-2"></div>
+                <div className="h-32 bg-[#eae1d9] rounded"></div>
+              </div>
+              <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#eae1d9]">
+                <div className="h-4 w-48 bg-[#eae1d9] rounded mb-2"></div>
+                <div className="space-y-3">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="h-16 bg-[#eae1d9] rounded"></div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // A role that may not read the dashboard totals still gets a working landing page.
+  const statsForbidden =
+    (user?.role === 'Guru' || user?.role === 'Jemaat') && !canReadStats(user?.role);
+
+  if (statsForbidden) {
+    return (
+      <div className="flex flex-col w-full pb-16 space-y-6">
+        <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-[#eae1d9]">
+          <h1 className="font-headline-md text-xl text-[#785600]">Dasbor peran Anda</h1>
+          <p className="mt-2 font-body-sm text-sm text-[#665d52]">
+            Gunakan menu yang tersedia untuk peran {user?.role}.
+          </p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            <Link href="/portal/roster" className="rounded-xl border border-[#eae1d9] bg-[#fbf2ea] p-4 min-h-[44px]">
+              <span className="font-label-sm text-sm font-semibold text-[#1f1b16]">Roster Pelayanan</span>
+              <span className="block text-xs text-[#665d52] mt-1">{user?.role === 'Guru' ? 'Jadwal dan konfirmasi tugas' : 'Jadwal pelayanan'}</span>
+            </Link>
+            {user?.role === 'Guru' && (
+              <Link href="/portal/presensi" className="rounded-xl border border-[#eae1d9] bg-[#fbf2ea] p-4 min-h-[44px]">
+                <span className="font-label-sm text-sm font-semibold text-[#1f1b16]">Presensi</span>
+                <span className="block text-xs text-[#665d52] mt-1">Lihat presensi kelas</span>
+              </Link>
+            )}
+            <Link href="/portal/kirim-doa" className="rounded-xl border border-[#eae1d9] bg-[#fbf2ea] p-4 min-h-[44px]">
+              <span className="font-label-sm text-sm font-semibold text-[#1f1b16]">Kirim Doa</span>
+              <span className="block text-xs text-[#665d52] mt-1">Kirim permohonan doa atas nama Anda</span>
+            </Link>
+          </div>
+        </section>
+        <RoleDashboardSections role={user?.role} />
+      </div>
+    );
+  }
+
+  // Error state
+  if (!statsPayload && statsLoading === false) {
+    return (
+      <div className="flex flex-col w-full pb-16 space-y-6">
+        <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-[#eae1d9] flex flex-col items-center justify-center py-16">
+          <span className="material-symbols-outlined text-[48px] text-[#807666]">error_outline</span>
+          <p className="mt-4 font-body-sm text-sm text-[#665d52] text-center max-w-md">
+            Gagal memuat data dasbor.
+          </p>
+          <button
+            onClick={handleSyncSheets}
+            className="mt-4 px-4 py-2 rounded-xl bg-[#785600] text-white font-label-sm text-xs font-bold hover:bg-[#5a4000] transition-colors"
+          >
+            Coba Lagi
+          </button>
+        </section>
+      </div>
+    );
+  }
+
+  const canReadStatsRole = canReadStats(user?.role);
+
+  const classDataList = filteredClassData;
+  const birthdaysList = birthdays || [];
+  const doaDataList = doaRows || [];
 
   return (
-    <div className="flex flex-col w-full pb-16 space-y-6">
-      {/* Pastoral Header & Liturgical Greeting Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-[#fbf2ea] p-6 md:p-8 shadow-xs border border-[#eae1d9]">
-        <div className="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-[#ffdea5]/30 blur-3xl pointer-events-none" />
+    <div id="main-content" className="flex flex-col w-full pb-16 space-y-6">
+      {/* Top Command & Hero Header */}
+      <section className="relative overflow-hidden rounded-2xl bg-[#fbf2ea] p-6 md:p-8 shadow-xs border border-[#eae1d9]">
+        <div className="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-[#ffdea5]/30 blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="flex flex-col gap-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[#785600] font-label-sm text-xs font-bold w-fit shadow-xs border border-[#eae1d9]">
-              <span className="material-symbols-outlined text-[16px]">church</span>
-              <span>Ruang Kerja Gembala Sidang &amp; Tata Usaha Gereja</span>
+              <span className="material-symbols-outlined text-[16px]">dashboard</span>
+              <span className="uppercase tracking-wider">Dasbor Eksekutif GBI Baitani</span>
             </div>
-            <h1 className="font-headline-lg text-2xl md:text-3xl text-[#785600] tracking-tight font-bold">
-              Shalom dalam Kasih Kristus, {user?.nama || 'Pdt. Kristianto, M.Th.'} &amp; Tim Sekretariat
+            <h1 className="font-headline-lg text-2xl md:text-3xl text-[#785600] font-bold tracking-tight">
+              Ringkasan Kehidupan Jemaat &amp; Pelayanan
             </h1>
-            <p className="font-body-md text-xs sm:text-sm text-[#665d52] leading-relaxed">
-              Minggu, 18 Oktober 2026 <span className="text-[#785600] font-bold">✦</span> Sensus Aktif Triwulan IV:{' '}
-              <strong className="text-[#1f1b16]">151 Jiwa (127 Keluarga)</strong>{' '}
-              <span className="text-[#785600] font-bold">✦</span>{' '}
-              <span className="italic font-headline-sm text-sm text-[#4e4637]">“Kasih yang Mempersatukan”</span>
-            </p>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+              <p className="font-body-md text-xs sm:text-sm text-[#665d52]">
+                {isDemo ? 'Mode demo — data sintetis, bukan data jemaat sebenarnya' : 'Sinkronisasi real-time dari Google Sheet — Presensi 11 Kelas, Persembahan, Doa Syafaat, Radar Ulang Tahun, &amp; Perhatian Pastoral'}
+              </p>
+              {isDemo && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                  <span className="material-symbols-outlined text-[12px]">science</span>
+                  <span>MODE DEMO</span>
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+            <button
+              onClick={handleSyncSheets}
+              disabled={isSyncing}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#785600] text-white font-label-md text-xs font-bold shadow-sm hover:bg-[#5a4000] disabled:opacity-60 disabled:cursor-not-allowed transition-all"
+            >
+              <span className={`material-symbols-outlined text-[18px] ${isSyncing ? 'animate-spin' : ''}`}>
+                {isSyncing ? 'refresh' : 'sync'}
+              </span>
+              <span>{isSyncing ? 'Menyinkronkan...' : 'Sinkronkan Sekarang'}</span>
+            </button>
             <Link
               href="/portal/presensi"
-              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#785600] text-white font-label-md text-xs font-bold shadow-sm hover:bg-[#5a4000] transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white text-[#785600] font-label-md text-xs font-bold shadow-xs hover:bg-[#f6ece4] border border-[#d2c5b2] transition-all"
             >
-              <span className="material-symbols-outlined text-[18px]">how_to_reg</span>
-              <span>+ Input Presensi Manual</span>
+              <span className="material-symbols-outlined text-[18px]">visibility</span>
+              <span>Lihat Detail Presensi</span>
             </Link>
-            <Link
-              href="/portal/presensi#tamu"
-              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white text-[#785600] font-label-md text-xs font-bold shadow-xs hover:bg-[#f6ece4] border border-[#d2c5b2] transition-colors"
-            >
-              <span className="material-symbols-outlined text-[18px]">person_add</span>
-              <span>+ Catat Tamu Ibadah</span>
-            </Link>
-            <button
-              type="button"
-              onClick={handleSyncSheets}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#ebded0] text-[#211b12] font-label-md text-xs font-semibold hover:bg-[#eae1d9] transition-colors"
-              title="Ekspor Google Sheets"
-            >
-              <span className="material-symbols-outlined text-[18px]">download_for_offline</span>
-              <span className="hidden xl:inline">Ekspor Excel / Sheets</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Key Performance Metrics (4 Liturgical Cards) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {/* Card 1: Total Jemaat */}
-        <div className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-sm border border-[#eae1d9] flex flex-col justify-between">
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col">
-              <span className="font-label-sm text-[11px] uppercase tracking-wider text-[#665d52]">
-                Registri Jemaat
-              </span>
-              <span className="font-title-sm text-sm text-[#1f1b16] font-bold mt-0.5">
-                Total Jemaat Terdata
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-[#f6ece4] flex items-center justify-center text-[#785600]">
-              <span className="material-symbols-outlined text-[22px]">groups_3</span>
-            </div>
-          </div>
-          <div className="mt-4 flex items-baseline gap-2">
-            <span className="font-headline-xl text-3xl md:text-4xl text-[#785600] font-bold">151</span>
-            <span className="font-title-md text-sm text-[#665d52]">Jiwa</span>
-            <span className="ml-auto px-2 py-0.5 rounded-full bg-[#f6ece4] text-[#785600] font-label-sm text-[11px] font-semibold">
-              +4 triwulan ini
-            </span>
-          </div>
-          <div className="mt-3 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-[#665d52] font-label-sm text-[11px]">
-            <span>11 Kelas Kategorial</span>
-            <span>127 Akun Login Aktif</span>
-          </div>
-        </div>
-
-        {/* Card 2: Kehadiran Hari Ini */}
-        <div className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-sm border border-[#eae1d9] flex flex-col justify-between">
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col">
-              <span className="font-label-sm text-[11px] uppercase tracking-wider text-[#665d52]">
-                Kehadiran Hari Ini
-              </span>
-              <span className="font-title-sm text-sm text-[#1f1b16] font-bold mt-0.5">
-                Presensi Triwulan IV
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-[#f6ece4] flex items-center justify-center text-[#785600]">
-              <span className="material-symbols-outlined text-[22px]">rule_folder</span>
-            </div>
-          </div>
-          <div className="mt-4 flex items-baseline gap-2">
-            <span className="font-headline-xl text-3xl md:text-4xl text-[#1f1b16] font-bold">128</span>
-            <span className="font-title-sm text-xs sm:text-sm text-[#665d52] font-semibold">Hadir (84.7%)</span>
-            <span className="ml-auto text-emerald-700 font-label-sm text-xs font-bold flex items-center">
-              <span className="material-symbols-outlined text-[16px]">trending_up</span> +5.2%
-            </span>
-          </div>
-          <div className="mt-3 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-[#665d52] font-label-sm text-[11px]">
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-amber-500"></span> 8 Sakit
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-sky-600"></span> 9 Izin
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-rose-500"></span> 6 Alpa
-            </span>
-          </div>
-        </div>
-
-        {/* Card 3: Persembahan Kelas */}
-        <div className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-sm border border-[#eae1d9] flex flex-col justify-between">
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col">
-              <span className="font-label-sm text-[11px] uppercase tracking-wider text-[#665d52]">
-                Keuangan Kelas
-              </span>
-              <span className="font-title-sm text-sm text-[#1f1b16] font-bold mt-0.5">
-                Persembahan Terhimpun
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-[#f6ece4] flex items-center justify-center text-[#785600]">
-              <span className="material-symbols-outlined text-[22px]">savings</span>
-            </div>
-          </div>
-          <div className="mt-4 flex items-baseline gap-1">
-            <span className="text-sm text-[#665d52] font-medium">Rp</span>
-            <span className="font-headline-xl text-2xl md:text-3xl text-[#785600] font-bold">3.420.000</span>
-          </div>
-          <div className="mt-3 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-[#665d52] font-label-sm text-[11px]">
-            <span className="inline-flex items-center gap-1 text-emerald-800 font-semibold">
-              <span className="material-symbols-outlined text-[16px] text-emerald-700">check_circle</span> 11 Kelas Setor Penuh
-            </span>
-            <span className="text-[#807666]">Kas Sekretariat</span>
-          </div>
-        </div>
-
-        {/* Card 4: Permohonan Doa */}
-        <div className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-sm border border-[#eae1d9] flex flex-col justify-between">
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col">
-              <span className="font-label-sm text-[11px] uppercase tracking-wider text-[#665d52]">
-                Syafaat Jemaat
-              </span>
-              <span className="font-title-sm text-sm text-[#1f1b16] font-bold mt-0.5">
-                Permohonan Doa Baru
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-[#f6ece4] flex items-center justify-center text-[#785600]">
-              <span className="material-symbols-outlined text-[22px]">volunteer_activism</span>
-            </div>
-          </div>
-          <div className="mt-4 flex items-baseline gap-2">
-            <span className="font-headline-xl text-3xl md:text-4xl text-[#1f1b16] font-bold">8</span>
-            <span className="font-title-md text-sm text-[#665d52]">Pokok Doa</span>
-            <span className="ml-auto px-2 py-0.5 rounded-full bg-[#ffdad6] text-[#93000a] font-label-sm text-[11px] font-bold">
-              3 Privat Gembala
-            </span>
-          </div>
-          <div className="mt-3 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-[#665d52] font-label-sm text-[11px]">
-            <span>5 Syafaat Terbuka</span>
-            <Link href="/portal/doa" className="text-[#785600] hover:underline font-bold">
-              Buka Tab Doa →
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content Asymmetric Split (Left: 8 cols, Right: 4 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column (8 cols) */}
-        <div className="lg:col-span-8 flex flex-col gap-6">
-          {/* Critical Pastoral Early Warning Alert Banner */}
-          <div className="rounded-2xl bg-[#fbf2ea] p-5 shadow-xs border border-[#eae1d9] flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-800 shrink-0">
-                <span className="material-symbols-outlined text-[22px]">notifications_active</span>
-              </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <span className="font-title-sm text-sm font-bold text-[#1f1b16]">
-                    Perhatian Penggembalaan Kritis (Lansia)
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-amber-200/60 text-amber-900 font-label-sm text-[10px] font-bold">
-                    3 Pekan Absen
-                  </span>
-                </div>
-                <p className="font-body-sm text-xs text-[#665d52] mt-1 leading-normal">
-                  3 Jemaat Lansia absen 3 minggu berturut-turut:{' '}
-                  <strong className="text-[#1f1b16]">Ibu Tan Bok Nio (87 th)</strong>,{' '}
-                  <strong className="text-[#1f1b16]">Bp. Herry (71 th)</strong>, dan{' '}
-                  <strong className="text-[#1f1b16]">Ibu Suryani (69 th)</strong>. Jadwalkan lawatan tim diaken &amp; pastoral minggu ini.
-                </p>
-              </div>
-            </div>
             <Link
               href="/portal/pastoral"
-              className="shrink-0 px-4 py-2 rounded-xl bg-[#785600] text-white font-label-md text-xs font-bold shadow-sm hover:bg-[#5a4000] transition-colors whitespace-nowrap text-center"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#f6ece4] text-[#1f1b16] font-label-md text-xs font-semibold hover:bg-[#eae1d9] transition-all"
             >
-              Jadwalkan Kunjungan Pastoral
+              <span className="material-symbols-outlined text-[18px] text-[#785600]">volunteer_activism</span>
+              <span>Pastoral Care</span>
             </Link>
-          </div>
-
-          {/* 11 Kategorial Presensi Card */}
-          <div className="rounded-2xl bg-white p-6 shadow-sm border border-[#eae1d9] flex flex-col">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 gap-3 border-b border-[#eae1d9]">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#785600]"></span>
-                  <h2 className="font-headline-md text-lg md:text-xl font-bold text-[#1f1b16]">
-                    Rekap Kehadiran 11 Kelas Kategorial Hari Ini
-                  </h2>
-                </div>
-                <p className="font-body-sm text-xs text-[#665d52] mt-0.5">
-                  Minggu, 18 Oktober 2026 — Sesi Ibadah Sekolah Minggu, Remaja &amp; Umum
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setFilterAge(filterAge === 'all' ? 'children' : 'all')}
-                  className="px-3 py-1.5 rounded-lg bg-[#f6ece4] font-label-sm text-xs text-[#665d52] hover:text-[#1f1b16] font-medium"
-                >
-                  Filter: {filterAge === 'all' ? 'Semua Usia' : 'Sekolah Minggu Saja'}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSyncSheets}
-                  className="px-3 py-1.5 rounded-lg bg-[#f6ece4] font-label-sm text-xs text-[#785600] font-bold flex items-center gap-1 hover:bg-[#eae1d9]"
-                >
-                  <span className={`material-symbols-outlined text-[16px] ${isSyncing ? 'animate-spin' : ''}`}>
-                    refresh
-                  </span>
-                  <span>Refresh Live</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Attendance Proportion Bar */}
-            <div className="my-4 p-3.5 rounded-xl bg-[#fbf2ea] flex flex-col gap-2">
-              <div className="flex items-center justify-between text-[#665d52] font-label-sm text-xs">
-                <span className="text-[#1f1b16] font-semibold">Tingkat Partisipasi Total: 84.7%</span>
-                <span>128 Hadir dari 151 Jemaat</span>
-              </div>
-              <div className="w-full h-3 rounded-full bg-[#eae1d9] overflow-hidden flex">
-                <div className="h-full bg-[#785600] rounded-l-full" style={{ width: '84.7%' }} title="Hadir: 128" />
-                <div className="h-full bg-amber-400" style={{ width: '5.3%' }} title="Sakit: 8" />
-                <div className="h-full bg-sky-400" style={{ width: '6.0%' }} title="Izin: 9" />
-                <div className="h-full bg-rose-400 rounded-r-full" style={{ width: '4.0%' }} title="Alpa: 6" />
-              </div>
-              <div className="flex items-center gap-4 text-[#665d52] font-label-sm text-xs pt-1">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded bg-[#785600]"></span> 128 Hadir
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded bg-amber-400"></span> 8 Sakit
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded bg-sky-400"></span> 9 Izin
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded bg-rose-400"></span> 6 Alpa
-                </span>
-              </div>
-            </div>
-
-            {/* High-Density Responsive Table for 11 Classes */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-[#fbf2ea] text-[#665d52] font-label-sm text-xs">
-                    <th className="py-2.5 px-3 rounded-l-lg">Kode &amp; Kategori</th>
-                    <th className="py-2.5 px-3">Rentang Usia</th>
-                    <th className="py-2.5 px-3">Presensi / Target</th>
-                    <th className="py-2.5 px-3">Rasio</th>
-                    <th className="py-2.5 px-3">Guru / Fasilitator</th>
-                    <th className="py-2.5 px-3 text-right rounded-r-lg">Kolekte Kelas</th>
-                  </tr>
-                </thead>
-                <tbody className="font-body-sm text-xs text-[#1f1b16] divide-y divide-[#eae1d9]">
-                  {classData
-                    .filter((c) => (filterAge === 'children' ? ['KAT-01', 'KAT-02', 'KAT-03', 'KAT-04'].includes(c.code) : true))
-                    .map((item) => (
-                      <tr key={item.code} className="hover:bg-[#fbf2ea]/60 transition-colors">
-                        <td className="py-3 px-3 font-semibold text-[#785600]">
-                          <span className="px-1.5 py-0.5 rounded bg-[#f6ece4] text-[#1f1b16] mr-1.5 text-[10px] font-mono">
-                            {item.code}
-                          </span>
-                          {item.name}
-                        </td>
-                        <td className="py-3 px-3 text-[#665d52]">{item.age}</td>
-                        <td className="py-3 px-3 font-medium">
-                          {item.present} / {item.target} Jiwa
-                        </td>
-                        <td className="py-3 px-3">
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${item.badgeColor}`}>
-                            {item.ratio}
-                          </span>
-                        </td>
-                        <td className="py-3 px-3 text-[#665d52]">
-                          {item.teachers}
-                          {item.contactNote && (
-                            <span className="text-[10px] text-[#807666] block">{item.contactNote}</span>
-                          )}
-                        </td>
-                        <td className="py-3 px-3 text-right font-semibold text-[#1f1b16]">
-                          {item.offering}
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="mt-4 pt-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-[#665d52] font-label-sm text-xs bg-[#fbf2ea] p-3 rounded-xl border border-[#eae1d9]">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px] text-[#785600]">verified</span>
-                <span>11 Kelas terkonfirmasi lengkap oleh guru pamong &amp; sekretariat.</span>
-              </div>
-              <div className="font-semibold text-[#1f1b16]">
-                Total Kolekte Minggu Ini: <span className="text-[#785600] font-bold">Rp 3.420.000</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Devotional Scripture Highlight Card */}
-          <div className="rounded-2xl bg-[#f6ece4] p-6 shadow-xs border border-[#eae1d9] flex items-start gap-4">
-            <div className="w-10 h-10 rounded-full bg-[#ffdea5] flex items-center justify-center text-[#785600] shrink-0">
-              <span className="material-symbols-outlined text-[20px]">menu_book</span>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-label-sm text-xs uppercase tracking-wider text-[#785600] font-bold">
-                Renungan Penggembalaan Pekan Ini
-              </span>
-              <p className="font-headline-sm text-base md:text-lg text-[#1f1b16] italic mt-1 leading-snug">
-                “Dan di atas semuanya itu: kenakanlah kasih, sebagai pengikat yang mempersatukan dan menyempurnakan.”
-              </p>
-              <span className="font-body-sm text-xs text-[#665d52] mt-1">
-                — Kolose 3:14 (Landasan Pelayanan Baitani 2026)
-              </span>
-            </div>
           </div>
         </div>
 
-        {/* Right Column (4 cols) */}
-        <div className="lg:col-span-4 flex flex-col gap-6">
-          {/* Widget 1: Ulang Tahun Minggu Ini */}
-          <div className="rounded-2xl bg-white p-6 shadow-sm border border-[#eae1d9] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-[#eae1d9]">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[20px] text-[#785600]">cake</span>
-                <h3 className="font-title-sm text-sm font-bold text-[#1f1b16]">Ulang Tahun Minggu Ini 🎂</h3>
-              </div>
-              <span className="px-2 py-0.5 rounded-full bg-[#f6ece4] text-[#785600] font-label-sm text-xs font-semibold">
-                3 Jemaat
-              </span>
-            </div>
-            <p className="font-body-sm text-xs text-[#665d52] my-3">
-              Kirimkan berkat &amp; doa gembala sidang secara personal:
-            </p>
-
-            <div className="flex flex-col gap-3">
-              {/* Member 1: Ibu Wiesye */}
-              <div className="p-3.5 rounded-xl bg-[#fbf2ea] flex flex-col gap-2.5 border border-[#eae1d9]">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Ibu Wiesye Mirnawati</h4>
-                    <span className="font-body-sm text-[11px] text-[#665d52]">Senior 2 (Lansia) • HUT ke-72</span>
-                  </div>
-                  <span className="px-2 py-0.5 rounded bg-white text-[#785600] font-label-sm text-xs font-semibold border border-[#eae1d9]">
-                    8 Nov
-                  </span>
-                </div>
-                <a
-                  href="https://wa.me/?text=Shalom%20Ibu%20Wiesye%20Mirnawati,%20Selamat%20Ulang%20Tahun%20ke-72.%20Tuhan%20Yesus%20memberkati%20senantiasa."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-emerald-700 text-white font-label-sm text-xs hover:bg-emerald-800 transition-colors shadow-xs"
-                >
-                  <span className="material-symbols-outlined text-[16px]">chat</span>
-                  <span>Kirim Ucapan Gembala via WA</span>
-                </a>
-              </div>
-
-              {/* Member 2: Audrey Nathania */}
-              <div className="p-3.5 rounded-xl bg-[#fbf2ea] flex items-center justify-between border border-[#eae1d9]">
-                <div className="flex flex-col">
-                  <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Audrey Nathania</h4>
-                  <span className="font-body-sm text-[11px] text-[#665d52]">Kelas Madya • HUT ke-11</span>
-                </div>
-                <span className="px-2 py-0.5 rounded bg-white text-[#665d52] font-label-sm text-xs border border-[#eae1d9]">
-                  11 Agu
-                </span>
-              </div>
-
-              {/* Member 3: Axel Danilla Susilo */}
-              <div className="p-3.5 rounded-xl bg-[#fbf2ea] flex items-center justify-between border border-[#eae1d9]">
-                <div className="flex flex-col">
-                  <h4 className="font-label-md text-xs font-bold text-[#1f1b16]">Axel Danilla Susilo</h4>
-                  <span className="font-body-sm text-[11px] text-[#665d52]">Kelas Indria • HUT ke-4</span>
-                </div>
-                <span className="px-2 py-0.5 rounded bg-white text-[#665d52] font-label-sm text-xs border border-[#eae1d9]">
-                  29 Okt
-                </span>
-              </div>
-            </div>
+        {/* Live Sync Status Ribbon */}
+        <div className="relative z-10 mt-6 pt-5 bg-white/80 -mx-6 -mb-6 p-6 rounded-b-2xl border-t border-[#eae1d9] flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className={`w-2.5 h-2.5 rounded-full ${isSyncing ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}`} />
+            <span className="font-label-sm text-xs text-[#4e4637]">
+              {syncStatus} &nbsp;·&nbsp; Terakhir: <span className="font-mono text-[#1f1b16]">{syncTimestamp}</span>
+            </span>
           </div>
 
-          {/* Widget 2: Pokok Doa Pastoral Masuk */}
-          <div className="rounded-2xl bg-white p-6 shadow-sm border border-[#eae1d9] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-[#eae1d9]">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[20px] text-[#785600]">volunteer_activism</span>
-                <h3 className="font-title-sm text-sm font-bold text-[#1f1b16]">Pokok Doa Pastoral Masuk</h3>
-              </div>
-              <span className="px-2 py-0.5 rounded-full bg-[#ffdad6] text-[#93000a] font-label-sm text-[10px] font-bold">
-                Filter Rahasia
+          <div className="flex items-center gap-6 text-xs text-[#665d52] font-medium">
+            <span className="flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-[#785600]">groups</span>
+              <span>{canReadStatsRole ? computedStats.totalJemaat : 'Tidak tersedia untuk peran ini'} Jemaat Terdaftar</span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-[#785600]">school</span>
+              <span>{canReadStatsRole ? computedStats.totalKelas : 'Tidak tersedia untuk peran ini'} Kelas Kategorial</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Metric Grid: 4 Key Indicators */}
+      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        {/* Card 1: Presensi Hari Ini */}
+        <div className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-sm border border-[#eae1d9] flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col">
+              <span className="text-xs text-[#665d52] font-medium">{canReadStatsRole ? 'Presensi Ibadah' : 'Tidak tersedia untuk peran ini'}</span>
+              <span className="text-[12px] text-[#807666] mt-0.5">{canReadStatsRole ? `Periode: ${computedStats.presensiHariIni.tanggal || 'belum ada data'} · ${computedStats.presensiHariIni.total} catatan` : ''}</span>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-[#fbf2ea] flex items-center justify-center text-[#785600]">
+              <span className="material-symbols-outlined text-[20px]">how_to_reg</span>
+            </div>
+          </div>
+          {canReadStatsRole && (
+            <div className="mt-4 flex items-baseline gap-2">
+              <span className="text-3xl font-bold text-[#1f1b16]">{computedStats.presensiHariIni.hadir}</span>
+              <span className="text-lg font-semibold text-emerald-700">
+                Hadir ({computedStats.presensiHariIni.persentase}% · {computedStats.presensiHariIni.hadir}/{computedStats.presensiHariIni.total})
               </span>
             </div>
+          )}
+          {canReadStatsRole && (
+            <div className="mt-3 pt-3 border-t border-[#eae1d9] flex items-center justify-between">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-emerald-100 text-emerald-800">
+                <span className="material-symbols-outlined text-[12px]">check_circle</span>
+                <span>Sakit: {computedStats.presensiHariIni.sakit}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-amber-100 text-amber-800">
+                <span className="material-symbols-outlined text-[12px]">event_busy</span>
+                <span>Izin: {computedStats.presensiHariIni.izin}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-rose-100 text-rose-800">
+                <span className="material-symbols-outlined text-[12px]">person_off</span>
+                <span>Alpa: {computedStats.presensiHariIni.alpa}</span>
+              </span>
+            </div>
+          )}
+          {(!canReadStatsRole) && (
+            <div className="mt-3 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-xs text-[#665d52]">
+              <span>Tidak tersedia untuk peran ini</span>
+            </div>
+          )}
+        </div>
 
-            <div className="flex flex-col gap-3 mt-3">
-              {/* Doa 1 */}
-              <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-col gap-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 font-label-sm text-[10px] font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded">
-                    <span className="material-symbols-outlined text-[12px]">lock</span> Rahasia Gembala
-                  </span>
-                  <span className="text-[10px] text-[#665d52]">08:15 WIB</span>
+        {/* Card 2: Persembahan & Kas */}
+        <div className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-sm border border-[#eae1d9] flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col">
+              <span className="text-xs text-[#665d52] font-medium">{canReadStatsRole ? 'Persembahan & Kas Sekretariat' : 'Tidak tersedia untuk peran ini'}</span>
+              {canReadStatsRole && (
+                <span className="text-[12px] text-[#807666] mt-0.5">Periode: {computedStats.persembahan.tanggal || 'belum ada data'}</span>
+              )}
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-[#f6ece4] flex items-center justify-center text-[#785600]">
+              <span className="material-symbols-outlined text-[20px]">attach_money</span>
+            </div>
+          </div>
+          {canReadStatsRole && (
+            <div className="mt-4 flex items-baseline gap-2">
+              <span className="text-3xl font-bold text-[#1f1b16]">{computedStats.persembahan.total.toLocaleString('id-ID')}</span>
+              <span className="text-lg font-semibold text-[#785600]">Total Rupiah</span>
+            </div>
+          )}
+          {canReadStatsRole && (
+            <div className="mt-3 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-xs">
+              <span className="flex items-center gap-1 text-[#4e4637]">
+                <span className="material-symbols-outlined text-[14px] text-[#785600]">school</span>
+                <span>{computedStats.persembahan.kelasSetorPenuh} Kelas Setor Penuh</span>
+              </span>
+              <span className="font-mono text-[#1f1b16] font-semibold">{computedStats.persembahan.kasSekretariat}</span>
+            </div>
+          )}
+          {(!canReadStatsRole) && (
+            <div className="mt-3 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-xs text-[#665d52]">
+              <span>Tidak tersedia untuk peran ini</span>
+            </div>
+          )}
+        </div>
+
+        {/* Card 3: Pokok Doa Syafaat */}
+        <div className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-sm border border-[#eae1d9] flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col">
+              <span className="text-xs text-[#665d52] font-medium">{canReadStatsRole ? 'Pokok Doa Syafaat' : 'Tidak tersedia untuk peran ini'}</span>
+              {canReadStatsRole && (
+                <span className="text-[12px] text-[#807666] mt-0.5">Periode: seluruh data doa tersimpan</span>
+              )}
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-[#ffdea5]/50 flex items-center justify-center text-[#785600]">
+              <span className="material-symbols-outlined text-[20px]">auto_awesome</span>
+            </div>
+          </div>
+          {canReadStatsRole && (
+            <div className="mt-4 flex items-baseline gap-2">
+              <span className="text-3xl font-bold text-[#1f1b16]">{computedStats.doa.total}</span>
+              <span className="text-lg font-semibold text-[#785600]">Total Permohonan</span>
+            </div>
+          )}
+          {canReadStatsRole && (
+            <div className="mt-3 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-xs">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-rose-100 text-rose-800">
+                <span className="material-symbols-outlined text-[12px]">lock</span>
+                <span>Privat Gembala: {computedStats.doa.privatGembala}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-emerald-100 text-emerald-800">
+                <span className="material-symbols-outlined text-[12px]">public</span>
+                <span>Terbuka: {computedStats.doa.terbuka}</span>
+              </span>
+            </div>
+          )}
+          {(!canReadStatsRole) && (
+            <div className="mt-3 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-xs text-[#665d52]">
+              <span>Tidak tersedia untuk peran ini</span>
+            </div>
+          )}
+        </div>
+
+        {/* Card 4: Radar Ulang Tahun 7 Hari */}
+        <div className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-sm border border-[#eae1d9] flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col">
+              <span className="text-xs text-[#665d52] font-medium">Radar Ulang Tahun 7 Hari</span>
+              <span className="text-[12px] text-[#807666] mt-0.5">Siap Kirim WhatsApp Otomatis</span>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-[#ffdea5]/50 flex items-center justify-center text-[#785600]">
+              <span className="material-symbols-outlined text-[20px]">celebration</span>
+            </div>
+          </div>
+          <div className="mt-4 flex items-baseline gap-2">
+            <span className="text-3xl font-bold text-[#1f1b16]">{birthdaysList.length}</span>
+            <span className="text-lg font-semibold text-[#785600]">Jemaat Berulang Tahun</span>
+          </div>
+          <div className="mt-3 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-xs">
+            {birthdaysList.slice(0, 3).map((b) => (
+              <span key={b.nama_lengkap + b.tanggal_lahir} className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[#ffdea5]/50 text-[#785600]">
+                <span className="material-symbols-outlined text-[12px]">person</span>
+                <span>{b.nama_lengkap} ({b.sisa_hari} hari)</span>
+              </span>
+            ))}
+            {birthdaysList.length === 0 && (
+              <span className="text-[12px] text-[#807666]">Tidak ada ulang tahun minggu ini</span>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Class Attendance Grid */}
+      <section className="bg-white rounded-2xl shadow-sm border border-[#eae1d9] overflow-hidden">
+        <div className="p-4 md:p-6 border-b border-[#eae1d9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-[20px] text-[#785600]">groups</span>
+            <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">
+              Presensi per Kelas — {computedStats.presensiHariIni.tanggal || 'belum ada data'}
+            </h2>
+          </div>
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-xs text-[#665d52] shrink-0">Filter:</span>
+            <select
+              value={filterAge}
+              onChange={(e) => setFilterAge(e.target.value as 'all' | 'children')}
+              className="min-w-0 max-w-full px-2 py-1 text-xs rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+            >
+              <option value="all">Semua Kelas</option>
+              <option value="children">Anak-Anak</option>
+            </select>
+          </div>
+        </div>
+        <div className="divide-y divide-[#eae1d9]">
+          {classDataList.length === 0 ? (
+            <div className="p-8 text-center text-[#665d52]">Belum ada data presensi</div>
+          ) : (
+            classDataList.map((c) => (
+              <div key={c.code} className="px-4 md:p-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex items-center gap-4 min-w-0 flex-1">
+                  <div className="w-10 h-10 rounded-xl bg-[#fbf2ea] flex items-center justify-center text-[#785600] shrink-0">
+                    <span className="material-symbols-outlined text-[20px]">school</span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-body-md text-sm font-semibold text-[#1f1b16] break-words">{c.name}</p>
+                    <p className="font-body-sm text-xs text-[#665d52]">{c.code} · Tercatat: {c.target} jemaat pada {computedStats.presensiHariIni.tanggal}</p>
+                  </div>
                 </div>
-                <p className="font-body-sm text-xs text-[#1f1b16] font-medium leading-relaxed">
-                  Keluarga Bpk. S — Pemulihan pasca operasi di RSUD R. Syamsudin SH Sukabumi.
-                </p>
-                <div className="flex items-center justify-between pt-1 text-[11px]">
-                  <span className="text-[#785600] font-semibold">Status: Konseling Privat</span>
-                  <Link href="/portal/doa" className="text-[#665d52] hover:text-[#1f1b16] underline">
-                    Tindak Lanjut
+                <div className="flex items-center gap-4 text-right sm:ml-4">
+                  <div className="flex flex-col items-end">
+                    <span className="text-xl font-bold text-[#1f1b16]">{c.present}</span>
+                    <span className="text-[12px] text-[#807666]">{c.ratio} Hadir</span>
+                  </div>
+                  <Link
+                    href="/portal/presensi"
+                    className="px-4 py-2.5 rounded-xl bg-[#785600] text-white font-label-sm text-xs font-bold hover:bg-[#5a4000] transition-colors whitespace-nowrap min-h-[44px] min-w-[44px] flex items-center justify-center"
+                  >
+                    Detail
                   </Link>
                 </div>
               </div>
-
-              {/* Doa 2 */}
-              <div className="p-3 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] flex flex-col gap-1">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 font-label-sm text-[10px] font-semibold text-[#785600] bg-[#f6ece4] px-2 py-0.5 rounded">
-                    Jam Doa Syafaat
-                  </span>
-                  <span className="text-[10px] text-[#665d52]">Kemarin</span>
-                </div>
-                <p className="font-body-sm text-xs text-[#1f1b16]">
-                  <strong>Sdri. Cheren</strong> — Mohon doa untuk ujian kelulusan &amp; komitmen melayani anak Sekolah Minggu.
-                </p>
-              </div>
-
-              {/* Doa 3 */}
-              <div className="p-3 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] flex flex-col gap-1">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 font-label-sm text-[10px] font-semibold text-[#665d52] bg-[#f6ece4] px-2 py-0.5 rounded">
-                    Umum / Syukur
-                  </span>
-                  <span className="text-[10px] text-[#665d52]">Jumat</span>
-                </div>
-                <p className="font-body-sm text-xs text-[#1f1b16]">
-                  <strong>Bpk. Eddy</strong> — Ucapan syukur pemulihan kesehatan keluarga &amp; kelancaran usaha sembako.
-                </p>
-              </div>
-            </div>
-
-            <Link
-              href="/portal/doa"
-              className="mt-4 pt-3 border-t border-[#eae1d9] flex items-center justify-between font-label-md text-xs text-[#785600] font-bold hover:underline"
-            >
-              <span>Buka Rekap 8 Pokok Doa Lengkap</span>
-              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-            </Link>
-          </div>
-
-          {/* Widget 3: Koneksi Backend Google Sheets */}
-          <div className="rounded-2xl bg-white p-6 shadow-sm border border-[#eae1d9] flex flex-col">
-            <div className="flex items-center gap-2 pb-3 border-b border-[#eae1d9]">
-              <span className="material-symbols-outlined text-[20px] text-emerald-700">cloud_sync</span>
-              <h3 className="font-title-sm text-sm font-bold text-[#1f1b16]">Koneksi Backend Google Sheets</h3>
-            </div>
-            <div className="p-3 rounded-xl bg-[#fbf2ea] flex flex-col gap-2 mt-3 border border-[#eae1d9]">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[#665d52]">Status Sistem:</span>
-                <span className="flex items-center gap-1.5 text-emerald-700 font-bold">
-                  <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                  {syncStatus}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[#665d52]">App Script:</span>
-                <span className="font-mono text-[10px] text-[#1f1b16] bg-[#f6ece4] px-1.5 py-0.5 rounded">
-                  Gas Web App v4.2
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[#665d52]">Master File:</span>
-                <span className="text-xs text-[#1f1b16] font-semibold truncate max-w-[170px]">
-                  GBI_Baitani_Database_Master (7 Tab)
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[#665d52]">Sinkronisasi Terakhir:</span>
-                <span className="text-xs text-[#665d52]">{syncTimestamp}</span>
-              </div>
-            </div>
-            <button
-              type="button"
-              disabled={isSyncing}
-              onClick={handleSyncSheets}
-              className="mt-4 w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#f6ece4] text-[#785600] font-label-md text-xs font-bold hover:bg-[#eae1d9] transition-colors shadow-xs disabled:opacity-50"
-            >
-              <span className={`material-symbols-outlined text-[18px] ${isSyncing ? 'animate-spin' : ''}`}>
-                sync
-              </span>
-              <span>{isSyncing ? 'Menyinkronkan...' : 'Sinkronkan Sekarang (LockService Ready)'}</span>
-            </button>
-          </div>
+            ))
+          )}
         </div>
-      </div>
+      </section>
+
+      {/* Upcoming Birthdays List */}
+      <section className="bg-white rounded-2xl shadow-sm border border-[#eae1d9] overflow-hidden">
+        <div className="p-4 md:p-6 border-b border-[#eae1d9] flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-[20px] text-[#785600]">celebration</span>
+            <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Ulang Tahun Mendatang (7 Hari)</h2>
+          </div>
+          <span className="text-xs text-[#665d52]">{birthdaysList.length} jemaat</span>
+        </div>
+        <div className="divide-y divide-[#eae1d9]">
+          {birthdaysList.length === 0 ? (
+            <div className="p-8 text-center text-[#665d52]">Tidak ada ulang tahun dalam 7 hari ke depan</div>
+          ) : (
+            birthdaysList.map((b) => (
+              <div key={b.nama_lengkap + b.tanggal_lahir} className="px-4 md:p-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex items-center gap-4 min-w-0 flex-1">
+                  <div className="w-10 h-10 rounded-xl bg-[#ffdea5]/50 flex items-center justify-center text-[#785600] shrink-0">
+                    <span className="material-symbols-outlined text-[20px]">cake</span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-body-md text-sm font-semibold text-[#1f1b16] break-words">{b.nama_lengkap}</p>
+                    <p className="font-body-sm text-xs text-[#665d52]">{b.kelas_kategorial} · {b.ulang_tahun_ke} thn · {b.sisa_hari} hari lagi ({b.tanggal_lahir})</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={`https://wa.me/${b.no_hp.replace(/\D/g, '').replace(/^0/, '62')}?text=${encodeURIComponent(`Selamat ulang tahun ke-${b.ulang_tahun_ke}, ${b.nama_lengkap}! Tuhan Yesus memberkati.`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2.5 rounded-xl bg-[#fbf2ea] text-[#785600] font-label-sm text-xs font-bold hover:bg-[#f6ece4] border border-[#d2c5b2] transition-all whitespace-nowrap min-h-[44px] min-w-[44px] flex items-center justify-center gap-2"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">chat</span>
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+
+      {/* Doa Syafaat List */}
+      <section className="bg-white rounded-2xl shadow-sm border border-[#eae1d9] overflow-hidden">
+        <div className="p-4 md:p-6 border-b border-[#eae1d9] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-[20px] text-[#785600]">auto_awesome</span>
+            <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Pokok Doa Syafaat</h2>
+          </div>
+          <span className="text-xs text-[#665d52]">{doaDataList.length} permohonan</span>
+        </div>
+        <div className="divide-y divide-[#eae1d9]">
+          {doaDataList.length === 0 ? (
+            <div className="p-8 text-center text-[#665d52]">Belum ada permohonan doa</div>
+          ) : (
+            doaDataList.map((d) => (
+              <div key={d.id} className="px-4 md:p-6 py-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                <div className="flex items-start gap-4 min-w-0 flex-1">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${d.kategori_doa === 'Khusus Gembala' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                    <span className="material-symbols-outlined text-[20px]">{d.kategori_doa === 'Khusus Gembala' ? 'lock' : 'public'}</span>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="font-body-md text-sm font-semibold text-[#1f1b16] break-words">{d.nama_pemohon}</p>
+                      <span className={`px-2 py-0.5 rounded-full text-[12px] font-semibold ${d.kategori_doa === 'Khusus Gembala' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                        {d.kategori_doa}
+                      </span>
+                      <span className="text-[12px] text-[#807666]">{d.tanggal_submit}</span>
+                    </div>
+                    <p className="font-body-sm text-xs text-[#665d52] mt-1 break-words">{d.isi_doa}</p>
+                  </div>
+                </div>
+                {d.status_terjawab && (
+                  <div className="flex items-center gap-2">
+                    <span className={`px-2 py-1 rounded-full text-[12px] font-semibold ${displayPrayerStatus(d.status_terjawab) === 'answered' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                      {d.status_terjawab}
+                    </span>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </section>
     </div>
   );
 }

@@ -1,0 +1,98 @@
+# made by 100x verify mutate
+# command: node verify/checks/contract.ts
+# defect: scripts/mock-gas/generate-prayer-status.mjs:16 arithmetic: + becomes -
+# exit: 1
+# digest: f9b4134145af7e10
+FAIL  generated-prayer. a planted defect made the check fail at scripts/mock-gas/generate-prayer-status.mjs:16: arithmetic: + becomes - (exit 1)
+Starting mock GAS server...
+(node:2674601) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<project>/verify/checks/contract.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <project>/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Server ready on port 35495
+ok  ping works keyless
+ok  getJemaat without key → 401
+ok  getPresensi without key → 401
+ok  getTamu without key → 401
+ok  getPersembahan without key → 401
+ok  getPokokDoa without key → 401
+ok  getRoster without key → 401
+ok  getBirthdays without key → 401
+ok  getSummaryStats without key → 401
+ok  authLogin without key → 401
+ok  updatePin without key → 401
+ok  submitPresensi without key → 401
+ok  submitTamu without key → 401
+ok  submitPersembahan without key → 401
+ok  submitDoa without key → 401
+ok  confirmRoster without key → 401
+ok  updateDoaStatus without key → 401
+ok  ping returns success keys
+ok  getJemaat returns success keys
+ok  getPresensi returns success keys
+ok  getTamu returns success keys
+ok  getPersembahan returns success keys
+ok  getPokokDoa returns success keys
+ok  getRoster returns success keys
+ok  getBirthdays returns success keys
+ok  getSummaryStats returns success keys
+ok  authLogin returns success keys
+ok  authLogin with valid PIN returns user with valid role
+ok  updatePin returns success keys
+ok  submitPresensi returns success keys
+ok  submitTamu returns success keys
+ok  submitPersembahan returns success keys
+ok  submitDoa returns success keys
+ok  mock rejects non-boolean anonymous
+ok  mock stores true and false for Gembala
+ok  mock communal read redacts anonymous identity only
+SKIP portal 403: set VERIFY_PORTAL_URL and VERIFY_PORTAL_JEMAAT_COOKIE for runtime verification
+ok  confirmRoster returns success keys
+ok  mock reads legacy active and answered sheet values
+ok  updateDoaStatus returns success keys
+ok  mock persists answered status over legacy active value
+ok  mock status acceptance: Dalam Doa
+ok  mock status acceptance: Sudah Dijawab
+ok  mock status acceptance: Ditunda
+ok  mock status acceptance: Tertjawab
+ok  mock status acceptance: Konseling
+ok  mock status acceptance: invalid
+GET actions passed: 9/9
+POST actions passed: 8/8
+ok  All 9 GET actions succeed
+ok  All 8 POST actions succeed
+ok  getSummaryStats.total_jemaat_terdata equals 14
+FAIL generated Code.gs prayer contract matches source — file://<project>/scripts/mock-gas/generate-prayer-status.mjs:18
+  if (generated !== source) throw new Error('Code.gs prayer status contract is stale; run node scripts/mock-gas/generate-prayer-status.mjs');
+                                  ^
+
+Error: Code.gs prayer status contract is stale; run node scripts/mock-gas/generate-prayer-status.mjs
+    at file://<project>/scripts/mock-gas/generate-prayer-status.mjs:18:35
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.23.2
+
+ok  duplicate generated prayer block rejected
+ok  Code.gs status acceptance: Dalam Doa
+ok  Code.gs status acceptance: Sudah Dijawab
+ok  Code.gs status acceptance: Ditunda
+ok  Code.gs status acceptance: Tertjawab
+ok  Code.gs status acceptance: Konseling
+ok  Code.gs status acceptance: invalid
+ok  Code.gs persists answered status over legacy active value
+ok  legacy sheet spellings map to answered
+ok  Code.gs migrates legacy header and stores both booleans
+ok  Code.gs keeps identity for Gembala and redacts communal anonymous identity
+ok  Code.gs never appends if header migration fails
+ok  Code.gs rejects malformed sheet without appending
+GET actions declared in Code.gs: getBirthdays, getJemaat, getPersembahan, getPokokDoa, getPresensi, getRoster, getSummaryStats, getTamu, ping
+POST actions declared in Code.gs: authLogin, confirmRoster, submitDoa, submitPersembahan, submitPresensi, submitTamu, updateDoaStatus, updatePin
+ok  Code.gs GET actions match contract
+ok  Code.gs POST actions match contract
+GET n/9: 9/9
+POST n/8: 8/8
+ok  Parity fails when case renamed
+Stopping server...
+1 check(s) failed

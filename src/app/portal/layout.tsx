@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   return (
     <PortalAuthProvider>
-      <PortalShell>{children}</PortalShell>
+      <div className="portal-ui"><PortalShell>{children}</PortalShell></div>
     </PortalAuthProvider>
   );
 }

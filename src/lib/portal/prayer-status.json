@@ -1,0 +1,16 @@
+{
+  "canonical": {
+    "active": "Dalam Doa",
+    "answered": "Sudah Dijawab",
+    "deferred": "Ditunda"
+  },
+  "legacy": {
+    "Baru": "active",
+    "Diajabat": "answered",
+    "Dijawab": "answered",
+    "Terjawab": "answered",
+    "Tertjawab": "answered",
+    "Terkabul": "answered",
+    "Konseling": "counseling"
+  }
+}

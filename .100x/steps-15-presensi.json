@@ -1,0 +1,1 @@
+[{"goto": "http://localhost:3000/portal/login"}, {"wait": 1500}, {"fill": ["#waPhoneInput", "081200000001"]}, {"fill": ["#pinInput", "123456"]}, {"click": "button[type=submit]"}, {"wait": 4000}, {"goto": "http://localhost:3000/portal/presensi"}, {"wait": 2500}, {"shot": "screen"}]

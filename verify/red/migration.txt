@@ -1,0 +1,12 @@
+# made by 100x verify mutate
+# command: python3 verify/checks/migration.py
+# defect: scripts/migrate_excel_to_sheets.py:31 edit: wrong +62 stripping keeps an extra digit
+# exit: 1
+# digest: ebbe2798edc26014
+FAIL  migration. a planted defect made the check fail at scripts/migrate_excel_to_sheets.py:31: edit: wrong +62 stripping keeps an extra digit (exit 1)
+Traceback (most recent call last):
+  File "<project>/verify/checks/migration.py", line 32, in <module>
+    check("phone +62 -> 0", mig.normalize_phone("+62 812-3456-7890") == "081234567890")
+  File "<project>/verify/checks/migration.py", line 24, in check
+    raise AssertionError(f"FAIL {label} {detail}")
+AssertionError: FAIL phone +62 -> 0

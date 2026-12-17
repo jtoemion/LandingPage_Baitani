@@ -1,0 +1,950 @@
+{
+  "capturedAt": "2026-12-15T19:13:21.420Z",
+  "results": [
+    {
+      "screen": "dashboard",
+      "width": 360,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 375,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 390,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 414,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 430,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 480,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 600,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 640,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 768,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 820,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 1024,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 1180,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 1280,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 1366,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "dashboard",
+      "width": 1440,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 360,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 375,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 390,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 414,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 430,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 480,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 600,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 640,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 768,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 820,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 1024,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 1180,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 1280,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 1366,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "member",
+      "width": 1440,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 360,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 375,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 390,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 414,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 430,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 480,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 600,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 640,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 768,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 820,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 1024,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 1180,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 1280,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 1366,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "sensus",
+      "width": 1440,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 360,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 375,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 390,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 414,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 430,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 480,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 600,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 640,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 768,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 820,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 1024,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 1180,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 1280,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 1366,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "presensi",
+      "width": 1440,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 360,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 375,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 390,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 414,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 430,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 480,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 600,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 640,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 768,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 820,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 1024,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 1180,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 1280,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 1366,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "doa",
+      "width": 1440,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 360,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 375,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 390,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 414,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 430,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 480,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 600,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 640,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 768,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 820,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 1024,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 1180,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 1280,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 1366,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "pastoral",
+      "width": 1440,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 360,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 375,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 390,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 414,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 430,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 480,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 600,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 640,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 768,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 820,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 1024,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 1180,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 1280,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 1366,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    },
+    {
+      "screen": "roster",
+      "width": 1440,
+      "fonts": {
+        "status": "loaded",
+        "icons": true,
+        "text": true
+      }
+    }
+  ]
+}

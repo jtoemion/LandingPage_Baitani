@@ -1,0 +1,194 @@
+{
+  "entries": [
+    {
+      "slot": 1,
+      "lens": "code",
+      "briefedAt": "2026-12-07T15:10:57.557Z",
+      "briefHead": "2cd978f825dbd8ee250bea7341d9b0a1aff48ae8",
+      "closedAt": "2026-12-07T15:13:00.759Z",
+      "findingsHash": "2c4aba3df356649258c0c3c3565bcd5733e7a325",
+      "ready": false,
+      "counts": {
+        "flags": 16,
+        "accepted": 15,
+        "rejected": 1,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 13,
+        "major": 2,
+        "minor": 1,
+        "nit": 0
+      }
+    },
+    {
+      "slot": 2,
+      "lens": "code",
+      "briefedAt": "2026-12-15T07:05:43.757Z",
+      "briefHead": "2cd978f825dbd8ee250bea7341d9b0a1aff48ae8",
+      "closedAt": "2026-12-15T08:28:51.682Z",
+      "findingsHash": "c73e313b3868c635a0d1f5f6b40ddac03a3f3e44",
+      "ready": false,
+      "counts": {
+        "flags": 14,
+        "accepted": 14,
+        "rejected": 0,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 12,
+        "major": 1,
+        "minor": 1,
+        "nit": 0
+      }
+    },
+    {
+      "slot": 3,
+      "lens": "product",
+      "briefedAt": "2026-12-15T08:28:52.389Z",
+      "briefHead": "7aafa9c4c240e8b2392ad0d63b8072a23a15a035",
+      "closedAt": "2026-12-15T14:25:47.433Z",
+      "findingsHash": "f8d365e961cd7d7cb91eeda875f78c0136ac34ad",
+      "ready": false,
+      "counts": {
+        "flags": 5,
+        "accepted": 4,
+        "rejected": 1,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 0,
+        "major": 4,
+        "minor": 1,
+        "nit": 0
+      }
+    },
+    {
+      "slot": 4,
+      "lens": "product",
+      "briefedAt": "2026-12-15T14:26:12.752Z",
+      "briefHead": "7aafa9c4c240e8b2392ad0d63b8072a23a15a035",
+      "closedAt": "2026-12-15T19:20:48.978Z",
+      "findingsHash": "98f3947316bb44733e841cd5a62e50814a033b64",
+      "ready": false,
+      "counts": {
+        "flags": 3,
+        "accepted": 2,
+        "rejected": 1,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 1,
+        "major": 1,
+        "minor": 1,
+        "nit": 0
+      }
+    },
+    {
+      "slot": 5,
+      "lens": "product",
+      "briefedAt": "2026-12-15T19:20:50.194Z",
+      "briefHead": "7f4bd48896635d1462a5b0193d20b5337ef6eabf",
+      "closedAt": "2026-12-15T19:45:46.241Z",
+      "findingsHash": "ce97f553dfa4fd47a2195e8379d453b98c04a7d0",
+      "ready": false,
+      "counts": {
+        "flags": 6,
+        "accepted": 6,
+        "rejected": 0,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 3,
+        "major": 2,
+        "minor": 1,
+        "nit": 0
+      }
+    },
+    {
+      "slot": 6,
+      "lens": "product",
+      "briefedAt": "2026-12-15T19:46:26.366Z",
+      "briefHead": "dc534210519a3ce52c6f8d33c3752fdd6abda11a",
+      "closedAt": "2026-12-16T03:11:39.723Z",
+      "findingsHash": "16394e2a07c6ab669207820f6a2307555b2a0a6b",
+      "ready": false,
+      "counts": {
+        "flags": 4,
+        "accepted": 4,
+        "rejected": 0,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 1,
+        "major": 0,
+        "minor": 3,
+        "nit": 0
+      }
+    },
+    {
+      "slot": 7,
+      "lens": "product",
+      "briefedAt": "2026-12-16T03:14:33.523Z",
+      "briefHead": "cfa3fe8cdc239e91421d308bdaf4d01aef23d7a6",
+      "closedAt": "2026-12-16T03:14:52.335Z",
+      "findingsHash": "5029679673805a1b81d5cd87ed57030e5a55c0b6",
+      "ready": false,
+      "counts": {
+        "flags": 10,
+        "accepted": 10,
+        "rejected": 0,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 4,
+        "major": 5,
+        "minor": 1,
+        "nit": 0
+      }
+    },
+    {
+      "slot": 8,
+      "lens": "ship",
+      "briefedAt": "2026-12-16T03:14:59.036Z",
+      "briefHead": "cfa3fe8cdc239e91421d308bdaf4d01aef23d7a6",
+      "closedAt": "2026-12-16T03:15:15.728Z",
+      "findingsHash": "16394e2a07c6ab669207820f6a2307555b2a0a6b",
+      "ready": false,
+      "counts": {
+        "flags": 4,
+        "accepted": 4,
+        "rejected": 0,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 1,
+        "major": 0,
+        "minor": 3,
+        "nit": 0
+      }
+    },
+    {
+      "slot": 9,
+      "lens": "ship",
+      "briefedAt": "2026-12-16T03:26:01.118Z",
+      "briefHead": "cfa3fe8cdc239e91421d308bdaf4d01aef23d7a6",
+      "closedAt": "2026-12-16T03:26:29.111Z",
+      "findingsHash": "443b8b3a29813016de2e1bd08ae6ca7768ddf22a",
+      "ready": true,
+      "counts": {
+        "flags": 0,
+        "accepted": 0,
+        "rejected": 0,
+        "deferred": 0
+      },
+      "severities": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 0,
+        "nit": 0
+      }
+    }
+  ],
+  "current": null
+}

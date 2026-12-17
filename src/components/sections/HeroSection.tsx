@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useCallback, useRef, useSyncExternalStore } from 'react';
 import Image from 'next/image';
-import { heroSlidesData } from '@/data/heroSlidesData';
 import { ChevronLeft, ChevronRight, Play, Pause, Compass, ArrowUpRight } from 'lucide-react';
+import { useSiteContent } from '@/lib/site-content/context';
+import type { HeroSlide } from '@/types';
 
 const SLIDE_DURATION = 6500; // 6.5s per slide
 
@@ -50,6 +51,9 @@ function resolveHeroCtaHref(href: string | undefined): string {
 }
 
 export default function HeroSection() {
+  const content = useSiteContent();
+  const heroSlidesData = content.get<HeroSlide[]>('hero.slides');
+  const t = (key: string) => content.get<string>(key);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
@@ -126,7 +130,7 @@ export default function HeroSection() {
   return (
     <section
       id="hero"
-      aria-label="Hero Carousel Banner"
+      aria-label={t('hero.slideAriaLabel')}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
@@ -170,7 +174,7 @@ export default function HeroSection() {
                       ? 'w-5 bg-[#785600]'
                       : 'w-1.5 bg-[#d3c4af] hover:bg-[#817563]'
                   }`}
-                  aria-label={`Slide ${idx + 1}`}
+                  aria-label={`${t('hero.dotLabelPrefix')} ${idx + 1}`}
                 />
               ))}
             </div>
@@ -181,7 +185,7 @@ export default function HeroSection() {
                 type="button"
                 onClick={() => setIsPlaying(!isPlaying)}
                 className="p-1 text-[#625e54] hover:text-[#1b1c1a] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#785600] rounded"
-                aria-label={isPlaying ? 'Jeda carousel otomatis' : 'Mulai carousel otomatis'}
+                aria-label={isPlaying ? t('hero.pauseLabel') : t('hero.playLabel')}
               >
                 {isPlaying && !prefersReducedMotion ? (
                   <Pause className="w-3.5 h-3.5" />
@@ -231,7 +235,7 @@ export default function HeroSection() {
               type="button"
               onClick={prevSlide}
               className="w-10 h-10 rounded-full bg-white/85 hover:bg-white text-[#1b1c1a] shadow-md flex items-center justify-center transition-all hover:scale-105 active:scale-95 backdrop-blur border border-[#e8e2d5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#785600]"
-              aria-label="Slide sebelumnya"
+              aria-label={t('hero.prevLabel')}
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -239,7 +243,7 @@ export default function HeroSection() {
               type="button"
               onClick={nextSlide}
               className="w-10 h-10 rounded-full bg-white/85 hover:bg-white text-[#1b1c1a] shadow-md flex items-center justify-center transition-all hover:scale-105 active:scale-95 backdrop-blur border border-[#e8e2d5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#785600]"
-              aria-label="Slide berikutnya"
+              aria-label={t('hero.nextLabel')}
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -307,7 +311,7 @@ export default function HeroSection() {
                     ? 'border-[#785600] ring-1 ring-[#785600]/20 shadow-sm'
                     : 'border-transparent hover:border-[#d3c4af] bg-white/80 hover:bg-white'
                 }`}
-                aria-label={`Pindah ke slide ${idx + 1}: ${slide.subtitle}`}
+                aria-label={`${t('hero.tabAriaPrefix')} ${idx + 1}: ${slide.subtitle}`}
                 aria-current={isActive}
               >
                 {/* Progress Line */}

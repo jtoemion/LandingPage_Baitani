@@ -1,7 +1,20 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
+import { usePortalData } from '@/lib/portal/usePortalData';
+import { displayPrayerStatus, prayerStatuses, type DisplayPrayerStatus, type PrayerStatus } from '@/lib/portal/prayer-status';
+ // Actual backend payload: Array<{ id, nama_pemohon, no_hp, kategori_doa, isi_doa, tanggal_submit, status_terjawab }>
+interface DoaRow {
+  id: string;
+  nama_pemohon: string;
+  no_hp: string;
+  kategori_doa: string;
+  isi_doa: string;
+  tanggal_submit: string;
+  status_terjawab: string;
+}
 
+// Derived UI type
 interface PrayerItem {
   id: string;
   name: string;
@@ -12,15 +25,15 @@ interface PrayerItem {
   date: string;
   content: string;
   detailLocation?: string;
-  status: 'active' | 'answered' | 'counseling';
+  status: DisplayPrayerStatus;
+  rawStatus: string;
 }
-
 export default function PortalDoaPage() {
   const [activeStreamFilter, setActiveStreamFilter] = useState<'all' | 'stream1' | 'stream2'>('all');
   const [activeCategoryFilter, setActiveCategoryFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'answered' | 'counseling'>('active');
+  const [statusFilter, setStatusFilter] = useState<'all' | DisplayPrayerStatus>('active');
   const [searchQuery, setSearchQuery] = useState('');
-  const [toastMessage, setToastMessage] = useState('');
+  const [saveToast, setSaveToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   // Form submission state
   const [formName, setFormName] = useState('');
@@ -30,155 +43,217 @@ export default function PortalDoaPage() {
   const [formContent, setFormContent] = useState('');
   const [formAnonymous, setFormAnonymous] = useState(false);
 
-  const [prayers, setPrayers] = useState<PrayerItem[]>([
-    {
-      id: 'DOA-101',
-      name: 'Bpk. S. Mulyadi',
-      category: 'Kesehatan & Pemulihan Medis',
-      stream: 'stream2',
-      subgroup: 'Dewasa Onsite',
-      contact: '0812-9811-xxxx',
-      date: '16 Oktober 2026',
-      content:
-        'Mohon doa penggembalaan untuk pemulihan pasca operasi pemasangan ring jantung di RSUD Syamsudin Sukabumi. Kiranya Tuhan memberi kekuatan dan damai sejahtera bagi keluarga.',
-      detailLocation: 'R. Teratai No. 412, RSUD R. Syamsudin, S.H.',
-      status: 'active',
-    },
-    {
-      id: 'DOA-102',
-      name: 'Ibu Cheren Masria',
-      category: 'Pelayanan & Studi Anak',
-      stream: 'stream1',
-      subgroup: 'Guru Indria',
-      contact: '0822-1015-xxxx',
-      date: '15 Oktober 2026',
-      content:
-        'Mendoakan 9 anak di Kelas Indria agar bertumbuh dalam pengenalan akan Tuhan Yesus sejak dini, serta memohon hikmat bagi seluruh guru dalam membimbing kelas setiap Minggu.',
-      status: 'active',
-    },
-    {
-      id: 'DOA-103',
-      name: 'Bpk. Eddy Mulyadi',
-      category: 'Pekerjaan & Usaha',
-      stream: 'stream1',
-      subgroup: 'Dewasa Onsite',
-      contact: '0816-4421-xxxx',
-      date: '14 Oktober 2026',
-      content:
-        'Ucapan syukur pemulihan kesehatan keluarga & kelancaran usaha sembako jemaat di Sukabumi. Kiranya menjadi berkat bagi sesama jemaat.',
-      status: 'answered',
-    },
-    {
-      id: 'DOA-104',
-      name: 'Ibu Wiesye Mirnawati',
-      category: 'Keluarga & Anak',
-      stream: 'stream1',
-      subgroup: 'Senior 2',
-      contact: '0813-1102-xxxx',
-      date: '12 Oktober 2026',
-      content:
-        'Mendoakan cucu dan anak yang sedang merantau bekerja di Jakarta. Kiranya senantiasa setia beribadah dan dijauhkan dari marabahaya.',
-      status: 'active',
-    },
-    {
-      id: 'DOA-105',
-      name: 'Keluarga Bpk. H',
-      category: 'Pemulihan Luka Batin & Krisis',
-      stream: 'stream2',
-      subgroup: 'Dewasa',
-      contact: '0815-6677-xxxx',
-      date: '10 Oktober 2026',
-      content:
-        'Bimbingan konseling pastoral pribadi menghadapi transisi hidup keluarga. Mohon topangan doa gembala secara berkala.',
-      status: 'counseling',
-    },
-  ]);
+  // Fetch raw doa rows from backend (with role=Gembala to see all including Khusus Gembala)
+  const { data: doaRows, isLoading, error, reload } = usePortalData<DoaRow[]>('/api/portal/data/doa?role=Gembala');
+  // Map raw rows to UI type
+  const prayers = useMemo((): PrayerItem[] => {
+    if (!doaRows) return [];
+    return doaRows.map(row => {
+      // Determine stream from kategori_doa
+      const isPrivate = row.kategori_doa === 'Khusus Gembala';
+      const stream = isPrivate ? 'stream2' : 'stream1';
+      
+      const status = displayPrayerStatus(row.status_terjawab);
+      
+      return {
+        id: row.id,
+        name: row.nama_pemohon,
+        category: row.kategori_doa,
+        stream,
+        subgroup: isPrivate ? 'Pastoral Gembala' : 'Umum',
+        contact: row.no_hp || '—',
+        date: row.tanggal_submit,
+        content: row.isi_doa,
+        detailLocation: undefined,
+        status,
+        rawStatus: row.status_terjawab,
+      };
+    });
+  }, [doaRows]);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage('');
-    }, 3500);
-  };
+  const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
+    setSaveToast({ message, type });
+    setTimeout(() => setSaveToast(null), 3500);
+  }, []);
 
-  const handleToggleAnswered = (id: string) => {
-    setPrayers((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, status: item.status === 'answered' ? 'active' : 'answered' }
-          : item
-      )
-    );
-    showToast('Status pokok doa berhasil diperbarui.');
-  };
-
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formContent) return;
-
-    const newPrayer: PrayerItem = {
-      id: `DOA-${Math.floor(Math.random() * 800 + 200)}`,
-      name: formAnonymous ? 'Anonim (Warga Baitani)' : formName || 'Jemaat Baitani',
-      category: formCategory,
-      stream: formStream,
-      subgroup: formStream === 'stream2' ? 'Khusus Gembala' : 'Jemaat Umum',
-      contact: formPhone || '0812xxxx',
-      date: 'Hari ini',
-      content: formContent,
-      status: 'active',
-    };
-
-    setPrayers([newPrayer, ...prayers]);
-    showToast(
-      formStream === 'stream2'
-        ? 'Pokok doa telah dienkripsi dan langsung diteruskan ke Gembala Sidang!'
-        : 'Pokok doa berhasil diajukan untuk Jam Doa Syafaat Rabu!'
-    );
-
-    // Reset Form
-    setFormName('');
-    setFormPhone('');
-    setFormContent('');
-    setFormAnonymous(false);
-  };
-
-  const filteredPrayers = prayers.filter((p) => {
-    // Stream filter
-    if (activeStreamFilter !== 'all' && p.stream !== activeStreamFilter) {
-      return false;
-    }
-
-    // Category filter
-    if (activeCategoryFilter !== 'all') {
-      if (!p.category.toLowerCase().includes(activeCategoryFilter.toLowerCase())) {
-        return false;
+  const handleToggleAnswered = useCallback(async (id: string, newStatus: PrayerStatus) => {
+    try {
+      const res = await fetch('/api/portal/write/doa-status', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status_terjawab: prayerStatuses[newStatus] }),
+      });
+      const result = await res.json();
+      if (result.success) {
+        showToast('Status doa diperbarui');
+        reload();
+      } else if (result.message && result.message.includes('tidak tersedia')) {
+        // Route not available or feature disabled - already handled by disabled state below
+        showToast('Fitur belum tersedia', 'error');
+      } else {
+        showToast(`Gagal: ${result.message || 'Unknown error'}`, 'error');
       }
+    } catch {
+      showToast('Kesalahan jaringan', 'error');
     }
+  }, [showToast, reload]);
 
-    // Status filter
-    if (statusFilter !== 'all' && p.status !== statusFilter) {
-      return false;
+  const handleFormSubmit = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formName || !formContent) {
+      showToast('Nama dan isi doa wajib diisi', 'error');
+      return;
     }
-
-    // Search query
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchName = p.name.toLowerCase().includes(q);
-      const matchContent = p.content.toLowerCase().includes(q);
-      const matchCat = p.category.toLowerCase().includes(q);
-      if (!matchName && !matchContent && !matchCat) return false;
+    const kategori = formStream === 'stream2' ? 'Khusus Gembala' : formCategory;
+    try {
+      const res = await fetch('/api/portal/write/doa', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nama_pemohon: formName,
+          no_hp: formPhone,
+          kategori_doa: kategori,
+          isi_doa: formContent,
+          anonymous: formAnonymous,
+        }),
+      });
+      const result = await res.json();
+      if (result.success) {
+        showToast(`Permohonan doa atas nama ${formName} berhasil dikirim`);
+        setFormName('');
+        setFormPhone('');
+        setFormContent('');
+        setFormAnonymous(false);
+        reload();
+      } else {
+        showToast(`Gagal: ${result.message || 'Unknown error'}`, 'error');
+      }
+    } catch {
+      showToast('Kesalahan jaringan', 'error');
     }
+  }, [formName, formPhone, formStream, formCategory, formContent, formAnonymous, showToast, reload]);
 
-    return true;
-  });
+  const filteredPrayers = useMemo(() => {
+    if (!prayers) return [];
+    return prayers.filter((p) => {
+      if (activeStreamFilter !== 'all' && p.stream !== activeStreamFilter) return false;
+      if (activeCategoryFilter !== 'all' && p.category !== activeCategoryFilter) return false;
+      if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+      if (searchQuery) {
+        const term = searchQuery.toLowerCase();
+        if (
+          !p.name.toLowerCase().includes(term) &&
+          !p.content.toLowerCase().includes(term) &&
+          !p.category.toLowerCase().includes(term)
+        ) return false;
+      }
+      return true;
+    });
+  }, [prayers, activeStreamFilter, activeCategoryFilter, statusFilter, searchQuery]);
+
+  // Get unique categories for filter
+  const categories = useMemo(() => {
+    if (!prayers) return [];
+    return [...new Set(prayers.map(p => p.category))];
+  }, [prayers]);
+
+  // Loading skeleton
+  if (isLoading) {
+    return (
+      <div className="flex flex-col w-full space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 animate-pulse">
+          <div className="flex items-center gap-1.5 font-label-sm text-xs text-[#665d52]">
+            <div className="h-4 w-32 bg-[#eae1d9] rounded"></div>
+            <div className="h-4 w-16 bg-[#eae1d9] rounded"></div>
+            <div className="h-4 w-24 bg-[#eae1d9] rounded"></div>
+          </div>
+          <div className="h-8 w-56 bg-[#eae1d9] rounded-full"></div>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-pulse">
+          <div className="lg:col-span-7">
+            <div className="h-6 w-48 bg-[#eae1d9] rounded mb-2"></div>
+            <div className="h-12 w-64 bg-[#eae1d9] rounded"></div>
+            <div className="h-8 w-80 bg-[#eae1d9] rounded mt-1"></div>
+          </div>
+          <div className="lg:col-span-5">
+            <div className="h-48 bg-[#eae1d9] rounded-2xl"></div>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-pulse">
+          <div className="h-48 bg-[#eae1d9] rounded-2xl"></div>
+          <div className="h-48 bg-[#eae1d9] rounded-2xl"></div>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-pulse">
+          <div className="lg:col-span-8">
+            <div className="h-20 bg-[#eae1d9] rounded-2xl"></div>
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="h-32 bg-[#eae1d9] rounded-2xl mt-4"></div>
+            ))}
+          </div>
+          <div className="lg:col-span-4 flex flex-col gap-4">
+            <div className="h-64 bg-[#eae1d9] rounded-2xl"></div>
+            <div className="h-48 bg-[#eae1d9] rounded-2xl"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="flex flex-col w-full space-y-6">
+        <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-[#eae1d9] flex flex-col items-center justify-center py-16">
+          <span className="material-symbols-outlined text-[48px] text-[#807666]">error_outline</span>
+          <p className="mt-4 font-body-sm text-sm text-[#665d52] text-center max-w-md">
+            Gagal memuat data doa: {error}
+          </p>
+          <button
+            onClick={reload}
+            className="mt-4 px-4 py-2 rounded-xl bg-[#785600] text-white font-label-sm text-xs font-bold hover:bg-[#5a4000] transition-colors"
+          >
+            Coba Lagi
+          </button>
+        </section>
+      </div>
+    );
+  }
+
+  // Empty state
+  if (!prayers || prayers.length === 0) {
+    return (
+      <div className="flex flex-col w-full space-y-6">
+        <section className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-[#eae1d9] flex flex-col items-center justify-center py-16">
+          <span className="material-symbols-outlined text-[48px] text-[#807666]">auto_awesome</span>
+          <p className="mt-4 font-body-sm text-sm text-[#665d52] text-center max-w-md">
+            Belum ada permohonan doa. Jadilah yang pertama mengajukan.
+          </p>
+          <button
+            onClick={reload}
+            className="mt-4 px-4 py-2 rounded-xl bg-[#785600] text-white font-label-sm text-xs font-bold hover:bg-[#5a4000] transition-colors"
+          >
+            Muat Ulang
+          </button>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col w-full space-y-6">
-      {/* Toast Alert */}
-      {toastMessage && (
-        <div className="fixed top-24 right-6 z-50 p-4 rounded-xl bg-white border border-[#785600] text-[#1f1b16] shadow-xl text-xs flex items-center gap-2.5 animate-in slide-in-from-top-4 duration-200">
-          <span className="material-symbols-outlined text-[#785600] text-[20px]">check_circle</span>
-          <span className="font-semibold">{toastMessage}</span>
+      {/* Save Toast */}
+      {saveToast && (
+        <div className={`fixed top-24 right-6 z-50 p-4 rounded-xl shadow-xl text-xs flex items-center gap-2.5 animate-in slide-in-from-top-4 duration-200 ${
+          saveToast.type === 'success'
+            ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+            : 'bg-rose-50 border border-rose-200 text-rose-800'
+        }`}>
+          <span className="material-symbols-outlined text-[20px]">
+            {saveToast.type === 'success' ? 'check_circle' : 'error'}
+          </span>
+          <span className="font-semibold">{saveToast.message}</span>
         </div>
       )}
 
@@ -225,10 +300,10 @@ export default function PortalDoaPage() {
             <span className="material-symbols-outlined text-[20px] text-[#785600]">format_quote</span>
           </div>
           <blockquote className="pl-2 font-headline-sm text-sm italic text-[#1f1b16] leading-relaxed">
-            “Janganlah hendaknya kamu kuatir tentang apapun juga, tetapi nyatakanlah dalam segala hal keinginanmu kepada Allah dalam doa dan permohonan dengan ucapan syukur.”
+            &ldquo;Janganlah hendaknya kamu kuatir tentang apapun juga, tetapi nyatakanlah dalam segala hal keinginanmu kepada Allah dalam doa dan permohonan dengan ucapan syukur.&rdquo;
           </blockquote>
           <div className="mt-2 pl-2 flex items-center justify-between text-xs text-[#665d52]">
-            <span className="font-bold text-[#785600]">— Filipi 4:6</span>
+            <span className="font-bold text-[#785600]">&mdash; Filipi 4:6</span>
             <span className="text-[11px] text-[#807666]">Pembaruan Renungan Mingguan</span>
           </div>
         </div>
@@ -258,7 +333,7 @@ export default function PortalDoaPage() {
                       Komunal
                     </span>
                   </div>
-                  <span className="text-xs text-[#665d52]">Rabu, 18.00 WIB — Aula Utama Lt. 2 GBI Baitani</span>
+                  <span className="text-xs text-[#665d52]">Rabu, 18.00 WIB &mdash; Aula Utama Lt. 2 GBI Baitani</span>
                 </div>
               </div>
               <span className="material-symbols-outlined text-[#807666] text-[18px]">public</span>
@@ -267,12 +342,12 @@ export default function PortalDoaPage() {
               Didoakan serempak bersama seluruh jemaat, pengerja, dan tim pendoa syafaat tetap. Pokok doa umum meliputi bangsa, gereja lokal, anak sekolah minggu, dan kesembuhan warga.
             </p>
           </div>
-          <div className="mt-4 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-xs text-[#665d52]">
+          <div className="mt-4 pt-3 border-t border-[#eae1d9] flex flex-wrap items-center justify-between gap-2 text-xs text-[#665d52]">
             <span className="flex items-center gap-1 font-semibold text-[#1f1b16]">
-              <span className="w-2 h-2 rounded-full bg-[#785600]"></span> 28 Pokok Doa Terjadwal Pekan Ini
+              <span className="w-2 h-2 rounded-full bg-[#785600]"></span> {prayers.filter((p) => p.stream === 'stream1' && p.status === 'active').length} Pokok Doa Stream 1 Aktif
             </span>
             <span className="text-[#785600] font-bold">
-              {activeStreamFilter === 'stream1' ? 'Filter Aktif ✓' : 'Klik Filter Stream 1'}
+              {activeStreamFilter === 'stream1' ? 'Filter Aktif &check;' : 'Klik Filter Stream 1'}
             </span>
           </div>
         </div>
@@ -296,7 +371,7 @@ export default function PortalDoaPage() {
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-[#1f1b16]">Stream 2: Khusus Pastoral Gembala Sidang</span>
                   </div>
-                  <span className="text-xs text-[#665d52]">Otoritas Eksklusif: Pdt. Kristianto, M.Th.</span>
+                  <span className="text-xs text-[#665d52]">Otoritas Eksklusif: Gembala yang bertugas</span>
                 </div>
               </div>
               <span className="px-2 py-0.5 rounded-full bg-[#785600] text-white text-[10px] font-bold flex items-center gap-1">
@@ -307,12 +382,12 @@ export default function PortalDoaPage() {
               Pergumulan sensitif (keluarga, pemulihan luka batin, sakit kritis, dan konseling pastoral pribadi). Sepenuhnya dirahasiakan, tidak dipublikasikan ke pendoa awam, dilayani tatap muka.
             </p>
           </div>
-          <div className="mt-4 pt-3 border-t border-[#eae1d9] flex items-center justify-between text-xs text-[#665d52]">
+          <div className="mt-4 pt-3 border-t border-[#eae1d9] flex flex-wrap items-center justify-between gap-2 text-xs text-[#665d52]">
             <span className="flex items-center gap-1.5 font-bold text-rose-800">
-              <span className="w-2 h-2 rounded-full bg-rose-600 animate-pulse"></span> 7 Permohonan Khusus Menunggu Respon
+              <span className="w-2 h-2 rounded-full bg-rose-600 animate-pulse"></span> {prayers.filter((p) => p.stream === 'stream2' && p.status !== 'answered').length} Permohonan Khusus Menunggu Respon
             </span>
             <span className="text-[#785600] font-bold">
-              {activeStreamFilter === 'stream2' ? 'Filter Aktif ✓' : 'Klik Filter Stream 2'}
+              {activeStreamFilter === 'stream2' ? 'Filter Aktif &check;' : 'Klik Filter Stream 2'}
             </span>
           </div>
         </div>
@@ -326,7 +401,7 @@ export default function PortalDoaPage() {
           <div className="bg-white rounded-2xl p-5 shadow-sm border border-[#eae1d9] flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Search Bar */}
-              <div className="relative flex-1 min-w-[240px]">
+              <div className="relative flex-1 min-w-full sm:min-w-[240px]">
                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#807666] text-[18px]">
                   search
                 </span>
@@ -334,336 +409,330 @@ export default function PortalDoaPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari pemohon, kata kunci pergumulan, atau no. arsip..."
-                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#fbf2ea] text-[#1f1b16] placeholder:text-[#807666] text-xs focus:outline-none focus:ring-1 focus:ring-[#785600] border border-transparent focus:border-[#d2c5b2]"
+                  placeholder="Cari nama, kategori, isi doa..."
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600] placeholder:text-[#807666]"
                 />
               </div>
 
-              {/* Scroll to form button */}
-              <button
-                type="button"
-                onClick={() => {
-                  const el = document.getElementById('form-pengajuan-doa');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="px-4 py-2 rounded-xl bg-[#785600] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm hover:bg-[#5a4000] cursor-pointer"
+              {/* Category Filter */}
+              <select
+                value={activeCategoryFilter}
+                onChange={(e) => setActiveCategoryFilter(e.target.value)}
+                className="px-3 py-2.5 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600] min-w-0 sm:min-w-[180px]"
               >
-                <span className="material-symbols-outlined text-[16px]">add_circle</span>
-                <span>+ Ajukan Pokok Doa Baru</span>
+                <option value="all">Semua Kategori</option>
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+
+              {/* Status Filter */}
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as 'all' | DisplayPrayerStatus)}
+                className="px-3 py-2.5 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600] min-w-0 sm:min-w-[160px]"
+              >
+                <option value="all">Semua Status</option>
+                <option value="active">Aktif</option>
+                <option value="answered">Terkabul</option>
+                <option value="deferred">Ditunda</option>
+                <option value="counseling">Konseling</option>
+              </select>
+
+              {/* Clear Filters */}
+              {(activeCategoryFilter !== 'all' || statusFilter !== 'all' || searchQuery) && (
+                <button
+                  onClick={() => {
+                    setActiveCategoryFilter('all');
+                    setStatusFilter('all');
+                    setSearchQuery('');
+                  }}
+                  className="px-3 py-2.5 rounded-xl bg-[#fbf2ea] text-[#785600] font-label-sm text-xs font-bold hover:bg-[#f6ece4] border border-[#d2c5b2] transition-all whitespace-nowrap"
+                >
+                  <span className="material-symbols-outlined text-[16px]">filter_alt_off</span>
+                  <span>Bersihkan</span>
+                </button>
+              )}
+            </div>
+
+            {/* Stream Toggle Pills */}
+            <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#eae1d9]">
+              <span className="text-xs text-[#665d52] font-medium">Stream:</span>
+              <button
+                onClick={() => setActiveStreamFilter(activeStreamFilter === 'stream1' ? 'all' : 'stream1')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  activeStreamFilter === 'stream1'
+                    ? 'bg-[#785600] text-white shadow-sm'
+                    : 'bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2]'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[14px] mr-1">groups</span> Stream 1: Komunal
               </button>
-            </div>
-
-            {/* Category Pills Filter */}
-            <div className="flex items-center gap-1.5 overflow-x-auto py-1 no-scrollbar text-xs">
-              {[
-                { id: 'all', label: 'Semua Kategori' },
-                { id: 'Kesehatan', label: 'Kesehatan & Kesembuhan' },
-                { id: 'Keluarga', label: 'Keluarga & Anak' },
-                { id: 'Pekerjaan', label: 'Pekerjaan & Usaha' },
-                { id: 'Pelayanan', label: 'Pelayanan' },
-              ].map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setActiveCategoryFilter(c.id)}
-                  className={`px-3 py-1.5 rounded-full font-semibold whitespace-nowrap transition-colors ${
-                    activeCategoryFilter === c.id
-                      ? 'bg-[#785600] text-white shadow-xs'
-                      : 'bg-[#fbf2ea] text-[#665d52] hover:bg-[#f6ece4]'
-                  }`}
-                >
-                  {c.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Status Tabs Secondary Filter */}
-            <div className="flex items-center justify-between pt-2 border-t border-[#eae1d9] text-xs text-[#665d52]">
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('active')}
-                  className={`flex items-center gap-1 font-bold ${
-                    statusFilter === 'active' ? 'text-[#785600] underline' : 'hover:text-[#1f1b16]'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[15px]">save_as</span>
-                  <span>Dalam Doa ({prayers.filter((p) => p.status === 'active').length})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('answered')}
-                  className={`flex items-center gap-1 font-bold ${
-                    statusFilter === 'answered' ? 'text-emerald-700 underline' : 'hover:text-[#1f1b16]'
-                  }`}
-                >
-                  <span>🕊️</span>
-                  <span>Telah Terjawab ({prayers.filter((p) => p.status === 'answered').length})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('counseling')}
-                  className={`flex items-center gap-1 font-bold ${
-                    statusFilter === 'counseling' ? 'text-rose-700 underline' : 'hover:text-[#1f1b16]'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[15px] text-[#ba1a1a]">priority_high</span>
-                  <span>Perlu Konseling ({prayers.filter((p) => p.status === 'counseling').length})</span>
-                </button>
-              </div>
-              <span className="text-[#807666] hidden sm:inline text-[11px]">
-                Filter: {activeStreamFilter.toUpperCase()}
-              </span>
+              <button
+                onClick={() => setActiveStreamFilter(activeStreamFilter === 'stream2' ? 'all' : 'stream2')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  activeStreamFilter === 'stream2'
+                    ? 'bg-rose-600 text-white shadow-sm'
+                    : 'bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2]'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[14px] mr-1">lock</span> Stream 2: Khusus Gembala
+              </button>
+              <button
+                onClick={() => setActiveStreamFilter('all')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  activeStreamFilter === 'all'
+                    ? 'bg-[#785600] text-white shadow-sm'
+                    : 'bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2]'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[14px] mr-1">apps</span> Semua
+              </button>
             </div>
           </div>
 
-          {/* Cards Stack */}
-          <div className="flex flex-col gap-4">
+          {/* Prayer Cards Listing */}
+          <div className="space-y-4">
             {filteredPrayers.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#665d52] bg-white rounded-2xl border border-[#eae1d9]">
-                Tidak ada pokok doa yang cocok dengan filter aktif.
+              <div className="bg-white rounded-2xl p-8 text-center border border-[#eae1d9]">
+                <span className="material-symbols-outlined text-[48px] text-[#807666]">auto_awesome</span>
+                <p className="mt-4 font-body-sm text-sm text-[#665d52]">
+                  Tidak ada permohonan doa yang cocok dengan filter
+                </p>
               </div>
             ) : (
               filteredPrayers.map((prayer) => (
-                <div
+                <article
                   key={prayer.id}
-                  className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col gap-3 border border-[#eae1d9]"
+                  className={`bg-white rounded-2xl p-5 shadow-sm transition-all border ${
+                    prayer.stream === 'stream2'
+                      ? 'border-rose-200 bg-rose-50/30'
+                      : 'border-[#eae1d9]'
+                  }`}
                 >
-                  {/* Left Color Stripe */}
-                  <div
-                    className={`absolute left-0 top-0 bottom-0 w-2 ${
-                      prayer.stream === 'stream2' ? 'bg-[#785600]' : 'bg-[#665d52]'
-                    }`}
-                  />
-
-                  <div className="flex flex-wrap items-start justify-between gap-3 pl-2">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[#f6ece4] flex items-center justify-center text-xs font-bold text-[#785600]">
-                        {prayer.name.slice(0, 2).toUpperCase()}
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                    <div className="flex items-start gap-4 min-w-0 flex-1">
+                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
+                        prayer.stream === 'stream2' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'
+                      }`}>
+                        <span className="material-symbols-outlined text-[22px]">
+                          {prayer.stream === 'stream2' ? 'lock' : 'public'}
+                        </span>
                       </div>
-                      <div className="flex flex-col">
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-bold text-[#1f1b16]">{prayer.name}</span>
-                          <span className="text-xs text-[#665d52]">({prayer.subgroup})</span>
-                          {prayer.stream === 'stream2' ? (
-                            <span className="px-2 py-0.5 rounded-full bg-[#785600] text-white text-[10px] font-bold flex items-center gap-1">
-                              <span className="material-symbols-outlined text-[11px]">lock</span> Khusus Gembala
-                            </span>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded-full bg-[#fbf2ea] text-[#665d52] text-[10px] font-bold border border-[#eae1d9]">
-                              Jam Doa Syafaat Rabu
-                            </span>
-                          )}
+                          <h3 className="font-body-md text-sm font-semibold text-[#1f1b16] break-words">{prayer.name}</h3>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                            prayer.stream === 'stream2'
+                              ? 'bg-rose-100 text-rose-800'
+                              : 'bg-emerald-100 text-emerald-800'
+                          }`}>
+                            {prayer.category}
+                          </span>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                            prayer.stream === 'stream2'
+                              ? 'bg-rose-100 text-rose-800'
+                              : 'bg-[#ffdea5] text-[#5d4200]'
+                          }`}>
+                            {prayer.stream === 'stream1' ? 'Komunal' : 'Rahasia Gembala'}
+                          </span>
+                          <span className="text-[10px] text-[#807666]">{prayer.date}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-[11px] text-[#665d52] mt-0.5">
-                          <span>{prayer.contact}</span>
-                          <span>•</span>
-                          <span>Diajukan: {prayer.date}</span>
-                        </div>
+                        <p className="font-body-sm text-xs text-[#665d52] mt-2 break-words">{prayer.content}</p>
+                        {prayer.contact !== '—' && (
+                          <p className="font-body-sm text-xs text-[#807666] mt-1">
+                            <span className="material-symbols-outlined text-[14px] inline align-middle mr-1">phone</span>
+                            {prayer.contact}
+                          </p>
+                        )}
                       </div>
                     </div>
-
-                    <span className="px-2.5 py-1 rounded-full bg-[#fbf2ea] text-[#1f1b16] text-[11px] font-semibold border border-[#eae1d9]">
-                      {prayer.category}
-                    </span>
-                  </div>
-
-                  <div className="pl-2 bg-[#fbf2ea]/70 p-3.5 rounded-xl border border-[#eae1d9]">
-                    <p className="font-body-md text-xs sm:text-sm text-[#1f1b16] leading-relaxed italic">
-                      “{prayer.content}”
-                    </p>
-                    {prayer.detailLocation && (
-                      <div className="mt-2 flex items-center gap-2 text-xs text-[#785600] font-semibold">
-                        <span className="material-symbols-outlined text-[16px]">local_hospital</span>
-                        <span>{prayer.detailLocation}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="pl-2 pt-1 flex flex-wrap items-center justify-between gap-3 text-xs">
-                    <div className="flex items-center gap-2">
-                      <a
-                        href={`https://wa.me/62${prayer.contact.replace(/\D/g, '')}?text=Syalom,%20kami%20dari%20GBI%20Baitani%20ikut%20mendoakan%20pokok%20doa%20Anda.`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-lg bg-[#fbf2ea] hover:bg-[#f6ece4] text-[#1f1b16] font-semibold flex items-center gap-1 border border-[#d2c5b2] transition-colors"
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <select
+                        value={prayer.status}
+                        onChange={(e) => handleToggleAnswered(prayer.id, e.target.value as PrayerStatus)}
+                        className={`px-2 py-1.5 rounded-xl text-[10px] font-semibold border transition-all ${
+                          prayer.status === 'answered'
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                            : prayer.status === 'counseling'
+                            ? 'bg-rose-100 text-rose-800 border-rose-200'
+                            : 'bg-amber-100 text-amber-800 border-amber-200'
+                        }`}
                       >
-                        <span className="material-symbols-outlined text-[15px] text-[#785600]">chat</span>
-                        <span>Hubungi via WA</span>
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => showToast(`Menjadwalkan konseling pastoral untuk ${prayer.name}`)}
-                        className="px-3 py-1.5 rounded-lg bg-[#fbf2ea] hover:bg-[#f6ece4] text-[#1f1b16] font-semibold flex items-center gap-1 border border-[#d2c5b2] transition-colors"
-                      >
-                        <span className="material-symbols-outlined text-[15px] text-[#785600]">event_available</span>
-                        <span>Jadwalkan Konseling</span>
-                      </button>
+                        <option value="active">Aktif</option>
+                        <option value="answered">Terkabul</option>
+                        <option value="deferred">Ditunda</option>
+                        {prayer.status === 'counseling' && <option value="counseling" disabled>Konseling (lama)</option>}
+                        {prayer.status === 'unknown' && <option value="unknown" disabled>{prayer.rawStatus || 'Status tidak tersedia'}</option>}
+                      </select>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleToggleAnswered(prayer.id)}
-                      className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1 transition-colors cursor-pointer ${
-                        prayer.status === 'answered'
-                          ? 'bg-emerald-700 text-white'
-                          : 'bg-[#785600] text-white hover:bg-[#5a4000]'
-                      }`}
-                    >
-                      <span className="material-symbols-outlined text-[15px]">check_circle</span>
-                      <span>{prayer.status === 'answered' ? 'Telah Terjawab ✓' : 'Tandai Terjawab'}</span>
-                    </button>
                   </div>
-                </div>
+                </article>
               ))
             )}
           </div>
         </div>
 
-        {/* Right Column: Submission Form & Devotional Widgets (4 Cols) */}
-        <div className="lg:col-span-4 flex flex-col gap-6">
-          {/* Submission Form Card */}
-          <div
-            id="form-pengajuan-doa"
-            className="bg-white rounded-2xl p-6 shadow-sm border border-[#eae1d9] flex flex-col gap-4"
-          >
-            <div className="flex items-center justify-between pb-3 border-b border-[#eae1d9]">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#785600] text-[20px]">edit_note</span>
-                <h3 className="font-title-sm text-sm font-bold text-[#1f1b16]">Ajukan Pokok Doa Baru</h3>
-              </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#f6ece4] text-[#785600]">
-                24 Jam
-              </span>
+        {/* Right Column: Fast Form & Widgets (4 Cols) */}
+        <div className="lg:col-span-4 flex flex-col gap-4">
+          {/* Fast Submission Form */}
+          <section className="bg-white rounded-2xl p-5 shadow-sm border border-[#eae1d9]">
+            <div className="flex items-center gap-2 mb-4">
+              <span className="material-symbols-outlined text-[20px] text-[#785600]">add_circle</span>
+              <h3 className="font-headline-md text-lg text-[#1f1b16] font-bold">Ajukan Permohonan Doa</h3>
             </div>
-
-            <form onSubmit={handleFormSubmit} className="flex flex-col gap-3 text-xs">
+            <form onSubmit={handleFormSubmit} className="space-y-3">
               <div>
-                <label className="block font-semibold text-[#1f1b16] mb-1">Nama Pemohon / Keluarga</label>
+                <label className="block text-xs font-medium text-[#665d52] mb-1">Nama Pemohon</label>
                 <input
                   type="text"
-                  disabled={formAnonymous}
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  placeholder={formAnonymous ? 'Disembunyikan (Anonim)' : 'Contoh: Ibu Sandra / Kel. Bp. Rudi'}
-                  className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600] disabled:opacity-50"
+                  placeholder="Nama lengkap"
+                  className="w-full px-3 py-2 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                  required
                 />
               </div>
-
               <div>
-                <label className="block font-semibold text-[#1f1b16] mb-1">Nomor WhatsApp Aktif</label>
+                <label className="block text-xs font-medium text-[#665d52] mb-1">No. WhatsApp</label>
                 <input
                   type="tel"
                   value={formPhone}
                   onChange={(e) => setFormPhone(e.target.value)}
-                  placeholder="0812xxxx"
-                  className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                  placeholder="08xx-xxxx-xxxx (opsional)"
+                  className="w-full px-3 py-2 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600]"
                 />
               </div>
-
               <div>
-                <label className="block font-semibold text-[#1f1b16] mb-1">Klasifikasi Jalur Doa</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setFormStream('stream1')}
-                    className={`p-2 rounded-xl border text-left flex flex-col gap-0.5 transition-all ${
-                      formStream === 'stream1'
-                        ? 'border-[#785600] bg-[#ffdea5]/40 text-[#5a4000] font-bold'
-                        : 'border-[#eae1d9] bg-[#fbf2ea] text-[#665d52]'
-                    }`}
-                  >
-                    <span className="text-[11px]">Stream 1</span>
-                    <span className="text-[10px] opacity-80">Doa Syafaat Rabu</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFormStream('stream2')}
-                    className={`p-2 rounded-xl border text-left flex flex-col gap-0.5 transition-all ${
-                      formStream === 'stream2'
-                        ? 'border-[#785600] bg-[#785600] text-white font-bold'
-                        : 'border-[#eae1d9] bg-[#fbf2ea] text-[#665d52]'
-                    }`}
-                  >
-                    <span className="text-[11px] flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[12px]">lock</span> Stream 2
-                    </span>
-                    <span className="text-[10px] opacity-80">Privat Gembala</span>
-                  </button>
-                </div>
+                <label className="block text-xs font-medium text-[#665d52] mb-1">Jenis Doa</label>
+                <select
+                  value={formStream}
+                  onChange={(e) => setFormStream(e.target.value as 'stream1' | 'stream2')}
+                  className="w-full px-3 py-2 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                >
+                  <option value="stream1">Stream 1: Umum / Komunal</option>
+                  <option value="stream2">Stream 2: Khusus Gembala (Rahasia)</option>
+                </select>
               </div>
-
               <div>
-                <label className="block font-semibold text-[#1f1b16] mb-1">Kategori Pergumulan</label>
+                <label className="block text-xs font-medium text-[#665d52] mb-1">Kategori</label>
                 <select
                   value={formCategory}
                   onChange={(e) => setFormCategory(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600]"
                 >
                   <option value="Kesehatan & Pemulihan">Kesehatan &amp; Pemulihan</option>
-                  <option value="Keluarga & Anak">Keluarga &amp; Anak</option>
-                  <option value="Pekerjaan & Usaha">Pekerjaan &amp; Usaha</option>
-                  <option value="Pertumbuhan Rohani">Pertumbuhan Rohani</option>
-                  <option value="Duka Cita & Penguatan">Duka Cita &amp; Penguatan</option>
-                  <option value="Ucapan Syukur">Ucapan Syukur</option>
+                  <option value="Keluarga & Rumah Tangga">Keluarga &amp; Rumah Tangga</option>
+                  <option value="Pekerjaan & Keuangan">Pekerjaan &amp; Keuangan</option>
+                  <option value="Anak & Pendidikan">Anak &amp; Pendidikan</option>
+                  <option value="Rohani & Pertumbuhan Iman">Rohani &amp; Pertumbuhan Iman</option>
+                  <option value="Lainnya">Lainnya</option>
                 </select>
               </div>
-
               <div>
-                <label className="block font-semibold text-[#1f1b16] mb-1">Uraian Pokok Doa</label>
+                <label className="block text-xs font-medium text-[#665d52] mb-1">Isi Permohonan Doa</label>
                 <textarea
-                  rows={3}
-                  required
                   value={formContent}
                   onChange={(e) => setFormContent(e.target.value)}
-                  placeholder="Tuliskan jeritan hati, nama orang sakit, atau kebutuhan doa secara jelas..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                  rows={4}
+                  placeholder="Tuliskan jeritan hati atau permohonan doa Anda..."
+                  className="w-full px-3 py-2 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600] resize-none"
+                  required
                 />
               </div>
-
               <div className="flex items-center gap-2">
                 <input
                   type="checkbox"
-                  id="anonymousCheck"
+                  id="anonymous"
                   checked={formAnonymous}
                   onChange={(e) => setFormAnonymous(e.target.checked)}
-                  className="w-3.5 h-3.5 rounded text-[#785600] accent-[#785600]"
+                  className="w-4 h-4 rounded text-[#785600] focus:ring-[#785600]/20 accent-[#785600] cursor-pointer"
                 />
-                <label htmlFor="anonymousCheck" className="text-xs text-[#1f1b16] font-medium cursor-pointer">
-                  Ajukan secara Anonim (Nama disamarkan)
+                <label htmlFor="anonymous" className="text-xs text-[#665d52]">
+                  Ajukan secara anonim (nama dan nomor telepon disembunyikan dari pendoa umum; Gembala tetap dapat melihatnya)
                 </label>
               </div>
-
               <button
                 type="submit"
-                className="w-full py-2.5 px-4 rounded-xl bg-[#785600] text-white font-label-md text-xs font-bold hover:bg-[#5a4000] shadow-sm transition-all mt-2 cursor-pointer"
+                className="w-full h-10 bg-[#785600] hover:bg-[#5a4000] text-white font-label-md text-xs font-bold rounded-xl shadow-md shadow-[#785600]/20 flex items-center justify-center gap-2 transition-all"
               >
-                Kirim ke Mezbah Doa Baitani
+                <span className="material-symbols-outlined text-[18px]">send</span>
+                <span>Kirim Permohonan Doa</span>
               </button>
             </form>
-          </div>
+          </section>
 
-          {/* Weekly Prayer Schedule Widget */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#eae1d9] flex flex-col gap-3">
-            <div className="flex items-center gap-2 pb-2 border-b border-[#eae1d9]">
-              <span className="material-symbols-outlined text-[#785600] text-[20px]">event_note</span>
-              <h3 className="font-title-sm text-sm font-bold text-[#1f1b16]">Jadwal Mezbah Doa Baitani</h3>
+          {/* Stats Summary Widget */}
+          <section className="bg-white rounded-2xl p-5 shadow-sm border border-[#eae1d9]">
+            <h3 className="font-headline-sm text-sm font-bold text-[#1f1b16] mb-3 flex items-center gap-2">
+              <span className="material-symbols-outlined text-[18px] text-[#785600]">analytics</span>
+              Ringkasan Semua Permohonan
+            </h3>
+            <div className="space-y-3 text-xs">
+              <div className="flex items-center justify-between p-2 rounded-xl bg-[#fbf2ea]">
+                <span className="text-[#665d52]">Total Permohonan</span>
+                <span className="font-bold text-[#1f1b16]">{prayers.length}</span>
+              </div>
+              <div className="flex items-center justify-between p-2 rounded-xl bg-emerald-50">
+                <span className="text-[#665d52]">Komunal (Stream 1)</span>
+                <span className="font-bold text-emerald-700">{prayers.filter(p => p.stream === 'stream1').length}</span>
+              </div>
+              <div className="flex items-center justify-between p-2 rounded-xl bg-rose-50">
+                <span className="text-[#665d52]">Khusus Gembala (Stream 2)</span>
+                <span className="font-bold text-rose-700">{prayers.filter(p => p.stream === 'stream2').length}</span>
+              </div>
+              <div className="flex items-center justify-between p-2 rounded-xl bg-amber-50">
+                <span className="text-[#665d52]">Menunggu Respon</span>
+                <span className="font-bold text-amber-700">{prayers.filter(p => p.status === 'active').length}</span>
+              </div>
+              <div className="flex items-center justify-between p-2 rounded-xl bg-emerald-50">
+                <span className="text-[#665d52]">Terkabul</span>
+                <span className="font-bold text-emerald-700">{prayers.filter(p => p.status === 'answered').length}</span>
+              </div>
+              <div className="flex items-center justify-between p-2 rounded-xl bg-rose-50">
+                <span className="text-[#665d52]">Dalam Konseling</span>
+                <span className="font-bold text-rose-700">{prayers.filter(p => p.status === 'counseling').length}</span>
+              </div>
+              <div className="flex items-center justify-between p-2 rounded-xl bg-amber-50">
+                <span className="text-[#665d52]">Ditunda</span>
+                <span className="font-bold text-amber-700">{prayers.filter(p => p.status === 'deferred').length}</span>
+              </div>
             </div>
-            <div className="space-y-2.5 text-xs">
-              <div className="p-2.5 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] flex items-start gap-2.5">
-                <span className="font-bold text-[#785600] whitespace-nowrap">Rabu 18:00</span>
-                <span className="text-[#665d52]">Jam Doa Syafaat Jemaat &amp; Pengurapan (Aula Lt. 2)</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] flex items-start gap-2.5">
-                <span className="font-bold text-[#785600] whitespace-nowrap">Sabtu 05:30</span>
-                <span className="text-[#665d52]">Doa Fajar Pengerja &amp; Pengurus Sidang</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] flex items-start gap-2.5">
-                <span className="font-bold text-[#785600] whitespace-nowrap">Minggu 06:15</span>
-                <span className="text-[#665d52]">Doa Konsistori Sebelum Ibadah Raya 1</span>
-              </div>
+          </section>
+
+          {/* Quick Actions */}
+          <section className="bg-white rounded-2xl p-5 shadow-sm border border-[#eae1d9]">
+            <h3 className="font-headline-sm text-sm font-bold text-[#1f1b16] mb-3 flex items-center gap-2">
+              <span className="material-symbols-outlined text-[18px] text-[#785600]">flash_on</span>
+              Aksi Cepat
+            </h3>
+            <div className="space-y-2">
+              <button
+                disabled
+                title="Belum tersedia"
+                className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] text-[#665d52] font-label-sm text-xs font-bold border border-[#eae1d9] text-left flex items-center gap-2 cursor-not-allowed"
+              >
+                <span className="material-symbols-outlined text-[18px] text-[#665d52]">print</span>
+                <span>Cetak Buku Doa Mingguan — Belum tersedia</span>
+              </button>
+              <button
+                disabled
+                title="Belum tersedia"
+                className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] text-[#665d52] font-label-sm text-xs font-bold border border-[#eae1d9] text-left flex items-center gap-2 cursor-not-allowed"
+              >
+                <span className="material-symbols-outlined text-[18px] text-[#665d52]">download</span>
+                <span>Ekspor ke Excel — Belum tersedia</span>
+              </button>
+              <button
+                disabled
+                title="Belum tersedia"
+                className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] text-[#665d52] font-label-sm text-xs font-bold border border-[#eae1d9] text-left flex items-center gap-2 cursor-not-allowed"
+              >
+                <span className="material-symbols-outlined text-[18px] text-[#665d52]">schedule</span>
+                <span>Jadwal Jam Doa Syafaat — Belum tersedia</span>
+              </button>
             </div>
-          </div>
+          </section>
         </div>
       </div>
     </div>

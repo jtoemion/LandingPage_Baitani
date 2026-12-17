@@ -1,0 +1,567 @@
+{
+  "users": [
+    {
+      "id": "USR-00000001",
+      "no_whatsapp": "081200000001",
+      "pin_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "nama": "Pdt. Budi Santoso",
+      "role": "Gembala",
+      "kelas_asuhan": null,
+      "is_active": true,
+      "last_login": "2026-01-15T08:00:00.000Z"
+    },
+    {
+      "id": "USR-00000002",
+      "no_whatsapp": "081200000002",
+      "pin_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "nama": "Yessy Wijaya",
+      "role": "Sekretariat",
+      "kelas_asuhan": null,
+      "is_active": true,
+      "last_login": "2026-01-15T08:00:00.000Z"
+    },
+    {
+      "id": "USR-00000003",
+      "no_whatsapp": "081200000003",
+      "pin_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "nama": "Bpk. Agus Prasetyo",
+      "role": "Guru",
+      "kelas_asuhan": "Anak-Anak",
+      "is_active": true,
+      "last_login": "2026-01-15T08:00:00.000Z"
+    },
+    {
+      "id": "USR-00000004",
+      "no_whatsapp": "081200000004",
+      "pin_hash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "nama": "Ibu Siti Rahayu",
+      "role": "Jemaat",
+      "kelas_asuhan": "Remaja",
+      "is_active": true,
+      "last_login": "2026-01-15T08:00:00.000Z"
+    }
+  ],
+  "jemaat": [
+    {
+      "id": "JEM-00000001",
+      "nama_lengkap": "Pdt. Budi Santoso",
+      "nama_panggilan": "Pdt. Budi",
+      "tanggal_lahir": "1975-03-15",
+      "jenis_kelamin": "Laki-laki",
+      "kelas_kategorial": "Dewasa",
+      "no_hp": "081200000001",
+      "nama_wali": "",
+      "hp_wali": "",
+      "alamat": "Jl. Merdeka No. 1, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": true,
+      "catatan_pastoral": "Gembala Jemaat"
+    },
+    {
+      "id": "JEM-00000002",
+      "nama_lengkap": "Yessy Wijaya",
+      "nama_panggilan": "Yessy",
+      "tanggal_lahir": "1980-07-22",
+      "jenis_kelamin": "Perempuan",
+      "kelas_kategorial": "Dewasa",
+      "no_hp": "081200000002",
+      "nama_wali": "",
+      "hp_wali": "",
+      "alamat": "Jl. Sudirman No. 45, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": true,
+      "catatan_pastoral": "Sekretaris Jemaat"
+    },
+    {
+      "id": "JEM-00000003",
+      "nama_lengkap": "Bpk. Agus Prasetyo",
+      "nama_panggilan": "Agus",
+      "tanggal_lahir": "1985-11-10",
+      "jenis_kelamin": "Laki-laki",
+      "kelas_kategorial": "Anak-Anak",
+      "no_hp": "081200000003",
+      "nama_wali": "",
+      "hp_wali": "",
+      "alamat": "Jl. Ahmad Yani No. 12, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": true,
+      "catatan_pastoral": "Guru Kelas Anak-Anak"
+    },
+    {
+      "id": "JEM-00000004",
+      "nama_lengkap": "Ibu Siti Rahayu",
+      "nama_panggilan": "Siti",
+      "tanggal_lahir": "1990-05-18",
+      "jenis_kelamin": "Perempuan",
+      "kelas_kategorial": "Remaja",
+      "no_hp": "081200000004",
+      "nama_wali": "",
+      "hp_wali": "",
+      "alamat": "Jl. Gatot Subroto No. 8, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": true,
+      "catatan_pastoral": "Anggota Kelas Remaja"
+    },
+    {
+      "id": "JEM-00000005",
+      "nama_lengkap": "Bpk. Dedi Kurniawan",
+      "nama_panggilan": "Dedi",
+      "tanggal_lahir": "1982-09-30",
+      "jenis_kelamin": "Laki-laki",
+      "kelas_kategorial": "Dewasa",
+      "no_hp": "081200000005",
+      "nama_wali": "",
+      "hp_wali": "",
+      "alamat": "Jl. Veteran No. 22, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": true,
+      "catatan_pastoral": ""
+    },
+    {
+      "id": "JEM-00000006",
+      "nama_lengkap": "Ibu Lestari Handayani",
+      "nama_panggilan": "Lestari",
+      "tanggal_lahir": "1988-01-25",
+      "jenis_kelamin": "Perempuan",
+      "kelas_kategorial": "Dewasa",
+      "no_hp": "081200000006",
+      "nama_wali": "",
+      "hp_wali": "",
+      "alamat": "Jl. Pahlawan No. 17, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": true,
+      "catatan_pastoral": ""
+    },
+    {
+      "id": "JEM-00000007",
+      "nama_lengkap": "Bpk. Rudi Hartono",
+      "nama_panggilan": "Rudi",
+      "tanggal_lahir": "1995-06-12",
+      "jenis_kelamin": "Laki-laki",
+      "kelas_kategorial": "Remaja",
+      "no_hp": "081200000007",
+      "nama_wali": "Bpk. Dedi Kurniawan",
+      "hp_wali": "081200000005",
+      "alamat": "Jl. Veteran No. 22, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": true,
+      "catatan_pastoral": "Anak Bpk. Dedi"
+    },
+    {
+      "id": "JEM-00000008",
+      "nama_lengkap": "Ibu Maya Sari",
+      "nama_panggilan": "Maya",
+      "tanggal_lahir": "1997-08-03",
+      "jenis_kelamin": "Perempuan",
+      "kelas_kategorial": "Remaja",
+      "no_hp": "081200000008",
+      "nama_wali": "Ibu Lestari Handayani",
+      "hp_wali": "081200000006",
+      "alamat": "Jl. Pahlawan No. 17, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": true,
+      "catatan_pastoral": "Anak Ibu Lestari"
+    },
+    {
+      "id": "JEM-00000009",
+      "nama_lengkap": "Bpk. Andi Wijaya",
+      "nama_panggilan": "Andi",
+      "tanggal_lahir": "2010-04-20",
+      "jenis_kelamin": "Laki-laki",
+      "kelas_kategorial": "Anak-Anak",
+      "no_hp": "",
+      "nama_wali": "Bpk. Agus Prasetyo",
+      "hp_wali": "081200000003",
+      "alamat": "Jl. Ahmad Yani No. 12, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": false,
+      "catatan_pastoral": "Anak Bpk. Agus"
+    },
+    {
+      "id": "JEM-00000010",
+      "nama_lengkap": "Ibu Rina Marlina",
+      "nama_panggilan": "Rina",
+      "tanggal_lahir": "2011-12-05",
+      "jenis_kelamin": "Perempuan",
+      "kelas_kategorial": "Anak-Anak",
+      "no_hp": "",
+      "nama_wali": "Bpk. Agus Prasetyo",
+      "hp_wali": "081200000003",
+      "alamat": "Jl. Ahmad Yani No. 12, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": false,
+      "catatan_pastoral": "Anak Bpk. Agus"
+    },
+    {
+      "id": "JEM-00000011",
+      "nama_lengkap": "Bpk. Joko Susilo",
+      "nama_panggilan": "Joko",
+      "tanggal_lahir": "1978-02-14",
+      "jenis_kelamin": "Laki-laki",
+      "kelas_kategorial": "Dewasa",
+      "no_hp": "081200000011",
+      "nama_wali": "",
+      "hp_wali": "",
+      "alamat": "Jl. Cendrawasih No. 9, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": true,
+      "catatan_pastoral": ""
+    },
+    {
+      "id": "JEM-00000012",
+      "nama_lengkap": "Ibu Dewi Sartika",
+      "nama_panggilan": "Dewi",
+      "tanggal_lahir": "1983-10-08",
+      "jenis_kelamin": "Perempuan",
+      "kelas_kategorial": "Dewasa",
+      "no_hp": "081200000012",
+      "nama_wali": "",
+      "hp_wali": "",
+      "alamat": "Jl. Kenanga No. 3, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": true,
+      "catatan_pastoral": ""
+    },
+    {
+      "id": "JEM-00000013",
+      "nama_lengkap": "Bpk. Budi Santoso Jr",
+      "nama_panggilan": "Budi Jr",
+      "tanggal_lahir": "2010-12-15",
+      "jenis_kelamin": "Laki-laki",
+      "kelas_kategorial": "Anak-Anak",
+      "no_hp": "",
+      "nama_wali": "Pdt. Budi Santoso",
+      "hp_wali": "081200000001",
+      "alamat": "Jl. Merdeka No. 1, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": false,
+      "catatan_pastoral": "Anak Pdt. Budi"
+    },
+    {
+      "id": "JEM-00000014",
+      "nama_lengkap": "Ibu Yeni Januar",
+      "nama_panggilan": "Yeni",
+      "tanggal_lahir": "1990-01-15",
+      "jenis_kelamin": "Perempuan",
+      "kelas_kategorial": "Dewasa",
+      "no_hp": "081200000014",
+      "nama_wali": "",
+      "hp_wali": "",
+      "alamat": "Jl. Januar No. 1, Sukabumi",
+      "status_keanggotaan": "Aktif",
+      "is_baptis": true,
+      "catatan_pastoral": "Test Jan birthday rollover"
+    }
+  ],
+  "presensi": [
+    {
+      "id": "PRS-00000001",
+      "tanggal_ibadah": "2026-01-04",
+      "kelas_kategorial": "Anak-Anak",
+      "jemaat_id": "JEM-00000009",
+      "nama_jemaat": "Bpk. Andi Wijaya",
+      "status_kehadiran": "Hadir",
+      "guru_pencatat": "Bpk. Agus Prasetyo",
+      "waktu_submit": "2026-01-04T10:30:00.000Z"
+    },
+    {
+      "id": "PRS-00000002",
+      "tanggal_ibadah": "2026-01-04",
+      "kelas_kategorial": "Anak-Anak",
+      "jemaat_id": "JEM-00000010",
+      "nama_jemaat": "Ibu Rina Marlina",
+      "status_kehadiran": "Hadir",
+      "guru_pencatat": "Bpk. Agus Prasetyo",
+      "waktu_submit": "2026-01-04T10:31:00.000Z"
+    },
+    {
+      "id": "PRS-00000003",
+      "tanggal_ibadah": "2026-01-11",
+      "kelas_kategorial": "Anak-Anak",
+      "jemaat_id": "JEM-00000009",
+      "nama_jemaat": "Bpk. Andi Wijaya",
+      "status_kehadiran": "Hadir",
+      "guru_pencatat": "Bpk. Agus Prasetyo",
+      "waktu_submit": "2026-01-11T10:29:00.000Z"
+    },
+    {
+      "id": "PRS-00000004",
+      "tanggal_ibadah": "2026-01-11",
+      "kelas_kategorial": "Anak-Anak",
+      "jemaat_id": "JEM-00000010",
+      "nama_jemaat": "Ibu Rina Marlina",
+      "status_kehadiran": "Tidak Hadir",
+      "guru_pencatat": "Bpk. Agus Prasetyo",
+      "waktu_submit": "2026-01-11T10:30:00.000Z"
+    },
+    {
+      "id": "PRS-00000005",
+      "tanggal_ibadah": "2026-01-18",
+      "kelas_kategorial": "Anak-Anak",
+      "jemaat_id": "JEM-00000009",
+      "nama_jemaat": "Bpk. Andi Wijaya",
+      "status_kehadiran": "Hadir",
+      "guru_pencatat": "Bpk. Agus Prasetyo",
+      "waktu_submit": "2026-01-18T10:28:00.000Z"
+    },
+    {
+      "id": "PRS-00000006",
+      "tanggal_ibadah": "2026-01-18",
+      "kelas_kategorial": "Anak-Anak",
+      "jemaat_id": "JEM-00000010",
+      "nama_jemaat": "Ibu Rina Marlina",
+      "status_kehadiran": "Hadir",
+      "guru_pencatat": "Bpk. Agus Prasetyo",
+      "waktu_submit": "2026-01-18T10:29:00.000Z"
+    },
+    {
+      "id": "PRS-00000007",
+      "tanggal_ibadah": "2026-01-25",
+      "kelas_kategorial": "Anak-Anak",
+      "jemaat_id": "JEM-00000009",
+      "nama_jemaat": "Bpk. Andi Wijaya",
+      "status_kehadiran": "Hadir",
+      "guru_pencatat": "Bpk. Agus Prasetyo",
+      "waktu_submit": "2026-01-25T10:30:00.000Z"
+    },
+    {
+      "id": "PRS-00000008",
+      "tanggal_ibadah": "2026-01-25",
+      "kelas_kategorial": "Anak-Anak",
+      "jemaat_id": "JEM-00000010",
+      "nama_jemaat": "Ibu Rina Marlina",
+      "status_kehadiran": "Hadir",
+      "guru_pencatat": "Bpk. Agus Prasetyo",
+      "waktu_submit": "2026-01-25T10:31:00.000Z"
+    }
+  ],
+  "tamu": [
+    {
+      "id": "TAM-00000001",
+      "tanggal_ibadah": "2026-01-04",
+      "kelas_kategorial": "Anak-Anak",
+      "nama_tamu": "Bpk. Wawan Setiawan",
+      "no_hp": "081300000001",
+      "alamat": "Jl. Cendrawasih No. 15",
+      "kelas_asal": "TK A",
+      "waktu_submit": "2026-01-04T10:15:00.000Z"
+    },
+    {
+      "id": "TAM-00000002",
+      "tanggal_ibadah": "2026-01-11",
+      "kelas_kategorial": "Anak-Anak",
+      "nama_tamu": "Ibu Sari Dewi",
+      "no_hp": "081300000002",
+      "alamat": "Jl. Kenanga No. 8",
+      "kelas_asal": "TK B",
+      "waktu_submit": "2026-01-11T10:20:00.000Z"
+    },
+    {
+      "id": "TAM-00000003",
+      "tanggal_ibadah": "2026-01-18",
+      "kelas_kategorial": "Anak-Anak",
+      "nama_tamu": "Bpk. Rian Hidayat",
+      "no_hp": "081300000003",
+      "alamat": "Jl. Merpati No. 22",
+      "kelas_asal": "SD 1",
+      "waktu_submit": "2026-01-18T10:18:00.000Z"
+    },
+    {
+      "id": "TAM-00000004",
+      "tanggal_ibadah": "2026-01-25",
+      "kelas_kategorial": "Anak-Anak",
+      "nama_tamu": "Ibu Maya Putri",
+      "no_hp": "081300000004",
+      "alamat": "Jl. Flamboyan No. 7",
+      "kelas_asal": "SD 2",
+      "waktu_submit": "2026-01-25T10:22:00.000Z"
+    }
+  ],
+  "persembahan": [
+    {
+      "id": "PER-00000001",
+      "tanggal_ibadah": "2026-01-04",
+      "kelas_kategorial": "Anak-Anak",
+      "nominal_rupiah": 150000,
+      "guru_pencatat": "Bpk. Agus Prasetyo",
+      "waktu_submit": "2026-01-04T11:00:00.000Z"
+    },
+    {
+      "id": "PER-00000002",
+      "tanggal_ibadah": "2026-01-11",
+      "kelas_kategorial": "Anak-Anak",
+      "nominal_rupiah": 175000,
+      "guru_pencatat": "Bpk. Agus Prasetyo",
+      "waktu_submit": "2026-01-11T11:05:00.000Z"
+    },
+    {
+      "id": "PER-00000003",
+      "tanggal_ibadah": "2026-01-18",
+      "kelas_kategorial": "Anak-Anak",
+      "nominal_rupiah": 200000,
+      "guru_pencatat": "Bpk. Agus Prasetyo",
+      "waktu_submit": "2026-01-18T11:02:00.000Z"
+    },
+    {
+      "id": "PER-00000004",
+      "tanggal_ibadah": "2026-01-25",
+      "kelas_kategorial": "Anak-Anak",
+      "nominal_rupiah": 160000,
+      "guru_pencatat": "Bpk. Agus Prasetyo",
+      "waktu_submit": "2026-01-25T11:08:00.000Z"
+    }
+  ],
+  "doa": [
+    {
+      "id": "DOA-00000001",
+      "nama_pemohon": "Bpk. Agus Prasetyo",
+      "no_hp": "081200000003",
+      "kategori_doa": "Keluarga",
+      "isi_doa": "Semoga keluarga selalu sehat dan dilindungi Tuhan",
+      "tanggal_submit": "2026-01-05T08:00:00.000Z",
+      "status_terjawab": "Baru",
+      "catatan_pastoral": ""
+    },
+    {
+      "id": "DOA-00000002",
+      "nama_pemohon": "Ibu Siti Rahayu",
+      "no_hp": "081200000004",
+      "kategori_doa": "Umum",
+      "isi_doa": "Doa untuk kelancaran pekerjaan dan rezeki yang halal",
+      "tanggal_submit": "2026-01-10T14:30:00.000Z",
+      "status_terjawab": "Tertjawab",
+      "catatan_pastoral": "Sudah mendapat promosi bulan ini"
+    },
+    {
+      "id": "DOA-00000003",
+      "nama_pemohon": "Bpk. Dedi Kurniawan",
+      "no_hp": "081200000005",
+      "kategori_doa": "Kesehatan",
+      "isi_doa": "Sembuhkan penyakit yang dialami anak saya",
+      "tanggal_submit": "2026-01-12T09:15:00.000Z",
+      "status_terjawab": "Dalam Doa",
+      "catatan_pastoral": ""
+    },
+    {
+      "id": "DOA-00000004",
+      "nama_pemohon": "Pdt. Budi Santoso",
+      "no_hp": "081200000001",
+      "kategori_doa": "Pelayanan",
+      "isi_doa": "Memberi hikmah dan kekuatan dalam memimpin jemaat",
+      "tanggal_submit": "2026-01-15T06:00:00.000Z",
+      "status_terjawab": "Dalam Doa",
+      "catatan_pastoral": "Doa gembala"
+    }
+  ],
+  "roster": [
+    {
+      "id": "ROS-00000001",
+      "tanggal_ibadah": "2026-01-04",
+      "sesi_ibadah": "10:00",
+      "posisi_pelayanan": "Guru",
+      "nama_pelayan": "Bpk. Agus Prasetyo",
+      "kelas_kategorial": "Anak-Anak",
+      "no_hp": "",
+      "status_konfirmasi": "Bersedia",
+      "waktu_konfirmasi": null
+    },
+    {
+      "id": "ROS-00000002",
+      "tanggal_ibadah": "2026-01-04",
+      "sesi_ibadah": "10:00",
+      "posisi_pelayanan": "Guru",
+      "nama_pelayan": "Ibu Siti Rahayu",
+      "kelas_kategorial": "Remaja",
+      "no_hp": "",
+      "status_konfirmasi": "Bersedia",
+      "waktu_konfirmasi": "2026-01-03T20:00:00.000Z"
+    },
+    {
+      "id": "ROS-00000003",
+      "tanggal_ibadah": "2026-01-11",
+      "sesi_ibadah": "10:00",
+      "posisi_pelayanan": "Guru",
+      "nama_pelayan": "Bpk. Agus Prasetyo",
+      "kelas_kategorial": "Anak-Anak",
+      "no_hp": "",
+      "status_konfirmasi": "Bersedia",
+      "waktu_konfirmasi": "2026-01-10T21:00:00.000Z"
+    },
+    {
+      "id": "ROS-00000004",
+      "tanggal_ibadah": "2026-01-11",
+      "sesi_ibadah": "10:00",
+      "posisi_pelayanan": "Guru",
+      "nama_pelayan": "Ibu Siti Rahayu",
+      "kelas_kategorial": "Remaja",
+      "no_hp": "",
+      "status_konfirmasi": "Tidak Bersedia",
+      "waktu_konfirmasi": "2026-01-10T21:30:00.000Z"
+    },
+    {
+      "id": "ROS-00000005",
+      "tanggal_ibadah": "2026-01-18",
+      "sesi_ibadah": "10:00",
+      "posisi_pelayanan": "Guru",
+      "nama_pelayan": "Bpk. Agus Prasetyo",
+      "kelas_kategorial": "Anak-Anak",
+      "no_hp": "",
+      "status_konfirmasi": "Belum Konfirmasi",
+      "waktu_konfirmasi": null
+    },
+    {
+      "id": "ROS-00000006",
+      "tanggal_ibadah": "2026-01-18",
+      "sesi_ibadah": "10:00",
+      "posisi_pelayanan": "Guru",
+      "nama_pelayan": "Ibu Siti Rahayu",
+      "kelas_kategorial": "Remaja",
+      "no_hp": "",
+      "status_konfirmasi": "Belum Konfirmasi",
+      "waktu_konfirmasi": null
+    },
+    {
+      "id": "ROS-00000007",
+      "tanggal_ibadah": "2026-01-25",
+      "sesi_ibadah": "10:00",
+      "posisi_pelayanan": "Guru",
+      "nama_pelayan": "Bpk. Agus Prasetyo",
+      "kelas_kategorial": "Anak-Anak",
+      "no_hp": "",
+      "status_konfirmasi": "Belum Konfirmasi",
+      "waktu_konfirmasi": null
+    },
+    {
+      "id": "ROS-00000008",
+      "tanggal_ibadah": "2026-01-25",
+      "sesi_ibadah": "10:00",
+      "posisi_pelayanan": "Guru",
+      "nama_pelayan": "Ibu Siti Rahayu",
+      "kelas_kategorial": "Remaja",
+      "no_hp": "",
+      "status_konfirmasi": "Belum Konfirmasi",
+      "waktu_konfirmasi": null
+    }
+  ],
+  "pengumuman": [
+    { "id": "PGM-00000001", "judul": "Ibadah Natal Jemaat", "isi": "Ibadah Natal digelar Minggu ini di Gedung Gereja Baitani. Mari hadir bersama keluarga.", "tanggal": "2026-12-20", "aktif": true },
+    { "id": "PGM-00000002", "judul": "Kelas Katekisasi Baru", "isi": "Pendaftaran kelas katekisasi dibuka di sekretariat sampai akhir bulan.", "tanggal": "2026-12-14", "aktif": true },
+    { "id": "PGM-00000003", "judul": "Arsip: Persekutuan Doa", "isi": "Catatan persekutuan doa bulan lalu (sudah tidak aktif).", "tanggal": "2026-11-20", "aktif": false }
+  ],
+  "kegiatan": [
+    { "id": "KGT-00000001", "judul": "Persekutuan Keluarga", "deskripsi": "Persekutuan keluarga jemaat dengan ibadah singkat dan makan bersama.", "tanggal": "2026-12-18", "lokasi": "Aula Gereja Baitani", "gambar": "" },
+    { "id": "KGT-00000002", "judul": "Youth Gathering", "deskripsi": "Perkumpulan pemuda dan remaja: pujian, firman, dan permainan.", "tanggal": "2026-12-19", "lokasi": "Ruang Pemuda", "gambar": "" },
+    { "id": "KGT-00000003", "judul": "Aksi Diakonia", "deskripsi": "Pembagian bantuan kasih ke warga sekitar gereja.", "tanggal": "2026-12-22", "lokasi": "Sekitar Sukabumi", "gambar": "" }
+  ],
+  "renungan": [
+    { "id": "RNG-00000001", "tanggal": "2026-12-15", "judul": "Berakar dalam Firman", "ayat": "Mazmur 1:3", "isi": "Orang yang merenungkan firman Tuhan seperti pohon di tepi aliran air: berakar, bertumbuh, dan berbuah pada waktunya." },
+    { "id": "RNG-00000002", "tanggal": "2026-12-16", "judul": "Kasih yang Menyatukan", "ayat": "Kolose 3:14", "isi": "Di atas semuanya itu kenakanlah kasih, sebab kasih itu adalah pengikat yang mempersatukan semuanya dalam kesempurnaan." },
+    { "id": "RNG-00000003", "tanggal": "2026-12-17", "judul": "Sukacita dalam Pengharapan", "ayat": "Roma 12:12", "isi": "Bersukacitalah dalam pengharapan, sabarlah dalam kesesakan, dan bertekunlah dalam doa." }
+  ],
+  "__demoPins": {
+    "081200000001": "123456",
+    "081200000002": "123456",
+    "081200000003": "123456",
+    "081200000004": "123456"
+  }
+}

@@ -4,15 +4,18 @@ import React from 'react';
 import Link from 'next/link';
 import { MapPin, Navigation, ArrowUpRight } from 'lucide-react';
 import InstagramIcon from '@/components/common/InstagramIcon';
+import { useSiteContent } from '@/lib/site-content/context';
 
 export default function CampusLocator() {
+  const content = useSiteContent();
+  const t = (key: string) => content.get<string>(key);
   const church = {
     id: 'sukabumi-main',
-    name: 'Gereja Baptis Indonesia Baitani, Sukabumi',
-    city: 'Sukabumi',
-    address: 'Jl. R.E. Martadinata No. 86, Sukabumi, Jawa Barat',
-    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Jl.+R.E.+Martadinata+No.+86+Sukabumi',
-    instagramUrl: 'https://www.instagram.com/gbibaitanisukabumi/',
+    name: t('campus.name'),
+    city: t('campus.city'),
+    address: t('campus.address'),
+    mapsUrl: t('campus.mapsUrl'),
+    instagramUrl: t('campus.instagramUrl'),
   };
 
   return (
@@ -23,20 +26,20 @@ export default function CampusLocator() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
             <span className="text-xs font-bold tracking-widest uppercase text-zinc-400 block mb-2 font-mono">
-              GEREJA LOKAL
+              {t('campus.eyebrow')}
             </span>
             <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white uppercase">
-              Lokasi Ibadah Jemaat
+              {t('campus.title')}
             </h2>
           </div>
 
           {/* Action Button */}
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href="/#lokasi"
+              href={t('campus.backHref')}
               className="btn-magnetic inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-white/20 hover:border-[#d4af37] text-white hover:text-[#d4af37] text-xs font-bold tracking-wider uppercase transition-colors min-h-11"
             >
-              <span>PETUNJUK LOKASI DI BERANDA</span>
+              <span>{t('campus.backCta')}</span>
               <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
             </Link>
           </div>
@@ -49,7 +52,7 @@ export default function CampusLocator() {
               {church.city}
             </span>
             <span className="text-xs text-zinc-400 font-mono">
-              Jawa Barat
+              {t('campus.province')}
             </span>
           </div>
 
@@ -63,7 +66,7 @@ export default function CampusLocator() {
           </div>
 
           <p className="text-xs text-zinc-400 leading-relaxed mb-6 font-light">
-            Gereja Baptis Indonesia Baitani adalah jemaat lokal di Kota Sukabumi, Jawa Barat. Konfirmasi jam ibadah dan persekutuan rutin dapat ditanyakan langsung ke sekretariat gereja atau melalui akun Instagram resmi @gbibaitanisukabumi.
+            {t('campus.description')}
           </p>
 
           <div className="pt-6 border-t border-white/10 flex flex-wrap items-center gap-3">
@@ -74,17 +77,17 @@ export default function CampusLocator() {
               className="btn-magnetic inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-white text-black font-bold text-xs tracking-wider uppercase hover:bg-[#f3e5ab] transition-all min-h-11"
             >
               <Navigation className="w-3.5 h-3.5" />
-              <span>PETUNJUK ARAH GOOGLE MAPS</span>
+              <span>{t('campus.mapsCta')}</span>
             </a>
             <a
               href={church.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full border border-zinc-700 hover:border-white text-white text-xs font-bold tracking-wider uppercase transition-colors min-h-11"
-              aria-label="Instagram Resmi Baitani Sukabumi"
+              aria-label={t('campus.instagramAria')}
             >
               <InstagramIcon className="w-3.5 h-3.5 text-pink-500" />
-              <span>@gbibaitanisukabumi</span>
+              <span>{t('campus.instagramHandle')}</span>
             </a>
           </div>
         </div>

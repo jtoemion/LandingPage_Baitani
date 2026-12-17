@@ -1,0 +1,29 @@
+$ node verify/checks/privacy.ts
+mutate privacy
+files data/legacy/jemaatData.ts, data/legacy/usersData.ts, src/app/acara/page.tsx, src/app/api/portal/data/birthdays/route.ts, src/app/api/portal/data/doa/route.ts, src/app/api/portal/data/meta/route.ts, src/app/api/portal/data/persembahan/route.ts, src/app/api/portal/data/presensi/route.ts, src/app/api/portal/data/roster/route.ts, src/app/api/portal/data/sensus/route.ts, src/app/api/portal/data/stats/route.ts, src/app/api/portal/data/tamu/route.ts, src/app/api/portal/login/route.ts, src/app/api/portal/logout/route.ts, src/app/api/portal/session/route.ts, src/app/api/portal/write/doa-status/route.ts, src/app/api/portal/write/doa/route.ts, src/app/api/portal/write/persembahan/route.ts, src/app/api/portal/write/pin/route.ts, src/app/api/portal/write/presensi/route.ts, src/app/api/portal/write/roster/route.ts, src/app/api/portal/write/tamu/route.ts, src/app/connect-group/page.tsx, src/app/gembala/page.tsx, src/app/koneksi/page.tsx, src/app/layout.tsx, src/app/page.tsx, src/app/persembahan/page.tsx, src/app/portal/PortalShell.tsx, src/app/portal/doa/page.tsx, src/app/portal/layout.tsx, src/app/portal/login/page.tsx, src/app/portal/page.tsx, src/app/portal/pastoral/page.tsx, src/app/portal/presensi/page.tsx, src/app/portal/roster/page.tsx, src/app/portal/sensus/page.tsx, src/app/sorotan/page.tsx, src/app/tentang-kami/page.tsx, src/components/common/Footer.tsx, src/components/common/InstagramIcon.tsx, src/components/common/Navbar.tsx, src/components/common/PageHero.tsx, src/components/common/SiteIcon.tsx, src/components/sections/AcaraActivitiesCarousel.tsx, src/components/sections/CampusLocator.tsx, src/components/sections/ConnectGroupSection.tsx, src/components/sections/ConnectIntentForm.tsx, src/components/sections/EventsCarousel.tsx, src/components/sections/GivingSection.tsx, src/components/sections/HeroSection.tsx, src/components/sections/HighlightsGallery.tsx, src/components/sections/HomeLocationSchedule.tsx, src/components/sections/IdentitySection.tsx, src/components/sections/MarqueeTicker.tsx, src/components/sections/PastorProfile.tsx, src/context/PortalAuthContext.tsx, src/data/eventsData.ts, src/data/heroSlidesData.ts, src/data/jemaatDummyData.ts, src/data/koiData.ts, src/data/leadershipData.ts, src/data/ministryData.ts, src/data/scheduleData.ts, src/lib/portal/gas.ts, src/lib/portal/guard.ts, src/lib/portal/phone.ts, src/lib/portal/roles.ts, src/lib/portal/session-store.ts, src/lib/portal/session.ts, src/lib/portal/usePortalData.ts, src/types/index.ts, src/types/portal.ts
+planted 5 of 44730 possible edits (sampled, seed 1, at most 5).
+killed    0. The check failed on a planted defect.
+survived  5. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     0 of 5 caught of the defects that ran, 0%.
+
+survivors. Each is a defect the check did not notice.
+  data/legacy/jemaatData.ts:844  word: "JMT-0056" becomes "JMT-0001"
+  data/legacy/jemaatData.ts:1650  word: "is_baptis" becomes "id"
+  data/legacy/jemaatData.ts:1744  word: "id" becomes "tanggal_lahir"
+  data/legacy/jemaatData.ts:1744  word: "JMT-0116" becomes "id"
+  src/app/portal/page.tsx:578  compare: > becomes >=
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  data/legacy/jemaatData.ts:844  word: "JMT-0056" becomes "JMT-0001"
+  survived  data/legacy/jemaatData.ts:1650  word: "is_baptis" becomes "id"
+  survived  data/legacy/jemaatData.ts:1744  word: "id" becomes "tanggal_lahir"
+  survived  data/legacy/jemaatData.ts:1744  word: "JMT-0116" becomes "id"
+  survived  src/app/portal/page.tsx:578  compare: > becomes >=

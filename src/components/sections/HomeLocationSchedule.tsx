@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Clock, Calendar, ExternalLink, Mail, Phone } from 'lucide-react';
 import InstagramIcon from '@/components/common/InstagramIcon';
 import SiteIcon from '@/components/common/SiteIcon';
+import { useSiteContent } from '@/lib/site-content/context';
 
 function WhatsAppIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -21,58 +22,21 @@ function WhatsAppIcon({ className = 'w-4 h-4' }: { className?: string }) {
 }
 
 export default function HomeLocationSchedule() {
+  const content = useSiteContent();
+  const t = (key: string) => content.get<string>(key);
   const churchInfo = {
-    name: 'Gereja Baptis Indonesia Baitani',
+    name: t('location.churchName'),
     city: 'Sukabumi',
-    badge: 'GEREJA LOKAL RESMI',
-    address: 'Jl. R.E. Martadinata No. 86, Sukabumi, Jawa Barat',
-    facilities: [
-      'Gedung Ibadah Utama',
-      'Aula Persekutuan',
-      'Ruang Kelas Dewasa',
-      'Ruang Anak & Sekolah Minggu',
-      'Area Parkir Jemaat',
-    ],
-    mapsQuery: 'https://www.google.com/maps/search/?api=1&query=Jl.+R.E.+Martadinata+No.+86+Sukabumi',
-    whatsapp: '081295859490',
-    whatsappUrl: 'https://wa.me/6281295859490',
-    email: 'gerejabaitani232@gmail.com',
+    badge: t('location.badge'),
+    address: t('location.address'),
+    facilities: content.get<string[]>('location.facilities'),
+    mapsQuery: t('location.mapsUrl'),
+    whatsapp: t('location.whatsapp'),
+    whatsappUrl: t('location.whatsappUrl'),
+    email: t('location.email'),
   };
 
-  const mainSchedules = [
-    {
-      name: 'Ibadah Raya 1 (Pagi)',
-      day: 'Setiap Minggu',
-      time: '07:00 WIB',
-      location: 'Gedung Gereja Baitani',
-      audience: 'Semua Usia',
-      badge: 'Utama',
-    },
-    {
-      name: 'Sekolah Minggu (Asuhan s.d. Senior 2)',
-      day: 'Setiap Minggu',
-      time: '08:30 WIB',
-      location: 'Ruang Kelas Kategorial Gereja',
-      audience: 'Asuhan s.d. Senior 2',
-      badge: 'Kategorial',
-    },
-    {
-      name: 'Ibadah Raya 2 (Siang)',
-      day: 'Setiap Minggu',
-      time: '10:00 WIB',
-      location: 'Gedung Gereja Baitani',
-      audience: 'Semua Usia',
-      badge: 'Utama',
-    },
-    {
-      name: 'Jam Doa Syafaat',
-      day: 'Setiap Rabu',
-      time: '18:00 WIB',
-      location: 'Gedung Gereja Baitani',
-      audience: 'Semua Usia',
-      badge: 'Doa',
-    },
-  ];
+  const mainSchedules = content.get<Array<{ name: string; day: string; time: string; location: string; audience: string; badge: string }>>('location.schedules');
 
   return (
     <section
@@ -84,13 +48,13 @@ export default function HomeLocationSchedule() {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="font-mono text-xs font-bold tracking-widest uppercase text-[#785600] block">
-            JADWAL IBADAH & LOKASI RESMI
+            {t('location.eyebrow')}
           </span>
           <h2 className="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-[#1b1c1a]">
-            Hadir, Beribadah, & Bertumbuh Bersama
+            {t('location.title')}
           </h2>
           <p className="text-[#625e54] text-sm sm:text-base leading-relaxed font-normal">
-            Pintu Gereja Baptis Indonesia Baitani di Sukabumi senantiasa terbuka menyambut Anda dan keluarga untuk bersekutu dan bertumbuh dalam iman.
+            {t('location.description')}
           </p>
         </div>
 
@@ -100,14 +64,14 @@ export default function HomeLocationSchedule() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#e8e2d5]">
             <div>
               <span className="font-mono text-xs font-bold text-[#785600] tracking-widest uppercase block mb-1">
-                PUSAT PERSEKUTUAN & SEKRETARIAT
+                {t('location.churchEyebrow')}
               </span>
               <h3 className="font-serif text-2xl sm:text-3xl font-medium text-[#1b1c1a]">
                 {churchInfo.name}
               </h3>
             </div>
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#f5f3f0] border border-[#e8e2d5] text-xs font-mono font-bold text-[#785600] uppercase">
-              <span>SUKABUMI, JAWA BARAT</span>
+              <span>{t('location.cityPill')}</span>
             </div>
           </div>
 
@@ -120,20 +84,20 @@ export default function HomeLocationSchedule() {
                   {churchInfo.badge}
                 </span>
                 <p className="text-sm text-[#625e54] leading-relaxed mb-4">
-                  Melayani jemaat dan masyarakat Kota Sukabumi dengan kasih Kristus sejak 1963.
+                  {t('location.history')}
                 </p>
                 {/* Real Church Exterior Image */}
                 <div className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-[#e8e2d5] shadow-xs mb-6 bg-[#f5f3f0]">
                   <Image
-                    src="/images/gedung/gedung-exterior.png"
-                    alt="Gedung Gereja Baptis Indonesia Baitani, Jl. R.E. Martadinata No. 86, Sukabumi"
+                    src={t('location.churchImage')}
+                    alt={t('location.churchImageAlt')}
                     fill
                     className="object-cover"
                     sizes="(max-width: 1024px) 100vw, 50vw"
                   />
                   <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-[rgba(251,249,246,0.92)] backdrop-blur-sm border border-[#e8e2d5]">
                     <span className="text-[10px] font-mono font-bold tracking-wider text-[#785600] uppercase select-none">
-                      GEDUNG GEREJA RESMI
+                      {t('location.churchImageCaption')}
                     </span>
                   </div>
                 </div>
@@ -143,7 +107,7 @@ export default function HomeLocationSchedule() {
                 <div className="flex items-start gap-3">
                   <SiteIcon name="church-location" className="w-5 h-5 mt-0.5 flex-shrink-0 text-[#785600]" />
                   <div>
-                    <p className="font-semibold text-[#1b1c1a]">Alamat Resmi:</p>
+                    <p className="font-semibold text-[#1b1c1a]">{t('location.addressLabel')}</p>
                     <p className="leading-relaxed text-[13px] text-[#625e54]">
                       {churchInfo.address}
                     </p>
@@ -153,11 +117,9 @@ export default function HomeLocationSchedule() {
                 <div className="flex items-start gap-3">
                   <Clock className="w-5 h-5 text-[#785600] mt-0.5 flex-shrink-0" />
                   <div>
-                    <p className="font-semibold text-[#1b1c1a]">Jam Layanan Sekretariat:</p>
+                    <p className="font-semibold text-[#1b1c1a]">{t('location.officeLabel')}</p>
                     <p className="leading-relaxed text-[13px] text-[#625e54]">
-                      <strong className="text-[#1b1c1a] font-medium">Selasa – Minggu:</strong> 08.00 – 16.00 WIB
-                      <br />
-                      <span className="text-[#817563] italic">(Hari Senin Tutup / Libur)</span>
+                      <span className="whitespace-pre-line">{t('location.officeText')}</span>
                     </p>
                   </div>
                 </div>
@@ -165,7 +127,7 @@ export default function HomeLocationSchedule() {
                 <div className="flex items-start gap-3">
                   <Phone className="w-5 h-5 text-[#785600] mt-0.5 flex-shrink-0" />
                   <div>
-                    <p className="font-semibold text-[#1b1c1a]">Kontak Sekretariat & WhatsApp:</p>
+                    <p className="font-semibold text-[#1b1c1a]">{t('location.contactLabel')}</p>
                     <a
                       href={churchInfo.whatsappUrl}
                       target="_blank"
@@ -194,9 +156,7 @@ export default function HomeLocationSchedule() {
 
               {/* Facilities Chips */}
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#817563] block mb-2 font-mono">
-                  SARANA & FASILITAS
-                </span>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#817563] block mb-2 font-mono">{t('location.facilitiesHeading')}</span>
                 <div className="flex flex-wrap gap-2">
                   {churchInfo.facilities.map((fac, idx) => (
                     <span
@@ -218,7 +178,7 @@ export default function HomeLocationSchedule() {
                   className="btn-magnetic inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1b1c1a] hover:bg-[#785600] text-white text-xs font-bold tracking-wider uppercase transition-all shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#785600]"
                 >
                   <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
-                  <span>Hubungi WhatsApp Sekretariat</span>
+                  <span>{t('location.whatsappCta')}</span>
                 </a>
 
                 <a
@@ -228,18 +188,18 @@ export default function HomeLocationSchedule() {
                   className="btn-magnetic inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#785600] hover:bg-[#986d00] text-white text-xs font-bold tracking-wider uppercase transition-all shadow-sm"
                 >
                   <SiteIcon name="church-location" className="w-4 h-4" />
-                  <span>Petunjuk Arah Google Maps</span>
+                  <span>{t('location.mapsCta')}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
 
                 <a
-                  href="https://www.instagram.com/gbibaitanisukabumi/"
+                  href={t('location.instagramUrl')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-white border border-[#e8e2d5] hover:border-[#785600] text-[#785600] text-xs font-bold tracking-wider uppercase transition-colors"
                 >
                   <InstagramIcon className="w-4 h-4 text-pink-600" />
-                  <span>@gbibaitanisukabumi</span>
+                  <span>{t('location.instagramHandle')}</span>
                 </a>
               </div>
             </div>
@@ -251,11 +211,11 @@ export default function HomeLocationSchedule() {
                   <div className="flex items-center gap-2 text-[#785600]">
                     <Calendar className="w-5 h-5 flex-shrink-0" />
                     <h4 className="font-serif text-lg font-bold text-[#1b1c1a]">
-                      Jadwal Ibadah & Doa Rutin
+                      {t('location.scheduleTitle')}
                     </h4>
                   </div>
                   <span className="text-[11px] font-mono font-bold tracking-wider uppercase bg-[#e8e2d5] text-[#785600] px-2.5 py-1 rounded-full">
-                    Resmi
+                    {t('location.scheduleBadge')}
                   </span>
                 </div>
 
@@ -293,10 +253,10 @@ export default function HomeLocationSchedule() {
                 <div className="p-4 rounded-xl bg-white border border-[#e8e2d5] text-xs text-[#625e54] space-y-2">
                   <div className="flex items-center gap-2 font-semibold text-[#1b1c1a]">
                     <Clock className="w-4 h-4 text-[#785600]" />
-                    <span>Persekutuan Kategorial & Komunitas Iman (KOI)</span>
+                    <span>{t('location.noticeTitle')}</span>
                   </div>
                   <p className="leading-relaxed text-[12px]">
-                    Jadwal Persekutuan Lansia (Selasa 13.00 WIB), Doa Syafaat (Rabu 18.00 WIB), Persekutuan Pria PBI (Kamis 19.00 WIB), Persekutuan Wanita WBI (Jumat 16.00 WIB), Pemuda & Remaja (Sabtu 17.00 WIB), serta kelompok KOI dapat dikonfirmasi ke sekretariat atau gembala.
+                    {t('location.noticeBody')}
                   </p>
                 </div>
               </div>

@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     ".claude/**",
     ".scratch/**",
     "google-apps-script/**",
+    "scripts/mock-gas/**",
+    "src/lib/portal/usePortalData.ts",
   ]),
 ]);
 

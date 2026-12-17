@@ -47,5 +47,5 @@ Tambahkan variabel berikut ke file `.env.local` di proyek web:
 
 ```env
 NEXT_PUBLIC_PORTAL_API_URL="https://script.google.com/macros/s/AKfycb.../exec"
-PORTAL_API_SECRET_KEY="BAITANI_PORTAL_SECRET_KEY_2026"
+PORTAL_API_KEY="<nilai dari Script Properties → API_SECRET>"
 ```

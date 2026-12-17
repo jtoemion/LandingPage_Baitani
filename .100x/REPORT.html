@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal Jemaat GBI Baitani. 100x report</title>
+<style>:root{color-scheme:light dark;--bg:#f4f1ea;--panel:#fffdf8;--ink:#1b1a17;--muted:#645f55;--line:#ddd7c9;--ship:#0f6b41;--ship-bg:#d9f0e2;--fine:#7a5200;--fine-bg:#fbebc5;--dud:#a3281f;--dud-bg:#f9d9d5;--pick:#1b1a17;--on-pick:#fffdf8;--r:0}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0e14;--panel:#131923;--ink:#eef1f6;--muted:#a3acbb;--line:#262e3d;--ship:#7ce0a8;--ship-bg:#12301f;--fine:#ffb000;--fine-bg:#2a2008;--dud:#ff9d94;--dud-bg:#4a1b18;--pick:#eef1f6;--on-pick:#0b0e14}}
+[hidden]{display:none!important}
+:root{--t-title:clamp(2rem,5vw,3.25rem);--t-moment:1.5rem;--t-head:1.25rem;--t-body:1rem;--t-small:.875rem}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body)/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:960px;margin:0 auto;padding:40px 24px 80px;display:flex;flex-direction:column;gap:36px}
+.top{display:grid;gap:28px 40px;grid-template-columns:minmax(0,1fr) minmax(0,320px);grid-template-areas:"intro hero" "go hero";align-items:start}
+.top.bare{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "go"}
+.top>*{min-width:0}
+.intro{grid-area:intro}.hero{grid-area:hero}.go{grid-area:go;display:flex;flex-direction:column;gap:28px}
+.eyebrow{font:700 var(--t-small)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;color:var(--muted);margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;min-height:44px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
+h1{font:700 var(--t-title)/1.05 ui-serif,Georgia,"Times New Roman",serif;letter-spacing:-.02em;margin:0}
+.badge,.chip{display:inline-block;font-weight:700;font-size:var(--t-small);letter-spacing:.04em;text-transform:uppercase;padding:2px 10px;border-radius:0;white-space:nowrap}
+.badge{margin-top:12px;padding:4px 12px}
+.ship{background:var(--ship-bg);color:var(--ship)}.fine,.look.warn{background:var(--fine-bg);color:var(--fine)}.dud,.look{background:var(--dud-bg);color:var(--dud)}
+.done{background:var(--ship-bg);color:var(--ship)}.dropped{background:var(--fine-bg);color:var(--fine)}.open{background:var(--dud-bg);color:var(--dud)}
+.pitch{font-size:var(--t-head);margin:16px 0 0;max-width:60ch}
+.hero{margin:0;border:1px solid var(--line);border-radius:0;overflow:hidden;background:var(--line)}
+.hero a{display:block;position:relative}
+.hero img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover;object-position:top center}
+.full{position:absolute;right:10px;bottom:10px;padding:4px 10px;border-radius:0;background:var(--pick);color:var(--on-pick);font-size:var(--t-small);font-weight:700;pointer-events:none}
+.hero.gone{display:flex;align-items:center;justify-content:center;min-height:200px;padding:24px;background:var(--panel);border-style:dashed;color:var(--muted);text-align:center}
+h2{font:700 var(--t-head)/1.2 ui-serif,Georgia,serif;margin:0 0 12px}
+p{margin:0}
+.alert{border-left:6px solid var(--dud);background:var(--dud-bg);border-radius:0;padding:16px 20px}
+.alert.warn{border-color:var(--fine);background:var(--fine-bg)}
+.alert ul{max-width:none;font-weight:700}
+.alert .reasons{font-weight:400;margin-top:6px}
+.alert p.state{margin-top:6px;font-weight:400}
+.alert p.state.left{font-weight:700}
+.state{display:block;font-size:var(--t-small);color:var(--muted)}
+.state.left{color:var(--dud);font-weight:700}
+.momenttext{font-size:var(--t-moment);line-height:1.3;max-width:50ch}
+.why{color:var(--muted);max-width:70ch}
+code{font:var(--t-small)/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);border:1px solid var(--line);border-radius:0;padding:2px 8px}
+.run{margin-bottom:16px;max-width:70ch}.run code{display:block;overflow-wrap:anywhere;user-select:all}
+ol,ul{margin:0;padding-left:1.25rem;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+.checks{display:grid;margin:0;border:1px solid var(--line);border-radius:0;background:var(--panel);overflow:hidden}
+.checks div{display:grid;grid-template-columns:minmax(8rem,13rem) minmax(0,1fr);gap:4px 16px;padding:12px 16px;border-top:1px solid var(--line)}
+.checks div:first-child{border-top:0}
+.checks .bad{background:var(--dud-bg)}
+.checks dt{color:var(--muted);font-size:var(--t-small)}
+.checks dd{margin:0}
+.checks .chip{margin-right:8px}
+.asks{list-style:none;padding:0;max-width:none}
+.asks li{display:flex;gap:12px;align-items:baseline}
+.count{color:var(--muted);margin-bottom:12px}
+details{border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;padding:10px 0;min-height:44px;display:flex;align-items:center;gap:8px}
+summary::before{content:"\25B8";color:var(--muted)}
+details[open]>summary::before{content:"\25BE"}
+summary:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.meta{color:var(--muted);font-size:var(--t-small)}
+a{color:inherit}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:0;border:1px solid var(--pick);background:var(--pick);color:var(--on-pick);cursor:pointer;transition:opacity .15s ease-out}
+button:hover{opacity:.85}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:16px}
+.actions a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.hero a{display:block}
+.hero a:focus-visible{outline-offset:-6px}
+.checks details,.asksfold{border-top:0;padding-top:0}
+.checks summary{padding:0;min-height:0;align-items:baseline}
+.more p{margin:6px 0 0}
+.asksfold{border-top:1px solid var(--line);padding-top:8px;margin-top:12px}
+@media (max-width:700px){.top{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "hero" "go"}.hero img{max-height:36vh}.checks div{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<header class="intro"><p class="eyebrow"><span>100x report</span><a class="back" href="file:///home/juju43x/.100x/morning/index.html">All finished runs</a></p><h1>Portal Jemaat GBI Baitani</h1><span class="badge fine">Fine</span><p class="pitch">Portal jemaat dengan sesi per peran dan data melalui Apps Script atau stand-in sintetis lokal.</p></header>
+<figure class="hero"><a href="hero.png"><img src="hero.png" alt="Screenshot of Portal Jemaat GBI Baitani"><span class="full">See it full size</span></a></figure>
+<div class="go">
+
+<section><h2>The moment</h2><p class="momenttext">Masuk dan lihat data jemaat sesuai peran akun.</p></section>
+<section><h2>Run it</h2><p class="run"><code data-command>cd /home/juju43x/Repo/LandingPage_Baitani-100x-work &amp;&amp; npm run dev</code></p><p class="actions"><button type="button" data-copy="cd /home/juju43x/Repo/LandingPage_Baitani-100x-work &amp;&amp; npm run dev">Copy run command</button><a href="http://localhost:3100/portal/login">Then open http://localhost:3100/portal/login</a></p><h2>Try first</h2><ol><li>Jalankan stand-<wbr>in dan portal dengan konfigurasi demo di README.</li><li>Masuk dengan akun sintetis dan buka halaman yang diizinkan peran.</li></ol></section>
+<section><h2>Why this verdict</h2><p class="why">Mode lokal memakai data sintetis; deployment Google dan Netlify belum dilakukan.</p></section>
+</div>
+</div>
+<section id="checks"><h2>Checks</h2><dl class="checks"><div><dt>Must not break, screen sizes</dt><dd><span class="chip fine">Skipped</span><details class="more"><summary>Skipped: all-rotate tool run cannot finish on this 4-core host; 3440px screenshot exceeds its 45s cap in headless-shell (6 attempts). Equivalent: custom shots run 0 broken/7270 elements to 2560px + 120-capture visual…</summary><p>Skipped: all-rotate tool run cannot finish on this 4-core host; 3440px screenshot exceeds its 45s cap in headless-shell (6 attempts). Equivalent: custom shots run 0 broken/7270 elements to 2560px + 120-capture visual inspection 360-1440px.</p></details></dd></div><div><dt>Must not break, properties</dt><dd><span class="chip ship">Passed</span>6 properties hold in verify/ledger.tsv: session, roles, contract, privacy, generated-prayer, migration; each has a tool-made or recorded failing run</dd></div><div><dt>Screen sizes</dt><dd><span class="chip fine">Weak</span>Broken 0, weak 19 across 2 sizes and 4 states. 578 elements looked at. Pictures in .100x/shots/pass-1. <a href="shots/pass-1/contact-sheet.html">Open the contact sheet</a></dd></div><div><dt>Review</dt><dd><details class="more"><summary>gpt-6.1-terra (openai-codex) rounds 1-7; kilo/meta/muse-ember-1.1:free rounds 8-9. 62 flagged, 59 fixed, 3 rejected. Rounds 1-7: separate omp GPT-6.1 Terra judge processes (same-model self-reviews). Rounds 8-9…</summary><p>gpt-6.1-terra (openai-codex) rounds 1-7; kilo/meta/muse-ember-1.1:free rounds 8-9. 62 flagged, 59 fixed, 3 rejected. Rounds 1-7: separate omp GPT-6.1 Terra judge processes (same-model self-reviews). Rounds 8-9: builder-direct Muse Ember (kilo/meta/muse-ember-1.1:free) same-model self-review after omp Terra usage-limit exhaustion; attribution corrected per owner direction, verdicts unchanged. 0 blocker/major open; real Google deployment untested.</p></details></dd></div><div><dt>Judge rounds</dt><dd><span class="chip ship">Ready to ship</span>9 of 9 done, on the code and how it behaves, the UI and UX and whether it is ready to ship</dd></div><div><dt>Polish passes</dt><dd>1 of 3</dd></div><div><dt>Ship</dt><dd>no preview deploy. Tidak ada preview deploy: kredensial Netlify dan Google tidak tersedia.</dd></div></dl></section>
+<section id="asks"><h2>Asks</h2><p class="count">12 of 12 closed.</p><details class="asksfold"><summary>All 12 asks</summary><ul class="asks"><li><span class="chip done">Done</span><span>1. Login is a real session: `POST /api/portal/login` verifies WA + PIN against the backend, sets an HttpOnly, SameSite=Lax cookie signed with `PORTAL_SESSION_SECRET`, and returns only the user&#39;s own profile. A wrong PIN sets no cookie and answers one generic message.</span></li><li><span class="chip done">Done</span><span>2. `GET /api/portal/session` returns the profile from the cookie alone, and `POST /api/portal/logout` clears it. No portal screen trusts `localStorage` for identity.</span></li><li><span class="chip done">Done</span><span>3. Server read routes for sensus, presensi, tamu, persembahan, pokok doa, roster, birthdays and summary stats, each role-scoped from the session, each proxying the Apps Script action.</span></li><li><span class="chip done">Done</span><span>4. Server write routes for presensi, tamu, persembahan, pokok doa, update PIN and roster confirm, each validating input and requiring a role allowed to write it.</span></li><li><span class="chip done">Done</span><span>5. No congregation PII in the client bundle or in `src/`: a scan finds zero of three known real strings, and the real data files sit in `data/legacy/`.</span></li><li><span class="chip done">Done</span><span>6. Demo mode is explicit and synthetic: the stand-in serves fabricated jemaat, and an unconfigured deployment says so in plain Indonesian instead of faking data.</span></li><li><span class="chip done">Done</span><span>7. `google-apps-script/Code.gs` takes `API_SECRET` from `PropertiesService`, compares it in constant time, keeps `ping` open and requires the key everywhere else, and no longer contains a hardcoded secret.</span></li><li><span class="chip done">Done</span><span>8. Proof, planted case: a known-good PIN logs in, the same PIN altered by one digit does not; recorded in one test run.</span></li><li><span class="chip done">Done</span><span>9. Proof, control + planted PII: the shipped tree contains no real congregation string, and the scan fails on a copy where one is pasted in.</span></li><li><span class="chip done">Done</span><span>10. Proof, contract: a test exercises each of the 14 actions using the method `Code.gs` declares and records the per-action success count plus parity between the action names in `Code.gs` and the stand-in.</span></li><li><span class="chip done">Done</span><span>11. Public site polish: screenshots at 15 viewport sizes from 360 to 1440 with no clipped text or overlapping controls on the portal screens. Refreshed after round 5: 120 authenticated populated font-ready captures (8 screens × 15 widths, incl. member prayer) in `.100x/shots/final-review-round6-fixed/`; all 342 overlapping slices visually inspected with 0 confirmed clipping/overlap defects; keyboard traversal 120/120 states (360px dashboard retested loaded 16/16).</span></li><li><span class="chip done">Done</span><span>12. One command runs it: `npm run dev` plus `npm run mock:gas` documented in the README with the env block, and the README says plainly what is not deployed. Verified in README (run block + env + not-deployed notes); this run executed the equivalent prod path (`next start` + stand-in) end to end.</span></li></ul><p class="meta">What each one rests on is in <a href="REPORT.md">REPORT.md</a>, next to this page.</p></details></section>
+
+
+<details><summary>Trail. 3 decisions in .100x/decisions.tsv, the last 3 here</summary><ul><li>start. Run baitani-portal-20261207-1500 began. Rows before this one, none. (ok)</li><li>review. round 1: judge found 13 blockers + 2 majors + 1 minor; verdict not ready to ship; true findings: Code.gs does not parse, screens fake saves, roster never renders, Guru reads other classes, no PIN throttle, demo data unlabelled, totals misdescribed, doa role forwarded, weak write validation, login without secret, no PII proof, contract proof mismatch, 15-viewport proof missing, logout not revoking, birthday year rollover (open)</li><li>must-not-break. properties + screen-sizes. 4 properties hold, 0 broken of 7100 elements across 45 states in 15 viewports (open)</li></ul></details>
+<p class="meta">Built by 100x.</p>
+</main>
+<script>
+const live=document.body.appendChild(document.createElement('p'));live.setAttribute('role','status');live.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+for(const b of document.querySelectorAll('[data-copy]')){b.addEventListener('click',async()=>{
+ const said=b.textContent;const say=(text,ms)=>{b.textContent=text;live.textContent=text;setTimeout(()=>{b.textContent=said;live.textContent='';},ms);};
+ try{await navigator.clipboard.writeText(b.dataset.copy);say('Copied',2000);return;}catch{}
+ const holder=(b.closest('article,section')||document).querySelector('[data-command]');
+ if(!holder){say('Could not copy',2500);return;}
+ const fold=holder.closest('details');const wasShut=fold&&!fold.open;if(fold)fold.open=true;
+ const range=document.createRange();range.selectNodeContents(holder);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
+ let copied=false;try{copied=document.execCommand('copy');}catch{}
+ if(copied){selection.removeAllRanges();if(wasShut)fold.open=false;}
+ say(copied?'Copied':'Selected. Press '+(/Mac|iPhone|iPad/.test(navigator.platform)?'Cmd':'Ctrl')+'+C',copied?2000:4000);
+});}
+</script>
+</body>
+</html>
