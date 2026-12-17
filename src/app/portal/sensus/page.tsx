@@ -49,7 +49,7 @@ export default function PortalSensusPage() {
         member.nama_lengkap.toLowerCase().includes(searchQuery.toLowerCase()) ||
         member.nama_panggilan.toLowerCase().includes(searchQuery.toLowerCase()) ||
         member.kelas_kategorial.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        member.no_hp.includes(searchQuery);
+        (member.no_hp || '').includes(searchQuery);
       const matchesCategory = selectedCategory === 'all' || member.kelas_kategorial === selectedCategory;
       const matchesStatus = selectedStatus === 'all' || member.status_keanggotaan === selectedStatus;
       const matchesCabang = selectedCabang === 'all' || (member.cabang || '-') === selectedCabang;
@@ -624,7 +624,7 @@ export default function PortalSensusPage() {
                     </td>
                     <td className="block min-w-0 break-all py-2 text-[#4e4637] text-[11px] xl:table-cell xl:min-w-36 xl:py-3 xl:px-4 xl:break-normal">
                       <span className="block mb-1 font-sans text-xs font-semibold text-[#665d52] xl:hidden">No. HP</span>
-                      <span className="font-mono">{member.no_hp.replace(/(\d{3})(\d{4})(\d{4})/, '$1 $2 $3')}</span>
+                      <span className="font-mono">{(member.no_hp || '').replace(/(\d{3})(\d{4})(\d{4})/, '$1 $2 $3') || '—'}</span>
                     </td>
                     <td className="block py-2 xl:table-cell xl:py-3 xl:px-4 xl:whitespace-nowrap">
                       <span className="block mb-1 font-semibold text-[#665d52] xl:hidden">Cabang</span>

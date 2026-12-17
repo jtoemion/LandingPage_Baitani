@@ -100,6 +100,16 @@ export default function PortalPersembahanPage() {
     enabled: !!claimScope,
   });
 
+  useEffect(() => {
+    if (showForm && !editingPersembahan && formData.tanggal_ibadah && formData.kelas_kategorial) {
+      setClaimScope(`persembahan:${formData.tanggal_ibadah}:${formData.kelas_kategorial}`);
+      setClaimScopeLabel(`Persembahan ${formData.tanggal_ibadah} - ${formData.kelas_kategorial}`);
+    } else if (!showForm) {
+      setClaimScope('');
+      setClaimScopeLabel('');
+    }
+  }, [showForm, editingPersembahan, formData.tanggal_ibadah, formData.kelas_kategorial]);
+
   // Reset form when opening create modal
   useEffect(() => {
     if (showForm && !editingPersembahan) {
@@ -127,10 +137,10 @@ export default function PortalPersembahanPage() {
       tanggal_ibadah: p.tanggal_ibadah,
       kelas_kategorial: p.kelas_kategorial,
       nominal_rupiah: String(p.nominal_rupiah),
-      kategori: p.kategori,
-      metode: p.metode,
-      bukti_url: p.bukti_url,
-      catatan: p.catatan,
+      kategori: p.kategori ?? 'Umum',
+      metode: p.metode ?? 'Tunai',
+      bukti_url: p.bukti_url ?? '',
+      catatan: p.catatan ?? '',
     });
     setSaveError(null);
     setShowForm(true);
@@ -140,74 +150,6 @@ export default function PortalPersembahanPage() {
     setShowForm(false);
     setEditingPersembahan(null);
   }, []);
-
-  const handleClaimAndWrite = useCallback(async () => {
-    if (!formData.tanggal_ibadah || !formData.kelas_kategorial) {
-      setSaveError('Tanggal dan kelas wajib diisi');
-      return;
-    }
-    const nominal = Number(formData.nominal_rupiah);
-    if (isNaN(nominal) || nominal < 0) {
-      setSaveError('Nominal harus berupa angka valid');
-      return;
-    }
-
-    // Check if session is final
-    if (isSessionFinal(formData.tanggal_ibadah, formData.kelas_kategorial)) {
-      setSaveError('Presensi sudah difinalisasi untuk tanggal dan kelas ini');
-      return;
-    }
-
-    // Start claim process
-    const scope = `persembahan:${formData.tanggal_ibadah}:${formData.kelas_kategorial}`;
-    const label = `Persembahan ${formData.tanggal_ibadah} - ${formData.kelas_kategorial}`;
-    setClaimScope(scope);
-    setClaimScopeLabel(label);
-    setShowClaimModal(true);
-  }, [formData, isSessionFinal]);
-
-  const handleClaimSuccess = useCallback(async () => {
-    // Claim acquired, now submit persembahan
-    setSaving(true);
-    setSaveError(null);
-
-    try {
-      const res = await fetch('/api/portal/write/persembahan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tanggal_ibadah: formData.tanggal_ibadah,
-          kelas_kategorial: formData.kelas_kategorial,
-          nominal_rupiah: Number(formData.nominal_rupiah),
-          kategori: formData.kategori,
-          metode: formData.metode,
-          bukti_url: formData.bukti_url,
-          catatan: formData.catatan,
-          guru_pencatat: user?.nama || '',
-        }),
-      });
-
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        // Check for claim conflict codes
-        if (json.code && json.code.startsWith('CLAIM_')) {
-          claim.applyConflict(json.claim as { scope_key: string; scope_label: string; owner_id: string; owner_nama: string; owner_role: string; owner_whatsapp: string; claimed_at: string | number; expires_at: number });
-          setShowClaimModal(true);
-          setSaveError(json.message || 'Klaim konflik');
-          return;
-        }
-        throw new Error(json.error || json.message || 'Gagal menyimpan persembahan');
-      }
-
-      closeForm();
-      claim.release();
-      reload();
-    } catch (err: unknown) {
-      setSaveError(err instanceof Error ? err.message : 'Terjadi kesalahan');
-    } finally {
-      setSaving(false);
-    }
-  }, [formData, user, claim, closeForm, reload]);
 
   const handleVerify = useCallback(async (id: string, status: StatusSetor, catatan?: string) => {
     try {
@@ -246,6 +188,104 @@ export default function PortalPersembahanPage() {
       alert(err instanceof Error ? err.message : 'Terjadi kesalahan');
     }
   }, [reload]);
+
+  const handleSubmitPersembahan = useCallback(async () => {
+    setSaveError(null);
+
+    if (editingPersembahan) {
+      setSaving(true);
+      try {
+        const res = await fetch('/api/portal/manage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            entity: 'persembahan',
+            op: 'persembahan:updateMeta',
+            payload: {
+              id: editingPersembahan.id,
+              kategori: formData.kategori,
+              metode: formData.metode,
+              bukti_url: formData.bukti_url,
+              catatan: formData.catatan,
+            },
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok || !json.success) throw new Error(json.error || json.message || 'Gagal mengupdate persembahan');
+        closeForm();
+        reload();
+      } catch (err: unknown) {
+        setSaveError(err instanceof Error ? err.message : 'Terjadi kesalahan');
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
+
+    if (!formData.tanggal_ibadah || !formData.kelas_kategorial) {
+      setSaveError('Tanggal dan kelas wajib diisi');
+      return;
+    }
+    const nominal = Number(formData.nominal_rupiah);
+    if (isNaN(nominal) || nominal < 0) {
+      setSaveError('Nominal harus berupa angka valid');
+      return;
+    }
+    if (isSessionFinal(formData.tanggal_ibadah, formData.kelas_kategorial)) {
+      setSaveError('Presensi sudah difinalisasi untuk tanggal dan kelas ini');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const scope = `persembahan:${formData.tanggal_ibadah}:${formData.kelas_kategorial}`;
+      const label = `Persembahan ${formData.tanggal_ibadah} - ${formData.kelas_kategorial}`;
+      const claimResult = await claim.claimNow(scope, label);
+      if (!claimResult.success) {
+        if (claimResult.claim) {
+          claim.applyConflict(claimResult.claim);
+          setShowClaimModal(true);
+        }
+        setSaveError(claimResult.message || 'Gagal mendapatkan klaim tulis');
+        return;
+      }
+
+      const res = await fetch('/api/portal/write/persembahan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tanggal_ibadah: formData.tanggal_ibadah,
+          kelas_kategorial: formData.kelas_kategorial,
+          nominal_rupiah: nominal,
+          kategori: formData.kategori,
+          metode: formData.metode,
+          bukti_url: formData.bukti_url,
+          catatan: formData.catatan,
+          guru_pencatat: user?.nama || '',
+        }),
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        if (json.code && String(json.code).startsWith('CLAIM_')) {
+          if (json.claim) {
+            claim.applyConflict(json.claim as { scope_key: string; scope_label: string; owner_id: string; owner_nama: string; owner_role: string; owner_whatsapp: string; claimed_at: string | number; expires_at: number });
+            setShowClaimModal(true);
+          }
+          setSaveError(json.message || json.error || 'Klaim konflik');
+          return;
+        }
+        throw new Error(json.error || json.message || 'Gagal menyimpan persembahan');
+      }
+
+      closeForm();
+      reload();
+    } catch (err: unknown) {
+      setSaveError(err instanceof Error ? err.message : 'Terjadi kesalahan');
+    } finally {
+      setSaving(false);
+    }
+  }, [formData, editingPersembahan, isSessionFinal, user, claim, closeForm, reload]);
 
   const getStatusBadge = (status: string) => {
     const base = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium';
@@ -519,17 +559,17 @@ export default function PortalPersembahanPage() {
                     Batal
                   </button>
                   <button
-                    onClick={handleClaimAndWrite}
-                    disabled={saving || claim.loading}
+                    onClick={handleSubmitPersembahan}
+                    disabled={saving}
                     className="px-4 py-2 bg-[#c8a97e] text-white rounded-lg text-sm hover:bg-[#b8986e] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                   >
-                    {(saving || claim.loading) ? (
+                    {saving ? (
                       <>
                         <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg>
                         Menyimpan...
                       </>
                     ) : (
-                      'Simpan & Klaim'
+                      editingPersembahan ? 'Simpan Perubahan' : 'Simpan & Klaim'
                     )}
                   </button>
                 </div>

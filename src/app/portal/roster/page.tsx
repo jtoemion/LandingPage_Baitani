@@ -451,7 +451,7 @@ export default function PortalRosterPage() {
           takenOverBy={takenOverBy}
           onContact={() => {
             if (claimConflict?.owner_whatsapp) {
-              const phone = claimConflict.owner_whatsapp.replace(/\D/g, '');
+              const phone = (claimConflict.owner_whatsapp || '').replace(/\D/g, '');
               const waPhone = phone.startsWith('62') ? phone : phone.startsWith('0') ? '62' + phone.slice(1) : '62' + phone;
               window.open(`https://wa.me/${waPhone}?text=Halo%20${encodeURIComponent(claimConflict.owner_nama)}%2C%20saya%20ingin%20mengubah%20status%20roster%20${encodeURIComponent(claimConflict.scope_label)}.%20Bisa%20diberi%20akses%3F`, '_blank');
             }

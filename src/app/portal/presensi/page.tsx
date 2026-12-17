@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { usePortalData } from '@/lib/portal/usePortalData';
 import { useWriteClaim } from '@/lib/portal/useWriteClaim';
 import { WriteClaimModal } from '@/components/portal/WriteClaimModal';
+import { usePortalAuth } from '@/context/PortalAuthContext';
 
 type AttendanceStatus = 'Hadir' | 'Sakit' | 'Izin' | 'Alpa';
 
@@ -87,6 +88,8 @@ interface PupilAttendance {
 }
 
 export default function PortalPresensiPage() {
+  const { user } = usePortalAuth();
+  const canManageSession = user?.role === 'Gembala' || user?.role === 'Sekretariat';
   const [selectedClassId, setSelectedClassId] = useState<'KAT-02' | string>('KAT-02');
   const [filterGroup, setFilterGroup] = useState<'all' | 'sm' | 'youth' | 'adult' | 'senior'>('all');
   const [filterStatus, setFilterStatus] = useState<'all' | 'hadir' | 'sakit' | 'izin' | 'alpa'>('all');
@@ -384,7 +387,8 @@ export default function PortalPresensiPage() {
         });
         const result = await res.json();
         if (result.success && result.data) {
-          setSessionStatus(result.data);
+          const rows = Array.isArray(result.data) ? result.data : [result.data];
+          setSessionStatus(rows[0] ?? null);
         }
       } catch {
         // Silently fail, UI will show no badge
@@ -419,7 +423,8 @@ export default function PortalPresensiPage() {
         const fetchRes = await fetch(`/api/portal/manage?entity=presensi-sesi&tanggal=${stats.latestDate}&kelas=${selectedClassId}`, { credentials: 'same-origin' });
         const fetchResult = await fetchRes.json();
         if (fetchResult.success && fetchResult.data) {
-          setSessionStatus(fetchResult.data);
+          const rows = Array.isArray(fetchResult.data) ? fetchResult.data : [fetchResult.data];
+          setSessionStatus(rows[0] ?? null);
         }
       } else if (result.code === 'PRESENSI_LOCKED') {
         showToast(result.error || 'Presensi sudah difinalisasi', 'error');
@@ -427,7 +432,8 @@ export default function PortalPresensiPage() {
         const fetchRes = await fetch(`/api/portal/manage?entity=presensi-sesi&tanggal=${stats.latestDate}&kelas=${selectedClassId}`, { credentials: 'same-origin' });
         const fetchResult = await fetchRes.json();
         if (fetchResult.success && fetchResult.data) {
-          setSessionStatus(fetchResult.data);
+          const rows = Array.isArray(fetchResult.data) ? fetchResult.data : [fetchResult.data];
+          setSessionStatus(rows[0] ?? null);
         }
       } else {
         showToast(`Gagal: ${result.error || 'Unknown error'}`, 'error');
@@ -437,29 +443,49 @@ export default function PortalPresensiPage() {
     }
   }, [selectedClassId, stats.latestDate, showToast]);
 
-  // Fetch rekap data
-  const handleFetchRekap = useCallback(async () => {
-    if (!rekapStartDate || !rekapEndDate) {
+  // Compute rekap per class for the selected period from loaded presensi rows
+  const handleFetchRekap = useCallback(() => {
+    const start = rekapStartDate.slice(0, 10);
+    const end = rekapEndDate.slice(0, 10);
+    if (!start || !end) {
       showToast('Pilih periode terlebih dahulu', 'error');
       return;
     }
-    setIsRekapLoading(true);
-    try {
-      const res = await fetch(`/api/portal/manage?entity=presensi-sesi&op=rekap&tanggal_mulai=${rekapStartDate}&tanggal_selesai=${rekapEndDate}`, {
-        credentials: 'same-origin',
-      });
-      const result = await res.json();
-      if (result.success && result.data) {
-        setClassRekap(result.data);
-      } else {
-        showToast(`Gagal memuat rekap: ${result.error || 'Unknown error'}`, 'error');
-      }
-    } catch {
-      showToast('Kesalahan jaringan saat memuat rekap', 'error');
-    } finally {
-      setIsRekapLoading(false);
+    if (start > end) {
+      showToast('Tanggal mulai harus sebelum tanggal selesai', 'error');
+      return;
     }
-  }, [rekapStartDate, rekapEndDate, showToast]);
+    setIsRekapLoading(true);
+    const grouped = new Map<string, { hadir: number; sakit: number; izin: number; alpa: number }>();
+    for (const row of presensiRows || []) {
+      const tanggal = String(row.tanggal_ibadah || '').slice(0, 10);
+      if (tanggal < start || tanggal > end) continue;
+      const kelas = row.kelas_kategorial || '—';
+      const counts = grouped.get(kelas) ?? { hadir: 0, sakit: 0, izin: 0, alpa: 0 };
+      if (row.status_kehadiran === 'Hadir') counts.hadir++;
+      else if (row.status_kehadiran === 'Sakit') counts.sakit++;
+      else if (row.status_kehadiran === 'Izin') counts.izin++;
+      else if (row.status_kehadiran === 'Alpa') counts.alpa++;
+      grouped.set(kelas, counts);
+    }
+    const rekap: ClassRekap[] = Array.from(grouped.entries())
+      .map(([kelas, c]) => {
+        const total = c.hadir + c.sakit + c.izin + c.alpa;
+        return {
+          kelas,
+          hadir: c.hadir,
+          sakit: c.sakit,
+          izin: c.izin,
+          alpa: c.alpa,
+          total,
+          pctHadir: total > 0 ? `${Math.round((c.hadir / total) * 100)}%` : '0%',
+        };
+      })
+      .sort((a, b) => a.kelas.localeCompare(b.kelas));
+    setClassRekap(rekap);
+    if (rekap.length === 0) showToast('Tidak ada data presensi pada periode ini', 'error');
+    setIsRekapLoading(false);
+  }, [rekapStartDate, rekapEndDate, presensiRows, showToast]);
 
   // Export rekap to CSV
   const handleExportRekap = useCallback(() => {
@@ -665,9 +691,9 @@ export default function PortalPresensiPage() {
               <span>Simpan Perubahan</span>
             </button>
             {/* Finalize/Unlock buttons for Gembala/Sekretariat */}
-            {(sessionStatus?.status === 'Buka' || sessionStatus?.status === 'Final') && (
+            {canManageSession && !isSessionLoading && (
               <>
-                {sessionStatus?.status === 'Buka' && (
+                {sessionStatus?.status !== 'Final' && (
                   <button
                     onClick={() => setShowFinalizeModal(true)}
                     className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition-all font-label-md text-xs font-semibold cursor-pointer"
@@ -1143,7 +1169,7 @@ export default function PortalPresensiPage() {
           takenOverBy={takenOverBy}
           onContact={() => {
             if (conflict?.owner_whatsapp) {
-              const phone = conflict.owner_whatsapp.replace(/\D/g, '');
+              const phone = (conflict.owner_whatsapp || '').replace(/\D/g, '');
               const waPhone = phone.startsWith('62') ? phone : phone.startsWith('0') ? '62' + phone.slice(1) : '62' + phone;
               window.open(`https://wa.me/${waPhone}?text=Halo%20${encodeURIComponent(conflict.owner_nama)}%2C%20saya%20ingin%20menulis%20presensi%20kelas%20${encodeURIComponent(conflict.scope_label)}.%20Bisa%20diberi%20akses%3F`, '_blank');
             }

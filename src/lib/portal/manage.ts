@@ -44,7 +44,7 @@ const READ_ACCESS: Record<ManageReadEntity, Role[]> = {
   'presensi-sesi': ['Gembala', 'Sekretariat', 'Guru'],
   persembahan: ['Gembala', 'Sekretariat', 'Guru'],
   tamu: ['Gembala', 'Sekretariat', 'Guru'],
-  doa: ['Gembala', 'Sekretariat', 'Guru'],
+  doa: ['Gembala'],
   notifikasi: ['Gembala', 'Sekretariat'],
   'notification-recipients': ['Gembala', 'Sekretariat'],
   'guru-options': ['Gembala', 'Sekretariat'],

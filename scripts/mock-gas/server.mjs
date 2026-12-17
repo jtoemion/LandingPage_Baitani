@@ -1547,7 +1547,13 @@ function handleSubmitPersembahan(data) {
     nominal_rupiah: Number(data.nominal_rupiah || 0),
     guru_pencatat: data.guru_pencatat,
     status_setor_bendahara: 'Sudah Disetor',
-    waktu_submit: nowIso()
+    waktu_submit: nowIso(),
+    kategori: data.kategori || '',
+    metode: data.metode || '',
+    bukti_url: data.bukti_url || '',
+    catatan: data.catatan || '',
+    verified_by: '',
+    verified_at: ''
   });
   return { success: true, id, message: 'Persembahan kelas berhasil dicatat' };
 }

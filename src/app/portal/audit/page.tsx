@@ -43,15 +43,13 @@ export default function PortalAuditPage() {
   const filteredAudit = useMemo(() => {
     if (!auditData) return [];
     return auditData.filter(row => {
-      if (filterAction !== 'all' && !row.action.toLowerCase().includes(filterAction)) return false;
-      if (filterActor && !row.actor_nama.toLowerCase().includes(filterActor.toLowerCase())) return false;
-      if (dateRange.from) {
-        const rowDate = new Date(row.timestamp).toISOString().split('T')[0];
-        if (rowDate < dateRange.from) return false;
-      }
-      if (dateRange.to) {
-        const rowDate = new Date(row.timestamp).toISOString().split('T')[0];
-        if (rowDate > dateRange.to) return false;
+      if (filterAction !== 'all' && !String(row.action || '').toLowerCase().includes(filterAction)) return false;
+      if (filterActor && !String(row.actor_nama || '').toLowerCase().includes(filterActor.toLowerCase())) return false;
+      const rowTimestamp = new Date(row.timestamp);
+      if (dateRange.from || dateRange.to) {
+        const rowDate = isNaN(rowTimestamp.getTime()) ? '' : rowTimestamp.toISOString().split('T')[0];
+        if (dateRange.from && rowDate < dateRange.from) return false;
+        if (dateRange.to && rowDate > dateRange.to) return false;
       }
       return true;
     });
@@ -110,8 +108,7 @@ export default function PortalAuditPage() {
     return isNaN(d.getTime()) ? '—' : d.toLocaleString('id-ID');
   };
 
-  const activeTab = useState<'audit' | 'claims'>('audit')[0];
-  const setActiveTab = useState<'audit' | 'claims'>('audit')[1];
+  const [activeTab, setActiveTab] = useState<'audit' | 'claims'>('audit');
 
   return (
     <div className="min-h-screen bg-[#fff8f3] text-[#1f1b16] font-body-md antialiased">

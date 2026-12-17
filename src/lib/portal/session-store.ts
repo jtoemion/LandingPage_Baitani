@@ -1,16 +1,16 @@
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
 
 // Logout revocation is guaranteed only within one long-lived server process
 // using a writable, persistent store. Process-local caches and file writes are
 // not coordinated across processes or instances; serverless/multi-instance
 // deployments require a shared, atomic revocation store before use.
 
-const DATA_DIR = join(process.cwd(), 'data', 'runtime');
-const STORE_PATH = process.env.PORTAL_SESSION_STORE_PATH || join(DATA_DIR, 'session-versions.json');
-const TEMP_PATH = process.env.PORTAL_SESSION_STORE_PATH 
-  ? process.env.PORTAL_SESSION_STORE_PATH + '.tmp' 
-  : join(DATA_DIR, 'session-versions.json.tmp');
+const DEFAULT_STORE_PATH = join(process.cwd(), 'data', 'runtime', 'session-versions.json');
+const TMP_FALLBACK_PATH = join(tmpdir(), 'baitani-portal-session-versions.json');
+
+let storePath = process.env.PORTAL_SESSION_STORE_PATH || DEFAULT_STORE_PATH;
 
 interface SessionVersions {
   [uid: string]: number;
@@ -19,31 +19,48 @@ interface SessionVersions {
 let cache: SessionVersions = {};
 let lastMtime = 0;
 
-function ensureDir() {
-  if (!existsSync(DATA_DIR)) {
-    mkdirSync(DATA_DIR, { recursive: true });
+function ensureDirFor(path: string) {
+  const dir = dirname(path);
+  if (!existsSync(dir)) {
+    mkdirSync(dir, { recursive: true });
   }
 }
 
 function readFromDisk(): SessionVersions {
-  ensureDir();
   try {
-    const raw = readFileSync(STORE_PATH, 'utf-8');
+    const raw = readFileSync(/* turbopackIgnore: true */ storePath, 'utf-8');
     return JSON.parse(raw) as SessionVersions;
   } catch {
     return {};
   }
 }
 
-function writeToDisk(versions: SessionVersions) {
-  ensureDir();
-  writeFileSync(TEMP_PATH, JSON.stringify(versions), 'utf-8');
-  renameSync(TEMP_PATH, STORE_PATH);
+function writeToDisk(versions: SessionVersions): boolean {
+  const raw = JSON.stringify(versions);
+  const tryWrite = (path: string): boolean => {
+    try {
+      ensureDirFor(path);
+      const tmpPath = path + '.tmp';
+      writeFileSync(tmpPath, raw, 'utf-8');
+      renameSync(tmpPath, path);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  if (tryWrite(storePath)) return true;
+  // Netlify/Lambda filesystems can be read-only outside /tmp.
+  if (storePath !== TMP_FALLBACK_PATH) {
+    storePath = TMP_FALLBACK_PATH;
+    if (tryWrite(storePath)) return true;
+  }
+  return false;
 }
 
 function getMtime(): number {
   try {
-    return statSync(STORE_PATH).mtimeMs;
+    return statSync(/* turbopackIgnore: true */ storePath).mtimeMs;
   } catch {
     return 0;
   }

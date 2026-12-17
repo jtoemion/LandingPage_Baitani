@@ -57,11 +57,12 @@ export default function PortalNotifikasiPage() {
   const availableRoles = ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'];
   const availableTipes: NotifTipe[] = ['Umum', 'Pengumuman', 'Pengingat', 'Darurat'];
 
-  // Generate WhatsApp link
+  // Generate WhatsApp link (normalize 08... / 62... / +62... to 62...)
   const generateWaLink = useCallback((phone: string, message: string) => {
-    const cleanPhone = phone.replace(/\D/g, '');
+    const digits = (phone || '').replace(/\D/g, '');
+    const intl = digits.startsWith('62') ? digits : digits.startsWith('0') ? `62${digits.slice(1)}` : `62${digits}`;
     const encodedMessage = encodeURIComponent(message);
-    return `https://wa.me/62${cleanPhone}?text=${encodedMessage}`;
+    return `https://wa.me/${intl}?text=${encodedMessage}`;
   }, []);
 
   const copyToClipboard = useCallback(async (text: string, id: string) => {
@@ -84,10 +85,10 @@ export default function PortalNotifikasiPage() {
     try {
       const params = new URLSearchParams({
         entity: 'notification-recipients',
-        target_role: formData.target_role,
+        role: formData.target_role,
       });
-      if (formData.target_kelas) params.set('target_kelas', formData.target_kelas);
-      if (formData.target_cabang) params.set('target_cabang', formData.target_cabang);
+      if (formData.target_kelas) params.set('kelas', formData.target_kelas);
+      if (formData.target_cabang) params.set('cabang', formData.target_cabang);
       const res = await fetch(`/api/portal/manage?${params.toString()}`);
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error || json.message || 'Gagal memuat penerima');

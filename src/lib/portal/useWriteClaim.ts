@@ -40,7 +40,7 @@ interface UseWriteClaimReturn {
   conflict: ClaimData | null;
   loading: boolean;
   refresh: () => Promise<void>;
-  claimNow: () => Promise<ClaimResponse>;
+  claimNow: (scopeOverride?: string, scopeLabelOverride?: string) => Promise<ClaimResponse>;
   takeover: () => Promise<ClaimResponse>;
   release: () => Promise<ClaimResponse>;
   applyConflict: (claim: ClaimData) => void;
@@ -106,7 +106,11 @@ export function useWriteClaim({
     }
   }, [enabled, user, scope]);
 
-  const postClaim = useCallback(async (op: 'claim' | 'heartbeat' | 'release' | 'takeover'): Promise<ClaimResponse> => {
+  const postClaim = useCallback(async (
+    op: 'claim' | 'heartbeat' | 'release' | 'takeover',
+    scopeOverride?: string,
+    scopeLabelOverride?: string
+  ): Promise<ClaimResponse> => {
     if (!user) return { success: false, code: 'ACTOR_REQUIRED', message: 'Actor required' };
     try {
       const res = await fetch('/api/portal/write/claim', {
@@ -115,8 +119,8 @@ export function useWriteClaim({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           op,
-          scope: currentScopeRef.current,
-          scope_label: op === 'claim' ? currentScopeLabelRef.current : undefined,
+          scope: scopeOverride ?? currentScopeRef.current,
+          scope_label: op === 'claim' ? (scopeLabelOverride ?? currentScopeLabelRef.current) : undefined,
         }),
       });
       const data = await res.json();
@@ -142,8 +146,8 @@ export function useWriteClaim({
     }
   }, [fetchClaim, user?.id]);
 
-  const claimNow = useCallback(async () => {
-    const result = await postClaim('claim');
+  const claimNow = useCallback(async (scopeOverride?: string, scopeLabelOverride?: string) => {
+    const result = await postClaim('claim', scopeOverride, scopeLabelOverride);
     if (result.success) {
       await refresh();
     }

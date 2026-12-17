@@ -155,7 +155,7 @@ function checkManageRbac_(actor, entity, op) {
     'presensi-sesi': ['Gembala', 'Sekretariat', 'Guru'],
     'persembahan': ['Gembala', 'Sekretariat', 'Guru'],
     'tamu': ['Gembala', 'Sekretariat', 'Guru'],
-    'doa': ['Gembala', 'Sekretariat', 'Guru'],
+    'doa': ['Gembala'],
     'notifikasi': ['Gembala', 'Sekretariat'],
     'notification-recipients': ['Gembala', 'Sekretariat'],
     'guru-options': ['Gembala', 'Sekretariat'],
@@ -2445,6 +2445,17 @@ function handleManageUsers(ss, op, payload, actor) {
       }
       if (rowNum < 0) return { success: false, error: 'Pengguna tidak ditemukan' };
 
+      // Validate role/no_whatsapp before writing
+      if (payload.role !== undefined) {
+        var nextRole = String(payload.role || '').trim();
+        if (['Jemaat', 'Guru', 'Sekretariat', 'Gembala'].indexOf(nextRole) === -1) {
+          return { success: false, error: 'Role tidak valid' };
+        }
+      }
+      if (payload.no_whatsapp !== undefined && !normalizePhone(payload.no_whatsapp)) {
+        return { success: false, error: 'Nomor WhatsApp tidak boleh kosong' };
+      }
+
       // Check unique phone if changing
       var newPhone = payload.no_whatsapp ? normalizePhone(payload.no_whatsapp) : null;
       if (newPhone) {
@@ -2619,7 +2630,23 @@ function handleManageKelas(ss, op, payload, actor) {
       }
       if (rowNum < 0) return { success: false, error: 'Kelas tidak ditemukan' };
 
+      var deletedNama = String(rows[rowNum - 2].nama_kelas || '');
       sheet.deleteRow(rowNum);
+      if (deletedNama) {
+        var usersSheet = ss.getSheetByName(TAB_NAMES.USERS);
+        if (usersSheet) {
+          var userRows = getRowsWithHeaders(usersSheet);
+          var userHeaders = usersSheet.getRange(1, 1, 1, usersSheet.getLastColumn()).getValues()[0];
+          var kelasCol = userHeaders.indexOf('kelas_asuhan') + 1;
+          if (kelasCol > 0) {
+            for (var ui = 0; ui < userRows.length; ui++) {
+              if (String(userRows[ui].kelas_asuhan) === deletedNama) {
+                usersSheet.getRange(ui + 2, kelasCol).setValue('');
+              }
+            }
+          }
+        }
+      }
       return { success: true, data: { id: id, message: 'Kelas dihapus' } };
     }
 

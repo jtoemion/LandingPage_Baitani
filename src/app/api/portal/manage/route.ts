@@ -47,6 +47,10 @@ export async function GET(request: NextRequest) {
     if (key === 'entity') return;
     params[key] = value;
   });
+  // Never trust a caller-supplied role for prayer privacy.
+  if (entity === 'doa') {
+    params.role = access.session.role;
+  }
 
   const result = await gasGet('getManage', params);
   if (!result.ok) return mapGasError(result);
@@ -108,6 +112,23 @@ export async function POST(request: NextRequest) {
   for (const [key, value] of Object.entries(data)) {
     if (key === 'entity' || key === 'op' || key === 'actor' || key === 'payload') continue;
     payload[key] = value;
+  }
+
+  if (opName === 'users:update') {
+    if (payload.role !== undefined) {
+      const role = String(payload.role);
+      if (!['Jemaat', 'Guru', 'Sekretariat', 'Gembala'].includes(role)) {
+        return badRequestResponse('Role tidak valid.');
+      }
+    }
+    if (payload.no_whatsapp !== undefined && String(payload.no_whatsapp).replace(/\D/g, '') === '') {
+      return badRequestResponse('Nomor WhatsApp tidak boleh kosong.');
+    }
+  }
+  if (opName === 'notifikasi:create') {
+    if (!String(payload.judul ?? '').trim() || !String(payload.pesan ?? '').trim()) {
+      return badRequestResponse('Judul dan pesan notifikasi wajib diisi.');
+    }
   }
 
   const actor = actorFromSession(access.session);

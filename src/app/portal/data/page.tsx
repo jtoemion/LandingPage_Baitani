@@ -25,6 +25,44 @@ interface ExportEntity {
   params?: Record<string, string>;
 }
 
+function parseCsv(text: string): Record<string, string>[] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  const input = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (input[i + 1] === '"') { cell += '"'; i++; }
+        else quoted = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      quoted = true;
+    } else if (ch === ',') {
+      row.push(cell); cell = '';
+    } else if (ch === '\n') {
+      row.push(cell); cell = '';
+      if (row.some(v => v.length > 0)) rows.push(row);
+      row = [];
+    } else if (ch !== '\r') {
+      cell += ch;
+    }
+  }
+  row.push(cell);
+  if (row.some(v => v.length > 0)) rows.push(row);
+  if (rows.length < 2) return [];
+  const headers = rows[0].map(h => h.trim());
+  return rows.slice(1).map(values => {
+    const obj: Record<string, string> = {};
+    headers.forEach((h, i) => { obj[h] = (values[i] ?? '').trim(); });
+    return obj;
+  });
+}
+
 export default function PortalDataPage() {
   const [dataQuality, setDataQuality] = useState<DataQuality | null>(null);
   const [isQualityLoading, setIsQualityLoading] = useState(true);
@@ -35,7 +73,7 @@ export default function PortalDataPage() {
   const [importPreview, setImportPreview] = useState<Record<string, string>[]>([]);
   const [importHeaders, setImportHeaders] = useState<string[]>([]);
   const [isImportLoading, setIsImportLoading] = useState(false);
-  const [importDryRunResult, setImportDryRunResult] = useState<{ to_import?: number; to_update?: number; errors?: unknown[] } | null>(null);
+  const [importDryRunResult, setImportDryRunResult] = useState<{ received?: number; wouldAdd?: number; skipped?: number; to_import?: number; to_update?: number; errors?: unknown[] } | null>(null);
   const [showImportConfirm, setShowImportConfirm] = useState(false);
   const [isBackupCreating, setIsBackupCreating] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -160,14 +198,7 @@ export default function PortalDataPage() {
         if (file.name.endsWith('.json')) {
           parsed = JSON.parse(content);
         } else if (file.name.endsWith('.csv')) {
-          const lines = content.trim().split('\n');
-          const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
-          parsed = lines.slice(1).map(line => {
-            const values = line.split(',').map(v => v.replace(/^"|"$/g, '').trim());
-            const obj: Record<string, string> = {};
-            headers.forEach((h, i) => { obj[h] = values[i] ?? ''; });
-            return obj;
-          });
+          parsed = parseCsv(content);
         } else {
           showToast('Format file tidak didukung (CSV/JSON)', 'error');
           return;
@@ -264,7 +295,7 @@ export default function PortalDataPage() {
           });
           const result = await res.json();
           if (result.success) {
-            showToast(`Import berhasil: ${result.data?.imported ?? 0} baris, ${result.data?.updated ?? 0} update`);
+            showToast(`Import berhasil: ${result.data?.added ?? result.data?.wouldAdd ?? 0} baris ditambahkan, ${result.data?.skipped ?? 0} dilewati`);
             setImportFile(null);
             setImportPreview([]);
             setImportHeaders([]);
@@ -509,7 +540,7 @@ export default function PortalDataPage() {
                 <div className="mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200">
                   <p className="font-semibold text-emerald-800 mb-1">Dry Run Berhasil</p>
                   <p className="text-xs text-emerald-700">
-                    Akan diimpor: {importDryRunResult.to_import ?? 0} baris baru, {importDryRunResult.to_update ?? 0} update, {importDryRunResult.errors?.length ?? 0} error.
+                    Akan diimpor: {importDryRunResult.wouldAdd ?? importDryRunResult.to_import ?? 0} baris baru, dilewati/duplikat: {importDryRunResult.skipped ?? 0}, update: {importDryRunResult.to_update ?? 0}, error: {importDryRunResult.errors?.length ?? 0}.
                   </p>
                   {(importDryRunResult.errors?.length ?? 0) > 0 && (
                     <details className="mt-2">
