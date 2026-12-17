@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gasGet, gasPost } from './gas';
-import { requireReadAccess, requireWriteAccess, upstreamErrorResponse, configErrorResponse, badRequestResponse } from './guard';
+import { requireReadAccess, requireWriteAccess, configErrorResponse, badRequestResponse, mapGasError } from './guard';
+import { actorFromSession } from './actor';
 import { MAX_IMAGE_CHARS } from '@/lib/site-content/registry';
 
 export type ContentName = 'pengumuman' | 'kegiatan' | 'renungan';
@@ -27,7 +28,7 @@ export async function getContent(name: ContentName) {
   const result = await gasGet<unknown>(`get${GAS_PREFIX[name]}`);
   if (!result.ok) {
     if (result.kind === 'config') return configErrorResponse();
-    if (result.kind === 'network') return upstreamErrorResponse();
+    if (result.kind === 'network') return mapGasError(result as { ok: false; kind: string; message: string; code?: string; claim?: unknown });
     return NextResponse.json({ success: false, message: 'Gagal mengambil data.' }, { status: 400 });
   }
 
@@ -68,11 +69,11 @@ export async function saveContent(name: ContentName, request: NextRequest) {
   for (const field of [...REQUIRED[name], ...OPTIONAL[name]]) if (data[field] !== undefined) payload[field] = data[field];
   if (data.id) payload.id = data.id;
 
-  const result = await gasPost(`save${GAS_PREFIX[name]}`, payload);
+  const actor = actorFromSession(access.session);
+  const result = await gasPost(`save${GAS_PREFIX[name]}`, { ...payload, actor });
   if (!result.ok) {
     if (result.kind === 'config') return configErrorResponse();
-    if (result.kind === 'network') return upstreamErrorResponse();
-    return NextResponse.json({ success: false, message: 'Gagal menyimpan data.' }, { status: 400 });
+    return mapGasError(result);
   }
   return NextResponse.json({ success: true, data: result.data });
 }
@@ -84,11 +85,11 @@ export async function deleteContent(name: ContentName, request: NextRequest) {
   const id = new URL(request.url).searchParams.get('id');
   if (!id || id.trim() === '') return badRequestResponse('Query id wajib diisi.');
 
-  const result = await gasPost(`delete${GAS_PREFIX[name]}`, { id });
+  const actor = actorFromSession(access.session);
+  const result = await gasPost(`delete${GAS_PREFIX[name]}`, { id, actor });
   if (!result.ok) {
     if (result.kind === 'config') return configErrorResponse();
-    if (result.kind === 'network') return upstreamErrorResponse();
-    return NextResponse.json({ success: false, message: 'Gagal menghapus data.' }, { status: 400 });
+    return mapGasError(result);
   }
   return NextResponse.json({ success: true, data: result.data });
 }

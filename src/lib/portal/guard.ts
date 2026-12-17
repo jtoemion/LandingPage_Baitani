@@ -86,8 +86,44 @@ export function upstreamErrorResponse(message = 'Portal backend tidak dapat dihu
   return NextResponse.json({ success: false, message }, { status: 502 });
 }
 
+
 export function badRequestResponse(message = 'Permintaan tidak valid.'): NextResponse {
   return NextResponse.json({ success: false, message }, { status: 400 });
+}
+
+export function actorRequiredResponse(message = 'Actor diperlukan untuk operasi ini.'): NextResponse {
+  return NextResponse.json({ success: false, code: 'ACTOR_REQUIRED', message }, { status: 400 });
+}
+
+export function claimConflictResponse(
+  code: string,
+  message: string,
+  claim?: unknown
+): NextResponse {
+  return NextResponse.json({ success: false, code, message, claim }, { status: 409 });
+}
+
+export function mapGasError(result: { ok: false; kind: string; message: string; code?: string; claim?: unknown }): NextResponse {
+  if (result.kind === 'config') return configErrorResponse();
+  if (result.kind === 'network') return upstreamErrorResponse();
+  // upstream errors with codes
+  const claimCodes = ['CLAIM_REQUIRED', 'CLAIM_CONFLICT', 'CLAIM_EXPIRED', 'CLAIM_LOST'];
+  if (result.code && claimCodes.includes(result.code)) {
+    return claimConflictResponse(result.code, result.message, result.claim);
+  }
+  if (result.code === 'ACTOR_REQUIRED') {
+    return actorRequiredResponse(result.message);
+  }
+  if (result.code === 'PRESENSI_LOCKED') {
+    return claimConflictResponse(result.code, result.message, result.claim);
+  }
+  if (result.code) {
+    return NextResponse.json(
+      { success: false, code: result.code, message: result.message || 'Permintaan gagal diproses.' },
+      { status: result.code === 'FORBIDDEN' ? 403 : 400 }
+    );
+  }
+  return badRequestResponse(result.message);
 }
 export function validateAmount(value: unknown, fieldName: string): { ok: true; value: number } | { ok: false; response: NextResponse } {
   if (value === undefined || value === null) {

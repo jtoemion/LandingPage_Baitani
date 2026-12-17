@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gasPost } from '@/lib/portal/gas';
-import { requireSession, badRequestResponse, forbiddenResponse, configErrorResponse, upstreamErrorResponse } from '@/lib/portal/guard';
+import { requireSession, badRequestResponse, forbiddenResponse, configErrorResponse, mapGasError } from '@/lib/portal/guard';
+import { actorFromSession } from '@/lib/portal/actor';
 
 import { isPrayerStatus, prayerStatuses } from '@/lib/portal/prayer-status';
 
@@ -41,12 +42,11 @@ export async function POST(request: NextRequest) {
     return forbiddenResponse('Hanya Gembala atau Sekretariat yang boleh mengupdate status doa.');
   }
 
-  const result = await gasPost('updateDoaStatus', { id: String(data.id).trim(), status_terjawab: status });
+  const actor = actorFromSession(session);
+  const result = await gasPost('updateDoaStatus', { id: String(data.id).trim(), status_terjawab: status, actor });
 
   if (!result.ok) {
-    if (result.kind === 'config') return configErrorResponse();
-    if (result.kind === 'network') return upstreamErrorResponse();
-    return NextResponse.json({ success: false, message: 'Gagal memproses permintaan.' }, { status: 400 });
+    return mapGasError(result);
   }
 
   return NextResponse.json({

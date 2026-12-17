@@ -20,6 +20,11 @@ const ROLE_GATES: Record<string, string[]> = {
   '/portal/persembahan': ['Gembala', 'Sekretariat', 'Guru'],
   '/portal/konten': ['Sekretariat'],
   '/portal/kelola': ['Sekretariat'],
+  '/portal/akun': ['Sekretariat'],
+  '/portal/audit': ['Gembala', 'Sekretariat'],
+  '/portal/kelas': ['Gembala', 'Sekretariat'],
+  '/portal/notifikasi': ['Gembala', 'Sekretariat'],
+  '/portal/data': ['Sekretariat'],
 };
 
 function canAccess(path: string, role?: string): boolean {
@@ -30,7 +35,7 @@ function canAccess(path: string, role?: string): boolean {
 }
 
 function hasAnyDashboardAccess(role?: string): boolean {
-  return canAccess('/portal', role) || canAccess('/portal/presensi', role) || canAccess('/portal/pastoral', role) || canAccess('/portal/doa', role) || canAccess('/portal/roster', role) || canAccess('/portal/sensus', role) || canAccess('/portal/persembahan', role);
+  return canAccess('/portal', role) || canAccess('/portal/presensi', role) || canAccess('/portal/pastoral', role) || canAccess('/portal/doa', role) || canAccess('/portal/roster', role) || canAccess('/portal/sensus', role) || canAccess('/portal/persembahan', role) || canAccess('/portal/audit', role) || canAccess('/portal/kelas', role) || canAccess('/portal/notifikasi', role) || canAccess('/portal/data', role);
 }
 
 export default function PortalShell({ children }: { children: React.ReactNode }) {
@@ -49,7 +54,7 @@ export default function PortalShell({ children }: { children: React.ReactNode })
   // Is login page
   const isLoginPage = pathname === '/portal/login';
 
-  const navLinks = [
+const navLinks = [
     { label: 'Dasbor', href: '/portal', exact: true },
     { label: 'Rekap Presensi 11 Kelas', href: '/portal/presensi' },
     { label: 'Pastoral & Ulang Tahun', href: '/portal/pastoral' },
@@ -57,8 +62,14 @@ export default function PortalShell({ children }: { children: React.ReactNode })
     { label: 'Kirim Doa', href: '/portal/kirim-doa' },
     { label: 'Roster Pelayanan', href: '/portal/roster' },
     { label: 'Master Jemaat', href: '/portal/sensus' },
+    { label: 'Audit & Klaim', href: '/portal/audit' },
+    { label: 'Kelas & Guru', href: '/portal/kelas' },
+    { label: 'Persembahan & Kas', href: '/portal/persembahan' },
+    { label: 'Notifikasi WA', href: '/portal/notifikasi' },
+    { label: 'Data & Backup', href: '/portal/data' },
     { label: 'Konten Landing Page', href: '/portal/konten' },
     { label: 'Kelola Konten Jemaat', href: '/portal/kelola' },
+    { label: 'Kelola Akun', href: '/portal/akun' },
   ];
 
   // Filter nav links based on user role

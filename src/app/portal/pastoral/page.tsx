@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import { usePortalData } from '@/lib/portal/usePortalData';
-
 // Actual backend payload: Array<{ id, tanggal_ibadah, kelas_kategorial, nama_tamu, no_hp, alamat, diantar_oleh, guru_pencatat, status_followup, catatan_pastoral }>
 interface TamuRow {
   id: string;
@@ -88,6 +87,107 @@ interface UlangTahunItem {
 
 
 export default function PortalPastoralPage() {
+  // Modal states
+  const [showFollowupModal, setShowFollowupModal] = useState(false);
+  const [showAssignDoaModal, setShowAssignDoaModal] = useState(false);
+  const [selectedTamu, setSelectedTamu] = useState<TamuRow | null>(null);
+  const [selectedDoa, setSelectedDoa] = useState<DoaRow | null>(null);
+  const [followupForm, setFollowupForm] = useState({
+    status_followup: '',
+    petugas_followup: '',
+    tanggal_kunjungan: '',
+    catatan_pastoral: '',
+  });
+  const [assignDoaForm, setAssignDoaForm] = useState({
+    assigned_to_id: '',
+    assigned_to_nama: '',
+    status_terjawab: '',
+    catatan_pastoral: '',
+  });
+  const [guruOptions, setGuruOptions] = useState<{id: string, nama: string, kelas_asuhan: string}[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+
+  // Fetch guru options for doa assignment
+  useEffect(() => {
+    const fetchGuruOptions = async () => {
+      try {
+        const res = await fetch('/api/portal/manage?entity=guru-options', { credentials: 'same-origin' });
+        const result = await res.json();
+        if (result.success && result.data) {
+          setGuruOptions(result.data);
+        }
+      } catch {
+        // Silently fail
+      }
+    };
+    fetchGuruOptions();
+  }, []);
+
+  const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3500);
+  }, []);
+
+  const handleFollowupSubmit = useCallback(async () => {
+    if (!selectedTamu) return;
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/portal/manage', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entity: 'tamu',
+          op: 'tamu:followup',
+          payload: { id: selectedTamu.id, ...followupForm },
+        }),
+      });
+      const result = await res.json();
+      if (result.success) {
+        showToast('Follow-up tamu berhasil disimpan');
+        setShowFollowupModal(false);
+        setFollowupForm({ status_followup: '', petugas_followup: '', tanggal_kunjungan: '', catatan_pastoral: '' });
+        window.location.reload();
+      } else {
+        showToast(`Gagal: ${result.error || 'Unknown error'}`, 'error');
+      }
+    } catch {
+      showToast('Kesalahan jaringan', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [selectedTamu, followupForm, showToast]);
+
+  const handleAssignDoaSubmit = useCallback(async () => {
+    if (!selectedDoa) return;
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/portal/manage', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entity: 'doa',
+          op: 'doa:assign',
+          payload: { id: selectedDoa.id, ...assignDoaForm },
+        }),
+      });
+      const result = await res.json();
+      if (result.success) {
+        showToast('Assign doa berhasil disimpan');
+        setShowAssignDoaModal(false);
+        setAssignDoaForm({ assigned_to_id: '', assigned_to_nama: '', status_terjawab: '', catatan_pastoral: '' });
+        window.location.reload();
+      } else {
+        showToast(`Gagal: ${result.error || 'Unknown error'}`, 'error');
+      }
+    } catch {
+      showToast('Kesalahan jaringan', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [selectedDoa, assignDoaForm, showToast]);
 
   // Fetch all raw data needed for pastoral page
   const { data: tamuRows, isLoading: tamuLoading } = usePortalData<TamuRow[]>('/api/portal/data/tamu');
@@ -100,7 +200,6 @@ export default function PortalPastoralPage() {
 
   // Compute all derived data
   const computed = useMemo(() => {
-    // Default values
     const stats: PastoralStats = {
       perhatianKhusus: 0,
       ulangTahun14Hari: 0,
@@ -468,6 +567,22 @@ export default function PortalPastoralPage() {
                     <span className="px-2 py-1 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">
                       {t.status_followup || 'Status tidak tersedia'}
                     </span>
+                    <button
+                      onClick={() => {
+                        setSelectedTamu(t);
+                        setFollowupForm({
+                          status_followup: t.status_followup || '',
+                          petugas_followup: t.guru_pencatat || '',
+                          tanggal_kunjungan: '',
+                          catatan_pastoral: t.catatan_pastoral || '',
+                        });
+                        setShowFollowupModal(true);
+                      }}
+                      className="px-2 py-1.5 rounded-xl bg-[#fbf2ea] text-[#785600] font-label-sm text-xs font-bold hover:bg-[#f6ece4] border border-[#d2c5b2] transition-all whitespace-nowrap"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">edit</span>
+                      <span>Follow-up</span>
+                    </button>
                   </div>
                 </div>
               ))
@@ -511,6 +626,22 @@ export default function PortalPastoralPage() {
                       <span className="px-2 py-1 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">
                         {k.status_terjawab || 'Status tidak tersedia'}
                       </span>
+                      <button
+                        onClick={() => {
+                          setSelectedDoa(k);
+                          setAssignDoaForm({
+                            assigned_to_id: '',
+                            assigned_to_nama: '',
+                            status_terjawab: k.status_terjawab || '',
+                            catatan_pastoral: '',
+                          });
+                          setShowAssignDoaModal(true);
+                        }}
+                        className="px-2 py-1.5 rounded-xl bg-[#fbf2ea] text-[#785600] font-label-sm text-xs font-bold hover:bg-[#f6ece4] border border-[#d2c5b2] transition-all whitespace-nowrap"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">person_add</span>
+                        <span>Assign</span>
+                      </button>
                     </div>
                   </div>
                 ))
@@ -529,7 +660,177 @@ export default function PortalPastoralPage() {
           <p className="p-8 text-center text-[#665d52]">Data lawatan pastoral belum tersedia.</p>
         </div>
       </section>
+    {/* Toast */}
+    {toast && (
+      <div className={`fixed bottom-6 right-6 z-50 p-4 rounded-xl shadow-xl text-xs flex items-center gap-2.5 animate-in slide-in-from-bottom-4 duration-200 ${
+        toast.type === 'success'
+          ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+          : 'bg-rose-50 border border-rose-200 text-rose-800'
+      }`}>
+        <span className="material-symbols-outlined text-[20px]">
+          {toast.type === 'success' ? 'check_circle' : 'error'}
+        </span>
+        <span className="font-semibold">{toast.message}</span>
+      </div>
+    )}
 
-    </div>
+    {/* Follow-up Tamu Modal */}
+    {showFollowupModal && selectedTamu && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 animate-in fade-in duration-200" onClick={() => { setShowFollowupModal(false); setSelectedTamu(null); }}>
+        <div className="bg-white rounded-2xl p-6 md:p-8 w-full max-w-md mx-4 animate-in slide-in-from-bottom-4 duration-200" onClick={e => e.stopPropagation()}>
+          <div className="flex items-center gap-2 mb-4">
+            <span className="material-symbols-outlined text-[28px] text-[#785600]">person_add</span>
+            <h3 className="font-headline-md text-lg font-bold text-[#1f1b16]">Follow-up Tamu</h3>
+          </div>
+          <p className="text-sm text-[#665d52] mb-4">
+            Tamu: <strong>{selectedTamu.nama_tamu}</strong> (Kelas: {selectedTamu.kelas_kategorial}, {selectedTamu.tanggal_ibadah})
+          </p>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-[#665d52] mb-1">Status Follow-up</label>
+              <select
+                value={followupForm.status_followup}
+                onChange={(e) => setFollowupForm(prev => ({ ...prev, status_followup: e.target.value }))}
+                className="w-full px-3 py-2 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600]"
+              >
+                <option value="">Pilih status</option>
+                <option value="Belum Dikunjungi">Belum Dikunjungi</option>
+                <option value="Sudah Dikunjungi">Sudah Dikunjungi</option>
+                <option value="Proses">Proses</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#665d52] mb-1">Petugas Follow-up</label>
+              <input
+                type="text"
+                value={followupForm.petugas_followup}
+                onChange={(e) => setFollowupForm(prev => ({ ...prev, petugas_followup: e.target.value }))}
+                className="w-full px-3 py-2 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                placeholder="Nama petugas"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#665d52] mb-1">Tanggal Kunjungan</label>
+              <input
+                type="date"
+                value={followupForm.tanggal_kunjungan}
+                onChange={(e) => setFollowupForm(prev => ({ ...prev, tanggal_kunjungan: e.target.value }))}
+                className="w-full px-3 py-2 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#665d52] mb-1">Catatan Pastoral</label>
+              <textarea
+                value={followupForm.catatan_pastoral}
+                onChange={(e) => setFollowupForm(prev => ({ ...prev, catatan_pastoral: e.target.value }))}
+                rows={3}
+                className="w-full px-3 py-2 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                placeholder="Catatan pastoral..."
+              />
+            </div>
+          </div>
+          <div className="flex gap-3 justify-end mt-6">
+            <button
+              onClick={() => { setShowFollowupModal(false); setSelectedTamu(null); }}
+              className="px-4 py-2 rounded-xl bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2] font-label-sm text-xs font-semibold transition-colors"
+            >
+              Batal
+            </button>
+            <button
+              onClick={handleFollowupSubmit}
+              disabled={isSubmitting}
+              className="px-4 py-2 rounded-xl bg-[#785600] text-white hover:bg-[#5a4000] font-label-sm text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isSubmitting ? 'Menyimpan...' : 'Simpan'}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {/* Assign Doa Modal */}
+    {showAssignDoaModal && selectedDoa && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 animate-in fade-in duration-200" onClick={() => { setShowAssignDoaModal(false); setSelectedDoa(null); }}>
+        <div className="bg-white rounded-2xl p-6 md:p-8 w-full max-w-md mx-4 animate-in slide-in-from-bottom-4 duration-200" onClick={e => e.stopPropagation()}>
+          <div className="flex items-center gap-2 mb-4">
+            <span className="material-symbols-outlined text-[28px] text-rose-600">lock_person</span>
+            <h3 className="font-headline-md text-lg font-bold text-[#1f1b16]">Assign Pokok Doa</h3>
+          </div>
+          <p className="text-sm text-[#665d52] mb-4">
+            Pemohon: <strong>{selectedDoa.nama_pemohon}</strong> ({selectedDoa.kategori_doa || 'Kategori tidak tersedia'})
+          </p>
+          <p className="text-xs text-[#807666] mb-4">{selectedDoa.isi_doa}</p>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-[#665d52] mb-1">Assign ke Guru</label>
+              <select
+                value={assignDoaForm.assigned_to_id}
+                onChange={(e) => {
+                  const selected = guruOptions.find(g => g.id === e.target.value);
+                  setAssignDoaForm(prev => ({
+                    ...prev,
+                    assigned_to_id: e.target.value,
+                    assigned_to_nama: selected?.nama || '',
+                  }));
+                }}
+                className="w-full px-3 py-2 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600]"
+              >
+                <option value="">Pilih guru</option>
+                {guruOptions.map(g => (
+                  <option key={g.id} value={g.id}>
+                    {g.nama} ({g.kelas_asuhan || '—'})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#665d52] mb-1">Status Terjawab</label>
+              <select
+                value={assignDoaForm.status_terjawab}
+                onChange={(e) => setAssignDoaForm(prev => ({ ...prev, status_terjawab: e.target.value }))}
+                className="w-full px-3 py-2 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600]"
+              >
+                <option value="">Pilih status</option>
+                <option value="Diajukan">Diajukan</option>
+                <option value="Diproses">Diproses</option>
+                <option value="Terjawab">Terjawab</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#665d52] mb-1">Catatan Pastoral</label>
+              <textarea
+                value={assignDoaForm.catatan_pastoral}
+                onChange={(e) => setAssignDoaForm(prev => ({ ...prev, catatan_pastoral: e.target.value }))}
+                rows={3}
+                className="w-full px-3 py-2 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                placeholder="Catatan pastoral..."
+              />
+            </div>
+          </div>
+          <div className="flex gap-3 justify-end mt-6">
+            <button
+              onClick={() => { setShowAssignDoaModal(false); setSelectedDoa(null); }}
+              className="px-4 py-2 rounded-xl bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2] font-label-sm text-xs font-semibold transition-colors"
+            >
+              Batal
+            </button>
+            <button
+              onClick={handleAssignDoaSubmit}
+              disabled={isSubmitting || !assignDoaForm.assigned_to_id}
+              className="px-4 py-2 rounded-xl transition-colors font-label-sm text-xs font-semibold ${
+                isSubmitting || !assignDoaForm.assigned_to_id
+                  ? 'bg-[#d2c5b2] text-[#807666] cursor-not-allowed'
+                  : 'bg-rose-600 text-white hover:bg-rose-700'
+              }"
+            >
+              {isSubmitting ? 'Menyimpan...' : 'Simpan'}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
   );
 }

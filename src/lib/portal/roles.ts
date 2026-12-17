@@ -12,7 +12,8 @@ export type ResourceName =
   | 'siteContent'
   | 'pengumuman'
   | 'kegiatan'
-  | 'renungan';
+  | 'renungan'
+  | 'users';
 
 export type WriteName =
   | 'presensi'
@@ -25,7 +26,8 @@ export type WriteName =
   | 'siteContent'
   | 'pengumuman'
   | 'kegiatan'
-  | 'renungan';
+  | 'renungan'
+  | 'users';
 
 export const READ_ROLES: Record<ResourceName, Role[]> = {
   sensus: ['Gembala', 'Sekretariat'],
@@ -40,6 +42,7 @@ export const READ_ROLES: Record<ResourceName, Role[]> = {
   pengumuman: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
   kegiatan: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
   renungan: ['Gembala', 'Sekretariat', 'Guru', 'Jemaat'],
+  users: ['Sekretariat'],
 };
 
 export const WRITE_ROLES: Record<WriteName, Role[]> = {
@@ -54,6 +57,7 @@ export const WRITE_ROLES: Record<WriteName, Role[]> = {
   pengumuman: ['Sekretariat'],
   kegiatan: ['Sekretariat'],
   renungan: ['Sekretariat'],
+  users: ['Sekretariat'],
 };
 
 export function isRoleAllowed(role: Role, allowedRoles: Role[]): boolean {

@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gasPost } from '@/lib/portal/gas';
-import { requireWriteAccess, requireSession, upstreamErrorResponse, configErrorResponse, badRequestResponse, forbiddenResponse } from '@/lib/portal/guard';
+import { requireWriteAccess, requireSession, configErrorResponse, badRequestResponse, forbiddenResponse, mapGasError } from '@/lib/portal/guard';
+import { actorFromSession } from '@/lib/portal/actor';
 import { bumpSessionVersion } from '@/lib/portal/session';
+
 export async function POST(request: NextRequest) {
   const sessionResult = await requireSession();
   if (!sessionResult.ok) return sessionResult.response;
@@ -35,17 +37,16 @@ export async function POST(request: NextRequest) {
     return forbiddenResponse('Tidak boleh mengubah PIN nomor lain.');
   }
 
+  const actor = actorFromSession(sessionResult.session);
   const result = await gasPost('updatePin', {
     no_whatsapp: sessionResult.session.no_whatsapp,
     old_pin: oldPin,
     new_pin: newPin,
+    actor,
   });
 
   if (!result.ok) {
-    if (result.kind === 'config') return configErrorResponse();
-    if (result.kind === 'network') return upstreamErrorResponse();
-    // kind === 'upstream': backend responded with success: false
-    return NextResponse.json({ success: false, message: 'Gagal memproses permintaan.' }, { status: 400 });
+    return mapGasError(result);
   }
 
   // Bump session version to invalidate old cookies

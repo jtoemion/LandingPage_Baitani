@@ -1,6 +1,6 @@
 export type GasResult<T = unknown> =
   | { ok: true; data: T }
-  | { ok: false; kind: 'config' | 'network' | 'upstream'; message: string };
+  | { ok: false; kind: 'config' | 'network' | 'upstream'; message: string; code?: string; claim?: unknown };
 
 function getConfig(): { url: string; key: string } | null {
   const url = process.env.PORTAL_API_URL;
@@ -36,15 +36,14 @@ export async function gasGet<T = unknown>(
     return { ok: false, kind: 'network', message: 'Portal backend tidak dapat dihubungi.' };
   }
 
-  let json: { success?: boolean; data?: T; error?: string };
+  let json: { success?: boolean; data?: T; error?: string; code?: string; claim?: unknown };
   try {
     json = await res.json();
   } catch {
     return { ok: false, kind: 'upstream', message: 'Portal backend tidak dapat dihubungi.' };
   }
-
   if (!res.ok || !json?.success) {
-    return { ok: false, kind: 'upstream', message: json?.error || 'Portal backend tidak dapat dihubungi.' };
+    return { ok: false, kind: 'upstream', message: json?.error || 'Portal backend tidak dapat dihubungi.', code: json?.code, claim: json?.claim };
   }
 
   return { ok: true, data: json.data as T };
@@ -72,7 +71,7 @@ export async function gasPost<T = unknown>(
     return { ok: false, kind: 'network', message: 'Portal backend tidak dapat dihubungi.' };
   }
 
-  let json: { success?: boolean; data?: T; error?: string; message?: string; user?: unknown; familyMembers?: unknown };
+  let json: { success?: boolean; data?: T; error?: string; message?: string; code?: string; claim?: unknown; user?: unknown; familyMembers?: unknown };
   try {
     json = await res.json();
   } catch {
@@ -80,7 +79,7 @@ export async function gasPost<T = unknown>(
   }
 
   if (!res.ok || !json?.success) {
-    return { ok: false, kind: 'upstream', message: json?.error || json?.message || 'Portal backend tidak dapat dihubungi.' };
+    return { ok: false, kind: 'upstream', message: json?.error || json?.message || 'Portal backend tidak dapat dihubungi.', code: json?.code, claim: json?.claim };
   }
 
   // GAS returns data at top level (user, familyMembers, etc.) or wrapped in data

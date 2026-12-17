@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gasPost } from '@/lib/portal/gas';
-import { requireWriteAccess, upstreamErrorResponse, configErrorResponse, badRequestResponse } from '@/lib/portal/guard';
+import { requireWriteAccess, configErrorResponse, badRequestResponse, mapGasError } from '@/lib/portal/guard';
+import { actorFromSession } from '@/lib/portal/actor';
 
 export async function POST(request: NextRequest) {
   const access = await requireWriteAccess('doa');
@@ -31,12 +32,11 @@ export async function POST(request: NextRequest) {
   }
   data.anonymous = data.anonymous ?? false;
 
-  const result = await gasPost('submitDoa', data);
+  const actor = actorFromSession(access.session);
+  const result = await gasPost('submitDoa', { ...data, actor });
 
   if (!result.ok) {
-    if (result.kind === 'config') return configErrorResponse();
-    if (result.kind === 'network') return upstreamErrorResponse();
-    return NextResponse.json({ success: false, message: 'Gagal memproses permintaan.' }, { status: 400 });
+    return mapGasError(result);
   }
 
   return NextResponse.json({ success: true, data: result.data });

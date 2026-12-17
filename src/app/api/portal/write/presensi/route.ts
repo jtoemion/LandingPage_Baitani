@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gasPost } from '@/lib/portal/gas';
-import { requireWriteAccess, upstreamErrorResponse, configErrorResponse, badRequestResponse, forbiddenResponse } from '@/lib/portal/guard';
+import { requireWriteAccess, configErrorResponse, badRequestResponse, forbiddenResponse, mapGasError } from '@/lib/portal/guard';
+import { actorFromSession } from '@/lib/portal/actor';
 
 const VALID_STATUSES = ['Hadir', 'Izin', 'Sakit', 'Alpa'] as const;
 
@@ -64,12 +65,11 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const result = await gasPost('submitPresensi', data);
+  const actor = actorFromSession(access.session);
+  const result = await gasPost('submitPresensi', { ...data, actor });
 
   if (!result.ok) {
-    if (result.kind === 'config') return configErrorResponse();
-    if (result.kind === 'network') return upstreamErrorResponse();
-    return NextResponse.json({ success: false, message: 'Gagal memproses permintaan.' }, { status: 400 });
+    return mapGasError(result);
   }
 
   return NextResponse.json({ success: true, data: result.data });

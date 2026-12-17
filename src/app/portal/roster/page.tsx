@@ -4,6 +4,7 @@ import React, { useState, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import { usePortalData } from '@/lib/portal/usePortalData';
 import { usePortalAuth } from '@/context/PortalAuthContext';
+import { WriteClaimModal } from '@/components/portal/WriteClaimModal';
 
 // Actual backend payload: Array<{ id, tanggal_ibadah, waktu_ibadah, peran, nama_lengkap, kelas_kategorial, status_konfirmasi, waktu_konfirmasi }>
 interface RosterRow {
@@ -17,6 +18,17 @@ interface RosterRow {
   waktu_konfirmasi: string | null;
 }
 
+interface ClaimData {
+  scope_key: string;
+  scope_label: string;
+  owner_id: string;
+  owner_nama: string;
+  owner_role: string;
+  owner_whatsapp: string;
+  claimed_at: string | number;
+  expires_at: string | number;
+}
+
 function formatDate(iso: string): string {
   const d = new Date(`${iso}T00:00:00`);
   return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -27,6 +39,15 @@ export default function PortalRosterPage() {
   const canConfirm = user?.role !== 'Jemaat';
   const [selectedClass, setSelectedClass] = useState('all');
   const [saveToast, setSaveToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+
+  // Pending claim/write state
+  const [pendingRosterId, setPendingRosterId] = useState<string | null>(null);
+  const [pendingNewStatus, setPendingNewStatus] = useState<string | null>(null);
+  const [pendingRow, setPendingRow] = useState<RosterRow | null>(null);
+  const [claimConflict, setClaimConflict] = useState<ClaimData | null>(null);
+  const [showClaimModal, setShowClaimModal] = useState(false);
+  const [claimTakenOver, setClaimTakenOver] = useState(false);
+  const [takenOverBy, setTakenOverBy] = useState<string | null>(null);
 
   const { data: rosterRows, isLoading, error, reload } = usePortalData<RosterRow[]>('/api/portal/data/roster');
 
@@ -58,29 +79,110 @@ export default function PortalRosterPage() {
     setTimeout(() => setSaveToast(null), 3500);
   }, []);
 
+  const releaseClaim = useCallback(async (scope: string) => {
+    try {
+      await fetch('/api/portal/write/claim', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ op: 'release', scope }),
+        keepalive: true,
+      });
+    } catch {
+      // Ignore release errors
+    }
+  }, []);
+
+  const doClaim = useCallback(async (scope: string, scopeLabel: string) => {
+    const res = await fetch('/api/portal/write/claim', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op: 'claim', scope, scope_label: scopeLabel }),
+    });
+    return res.json();
+  }, []);
+
+  const doTakeover = useCallback(async (scope: string, scopeLabel: string) => {
+    const res = await fetch('/api/portal/write/claim', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op: 'takeover', scope, scope_label: scopeLabel }),
+    });
+    return res.json();
+  }, []);
+
+  const doWriteRoster = useCallback(async (id: string, status: string) => {
+    const res = await fetch('/api/portal/write/roster', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ roster_id: id, status_konfirmasi: status }),
+    });
+    return res.json();
+  }, []);
+
+  const handleClaimConflict = useCallback(async (scope: string, scopeLabel: string, claim: ClaimData) => {
+    setClaimConflict(claim);
+    setShowClaimModal(true);
+    // Do NOT releaseClaim here - the conflicting claim belongs to the other guru
+    // Keep pending state while modal is open for takeover
+  }, []);
+
   const toggleConfirmStatus = useCallback(async (id: string) => {
     const row = rows.find((r) => r.id === id);
     if (!row) return;
 
     const newStatus = row.status_konfirmasi === 'Hadir' ? 'Belum Konfirmasi' : 'Hadir';
-    try {
-      const res = await fetch('/api/portal/write/roster', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ roster_id: id, status_konfirmasi: newStatus }),
-      });
-      const result = await res.json();
-      if (result.success) {
+    const scope = `roster:${id}`;
+    const scopeLabel = `Roster ${row.nama_lengkap} · ${row.tanggal_ibadah}`;
+
+    // Set pending state
+    setPendingRosterId(id);
+    setPendingNewStatus(newStatus);
+    setPendingRow(row);
+
+    // Step 1: Claim the scope
+    const claimResult = await doClaim(scope, scopeLabel);
+    
+    if (claimResult.success) {
+      // Step 2: Claim succeeded, do the write
+      const writeResult = await doWriteRoster(id, newStatus);
+      
+      if (writeResult.success) {
         showToast(`Status ${newStatus} berhasil diperbarui`);
+        await releaseClaim(scope);
         reload();
+      } else if (writeResult.code && writeResult.code.startsWith('CLAIM_')) {
+        // Write conflict - show modal with conflict claim
+        if (writeResult.claim) {
+          await handleClaimConflict(scope, scopeLabel, writeResult.claim);
+        } else {
+          showToast(`Klaim bentrok: ${writeResult.message || 'Unknown error'}`, 'error');
+          await releaseClaim(scope);
+        }
       } else {
-        showToast(`Gagal: ${result.message || 'Unknown error'}`, 'error');
+        showToast(`Gagal: ${writeResult.message || 'Unknown error'}`, 'error');
+        await releaseClaim(scope);
       }
-    } catch {
-      showToast('Kesalahan jaringan', 'error');
+    } else if (claimResult.code && claimResult.code.startsWith('CLAIM_')) {
+      // Claim conflict - show modal with existing claim
+      if (claimResult.claim) {
+        await handleClaimConflict(scope, scopeLabel, claimResult.claim);
+      } else {
+        showToast(`Klaim bentrok: ${claimResult.message || 'Unknown error'}`, 'error');
+        setPendingRosterId(null);
+        setPendingNewStatus(null);
+        setPendingRow(null);
+      }
+    } else {
+      showToast(`Gagal klaim: ${claimResult.message || 'Unknown error'}`, 'error');
+      setPendingRosterId(null);
+      setPendingNewStatus(null);
+      setPendingRow(null);
     }
-  }, [rows, showToast, reload]);
+  }, [rows, doClaim, doWriteRoster, releaseClaim, handleClaimConflict, reload, showToast]);
 
   const confirmedCount = filteredRows.filter((r) => r.status_konfirmasi === 'Hadir').length;
   const pendingCount = filteredRows.length - confirmedCount;
@@ -135,6 +237,9 @@ export default function PortalRosterPage() {
     );
   }
 
+  const hasPending = !!pendingRosterId;
+  const isPendingMine = hasPending && claimConflict === null;
+
   return (
     <div className="flex flex-col w-full space-y-6">
       <div className="relative overflow-hidden rounded-2xl bg-white p-6 md:p-8 shadow-sm border border-[#eae1d9]">
@@ -152,6 +257,19 @@ export default function PortalRosterPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {/* Claim indicator */}
+            {(claimConflict || hasPending) && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#fff8e8] text-[#785600] border border-[#f5e6b8] text-xs font-semibold animate-pulse">
+                <span className="material-symbols-outlined text-[14px]">{isPendingMine ? 'edit' : claimConflict ? 'lock' : 'hourglass_empty'}</span>
+                <span>
+                  {claimConflict
+                    ? `Dikunci oleh ${claimConflict.owner_nama}`
+                    : isPendingMine
+                    ? 'Sedang Anda tulis'
+                    : 'Memeriksa klaim...'}
+                </span>
+              </span>
+            )}
             <div className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#f6ece4] text-[#785600] font-label-sm text-xs">
               <span className="material-symbols-outlined text-[16px]">check_circle</span>
               <span>{confirmedCount} Konfirmasi</span>
@@ -217,11 +335,12 @@ export default function PortalRosterPage() {
                       {canConfirm ? (
                         <button
                           onClick={() => toggleConfirmStatus(row.id)}
+                          disabled={hasPending && pendingRosterId !== row.id}
                           className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full font-label-sm text-xs font-bold transition-all ${
                             row.status_konfirmasi === 'Hadir'
                               ? 'bg-[#e8f5e9] text-[#388e3c] hover:bg-[#c8e6c9]'
                               : 'bg-[#fff5f5] text-[#c0392b] hover:bg-[#ffcdd2]'
-                          }`}
+                          } ${hasPending && pendingRosterId !== row.id ? 'opacity-50 cursor-not-allowed' : ''}`}
                         >
                           <span className="material-symbols-outlined text-[16px]">
                             {row.status_konfirmasi === 'Hadir' ? 'check_circle' : 'hourglass_empty'}
@@ -322,6 +441,91 @@ export default function PortalRosterPage() {
         }`}>
           {saveToast.message}
         </div>
+      )}
+
+      {/* Claim Conflict Modal */}
+      {showClaimModal && (
+        <WriteClaimModal
+          claim={claimConflict}
+          isTakenOver={claimTakenOver}
+          takenOverBy={takenOverBy}
+          onContact={() => {
+            if (claimConflict?.owner_whatsapp) {
+              const phone = claimConflict.owner_whatsapp.replace(/\D/g, '');
+              const waPhone = phone.startsWith('62') ? phone : phone.startsWith('0') ? '62' + phone.slice(1) : '62' + phone;
+              window.open(`https://wa.me/${waPhone}?text=Halo%20${encodeURIComponent(claimConflict.owner_nama)}%2C%20saya%20ingin%20mengubah%20status%20roster%20${encodeURIComponent(claimConflict.scope_label)}.%20Bisa%20diberi%20akses%3F`, '_blank');
+            }
+          }}
+          onTakeover={async () => {
+            if (!pendingRosterId || !pendingRow) return;
+            const scope = `roster:${pendingRosterId}`;
+            const scopeLabel = `Roster ${pendingRow.nama_lengkap} · ${pendingRow.tanggal_ibadah}`;
+            const result = await doTakeover(scope, scopeLabel);
+            if (result.success) {
+              setClaimTakenOver(true);
+              setTakenOverBy('Anda');
+              // Retry the pending write
+              const writeResult = await doWriteRoster(pendingRosterId, pendingNewStatus || '');
+              if (writeResult.success) {
+                showToast(`Status ${pendingNewStatus} berhasil diperbarui`);
+                await releaseClaim(scope);
+                reload();
+                // Clear pending states on success
+                setShowClaimModal(false);
+                setClaimTakenOver(false);
+                setTakenOverBy(null);
+                setPendingRosterId(null);
+                setPendingNewStatus(null);
+                setPendingRow(null);
+                setClaimConflict(null);
+              } else if (writeResult.code && writeResult.code.startsWith('CLAIM_')) {
+                if (writeResult.claim) {
+                  setClaimConflict(writeResult.claim);
+                  setClaimTakenOver(false);
+                  setTakenOverBy(null);
+                } else {
+                  showToast(`Klaim bentrok: ${writeResult.message || 'Unknown error'}`, 'error');
+                  await releaseClaim(scope);
+                  setShowClaimModal(false);
+                  setClaimTakenOver(false);
+                  setTakenOverBy(null);
+                  setPendingRosterId(null);
+                  setPendingNewStatus(null);
+                  setPendingRow(null);
+                  setClaimConflict(null);
+                }
+              } else {
+                showToast(`Gagal: ${writeResult.message || 'Unknown error'}`, 'error');
+                await releaseClaim(scope);
+                setShowClaimModal(false);
+                setClaimTakenOver(false);
+                setTakenOverBy(null);
+                setPendingRosterId(null);
+                setPendingNewStatus(null);
+                setPendingRow(null);
+                setClaimConflict(null);
+              }
+            } else if (result.code && result.code.startsWith('CLAIM_') && result.claim) {
+              setClaimConflict(result.claim);
+            } else {
+              showToast(`Gagal ambil alih: ${result.message || 'Unknown error'}`, 'error');
+            }
+          }}
+          onClose={() => {
+            const scope = pendingRosterId ? `roster:${pendingRosterId}` : null;
+            // Only release claim if we own it (after successful takeover)
+            if (scope && claimTakenOver) {
+              releaseClaim(scope);
+            }
+            setShowClaimModal(false);
+            setClaimTakenOver(false);
+            setTakenOverBy(null);
+            setPendingRosterId(null);
+            setPendingNewStatus(null);
+            setPendingRow(null);
+            setClaimConflict(null);
+          }}
+        />
       )}
     </div>
   );

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gasPost } from '@/lib/portal/gas';
-import { requireWriteAccess, upstreamErrorResponse, configErrorResponse, badRequestResponse } from '@/lib/portal/guard';
+import { requireWriteAccess, configErrorResponse, badRequestResponse, mapGasError } from '@/lib/portal/guard';
+import { actorFromSession } from '@/lib/portal/actor';
 import { validateSiteContentPatch } from '@/lib/site-content/content';
 
 export async function POST(request: NextRequest) {
@@ -17,12 +18,11 @@ export async function POST(request: NextRequest) {
   const validated = validateSiteContentPatch(body);
   if (!validated.ok) return badRequestResponse(validated.message);
 
-  const result = await gasPost('updateSiteContent', { content: validated.patch });
+  const actor = actorFromSession(access.session);
+  const result = await gasPost('updateSiteContent', { content: validated.patch, actor });
 
   if (!result.ok) {
-    if (result.kind === 'config') return configErrorResponse();
-    if (result.kind === 'network') return upstreamErrorResponse();
-    return NextResponse.json({ success: false, message: 'Gagal menyimpan konten.' }, { status: 400 });
+    return mapGasError(result);
   }
 
   return NextResponse.json({ success: true, data: result.data });

@@ -2,7 +2,7 @@
  * ============================================================================
  * GBI BAITANI SUKABUMI — JEMAAT PORTAL BACKEND (GOOGLE APPS SCRIPT)
  * File: Code.gs
- * Versi: 1.1.0
+ * Versi: 1.2.0
  * 
  * Deskripsi:
  * REST API untuk Portal Jemaat GBI Baitani yang terhubung ke Google Sheets.
@@ -17,6 +17,11 @@
  * berdasarkan nomor WA, tanggal lahir, atau nama. Roleambil dari baris Users saja.
  * ============================================================================
  */
+
+// ============================================================================
+// CONSTANTS
+// ============================================================================
+var CLAIM_TTL_MS = 120000; // 2 menit
 
 function getApiSecret_() {
   return PropertiesService.getScriptProperties().getProperty('API_SECRET') || '';
@@ -44,7 +49,13 @@ var TAB_NAMES = {
   SITECONTENT: 'SiteContent',
   PENGUMUMAN: 'Pengumuman',
   KEGIATAN: 'Kegiatan',
-  RENUNGAN: 'Renungan'
+  RENUNGAN: 'Renungan',
+  WRITECLAIMS: 'WriteClaims',
+  WRITEAUDIT: 'WriteAudit',
+  KELAS: 'Kelas',
+  PRESENSI_SESI: 'PresensiSesi',
+  NOTIFIKASI: 'Notifikasi',
+  BACKUPLOG: 'BackupLog'
 };
 
 // BEGIN GENERATED PRAYER STATUS CONTRACT
@@ -67,22 +78,490 @@ var PRAYER_STATUS_CONTRACT = {
 };
 // END GENERATED PRAYER STATUS CONTRACT
 
-/**
- * Endpoint GET
- * Format: ?action=...&apiKey=...&param=...
- */
+// ============================================================================
+// HELPER: ensure auxiliary sheet exists with headers
+// ============================================================================
+function ensureAuxSheet_(ss, name, headers) {
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(headers);
+    var headerRange = sheet.getRange(1, 1, 1, headers.length);
+    headerRange.setBackground('#785600').setFontColor('#ffffff').setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+// ============================================================================
+// HELPER: ensure sheet exists with exact headers (create or add missing columns)
+// ============================================================================
+function ensureSheetColumns_(ss, name, headers) {
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
+    var headerRange = sheet.getRange(1, 1, 1, headers.length);
+    headerRange.setBackground('#785600').setFontColor('#ffffff').setFontWeight('bold');
+    sheet.setFrozenRows(1);
+    return sheet;
+  }
+  var existingHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var existingMap = {};
+  for (var i = 0; i < existingHeaders.length; i++) {
+    existingMap[String(existingHeaders[i] || '').trim()] = i + 1;
+  }
+  var newCols = [];
+  for (var h = 0; h < headers.length; h++) {
+    var hName = String(headers[h] || '').trim();
+    if (!existingMap[hName]) {
+      newCols.push(hName);
+    }
+  }
+  if (newCols.length > 0) {
+    var startCol = sheet.getLastColumn() + 1;
+    sheet.insertColumnsAfter(sheet.getLastColumn(), newCols.length);
+    var newHeaderRow = [];
+    for (var nc = 0; nc < newCols.length; nc++) {
+      newHeaderRow.push(newCols[nc]);
+    }
+    sheet.getRange(1, startCol, 1, newCols.length).setValues([newHeaderRow]);
+    var newHeaderRange = sheet.getRange(1, startCol, 1, newCols.length);
+    newHeaderRange.setBackground('#785600').setFontColor('#ffffff').setFontWeight('bold');
+  }
+  return sheet;
+}
+
+// ============================================================================
+// HELPER: validate actor object {id, nama, role, no_whatsapp}
+// ============================================================================
+function validateActor_(actor) {
+  if (!actor || typeof actor !== 'object') return { valid: false, error: 'Actor wajib disertakan' };
+  if (!actor.id || !actor.nama || !actor.role) {
+    return { valid: false, error: 'Actor tidak lengkap: id, nama, role wajib ada' };
+  }
+  return { valid: true };
+}
+// ============================================================================
+// HELPER: RBAC check for manage API
+// ============================================================================
+function checkManageRbac_(actor, entity, op) {
+  // Read permissions
+  var readEntities = {
+    'audit': ['Gembala', 'Sekretariat'],
+    'claims': ['Gembala', 'Sekretariat'],
+    'kelas': ['Gembala', 'Sekretariat', 'Guru'],
+    'presensi-sesi': ['Gembala', 'Sekretariat', 'Guru'],
+    'persembahan': ['Gembala', 'Sekretariat', 'Guru'],
+    'tamu': ['Gembala', 'Sekretariat', 'Guru'],
+    'doa': ['Gembala', 'Sekretariat', 'Guru'],
+    'notifikasi': ['Gembala', 'Sekretariat'],
+    'notification-recipients': ['Gembala', 'Sekretariat'],
+    'guru-options': ['Gembala', 'Sekretariat'],
+    'data-quality': ['Sekretariat'],
+    'backups': ['Sekretariat']
+  };
+  
+  // Write permissions
+  var writeEntities = {
+    'jemaat': ['Gembala', 'Sekretariat'], // save, setStatus, import, setCabangBatch
+    'jemaat-merge': ['Sekretariat'],
+    'users': ['Sekretariat'], // update, delete, bulkReset, revoke
+    'kelas': ['Gembala', 'Sekretariat'], // save, delete
+    'presensi-sesi': ['Gembala', 'Sekretariat'], // setStatus
+    'persembahan': ['Gembala', 'Sekretariat'], // verify, updateMeta
+    'tamu': ['Gembala', 'Sekretariat'], // followup
+    'doa': ['Gembala', 'Sekretariat'], // assign
+    'notifikasi': ['Gembala', 'Sekretariat'], // create, updateStatus, send, retry
+    'backup': ['Sekretariat'] // create
+  };
+  
+  var allowedRoles = op === 'get' ? readEntities[entity] : writeEntities[entity];
+  if (!allowedRoles) return { allowed: false, error: 'Entity tidak dikenal: ' + entity };
+  if (allowedRoles.indexOf(actor.role) === -1) {
+    return { allowed: false, error: 'Role ' + actor.role + ' tidak diizinkan untuk ' + entity + ':' + op };
+  }
+  return { allowed: true };
+}
+
+// ============================================================================
+// HELPER: get current timestamp ISO string
+// ============================================================================
+function nowIso_() {
+  return new Date().toISOString();
+}
+
+// ============================================================================
+// HELPER: get current timestamp ms
+// ============================================================================
+function nowMs_() {
+  return new Date().getTime();
+}
+
+// ============================================================================
+// HELPER: build scope key for claim gate
+// ============================================================================
+function buildScopeKey_(type, tanggal, kelasOrRoster) {
+  return type + ':' + String(tanggal).trim() + ':' + String(kelasOrRoster).trim();
+}
+
+// ============================================================================
+// HELPER: write audit log
+// ============================================================================
+function writeAudit_(ss, action, scopeKey, actor, outcome, detail, previousOwnerId, previousOwnerNama) {
+  var auditSheet = ensureAuxSheet_(ss, TAB_NAMES.WRITEAUDIT, [
+    'id', 'timestamp', 'action', 'scope_key', 'actor_id', 'actor_nama', 'actor_role',
+    'outcome', 'detail', 'previous_owner_id', 'previous_owner_nama'
+  ]);
+  var id = 'AUD-' + Utilities.getUuid().substring(0, 8);
+  auditSheet.appendRow([
+    id,
+    nowIso_(),
+    action,
+    scopeKey || '',
+    actor ? actor.id : 'system',
+    actor ? actor.nama : 'system',
+    actor ? actor.role : 'system',
+    outcome,
+    detail || '',
+    previousOwnerId || '',
+    previousOwnerNama || ''
+  ]);
+}
+
+// ============================================================================
+// CLAIM HANDLERS
+// ============================================================================
+function handleGetClaim(ss, scope) {
+  if (!scope) return { success: false, error: 'scope wajib diisi' };
+  var claimsSheet = ensureAuxSheet_(ss, TAB_NAMES.WRITECLAIMS, [
+    'scope_key', 'scope_label', 'owner_id', 'owner_nama', 'owner_role', 'owner_whatsapp',
+    'claimed_at', 'expires_at', 'updated_at'
+  ]);
+  var rows = getRowsWithHeaders(claimsSheet);
+  var now = nowMs_();
+  var activeClaim = null;
+  for (var i = 0; i < rows.length; i++) {
+    var row = rows[i];
+    if (String(row.scope_key) === String(scope)) {
+      var expiresAt = parseInt(row.expires_at, 10) || 0;
+      if (expiresAt > now) {
+        activeClaim = row;
+        break;
+      }
+    }
+  }
+  if (activeClaim) {
+    return {
+      success: true,
+      data: {
+        scope_key: activeClaim.scope_key,
+        active: true,
+        claim: {
+          scope_key: activeClaim.scope_key,
+          scope_label: activeClaim.scope_label,
+          owner_id: activeClaim.owner_id,
+          owner_nama: activeClaim.owner_nama,
+          owner_role: activeClaim.owner_role,
+          owner_whatsapp: activeClaim.owner_whatsapp,
+          claimed_at: activeClaim.claimed_at,
+          expires_at: activeClaim.expires_at
+        }
+      }
+    };
+  }
+  return { success: true, data: { scope_key: scope, active: false, claim: null } };
+}
+
+function handleClaimWrite(ss, data) {
+  var scope = String(data.scope || data.scope_key || '').trim();
+  var scopeLabel = data.scope_label || scope;
+  var actor = data.actor;
+  if (!scope) return { success: false, error: 'scope wajib diisi' };
+  var actorVal = validateActor_(actor);
+  if (!actorVal.valid) return { success: false, error: actorVal.error, code: 'ACTOR_REQUIRED' };
+
+  var claimsSheet = ensureAuxSheet_(ss, TAB_NAMES.WRITECLAIMS, [
+    'scope_key', 'scope_label', 'owner_id', 'owner_nama', 'owner_role', 'owner_whatsapp',
+    'claimed_at', 'expires_at', 'updated_at'
+  ]);
+  var rows = claimsSheet.getDataRange().getValues();
+  var now = nowMs_();
+  var claimedAt = nowIso_();
+  var expiresAt = now + CLAIM_TTL_MS;
+
+  // Cek existing claim
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === String(scope)) {
+      var existingExpires = parseInt(rows[i][7], 10) || 0;
+      if (existingExpires > now) {
+        // Active claim by someone else
+        if (String(rows[i][2]) !== String(actor.id)) {
+          return {
+            success: false,
+            code: 'CLAIM_CONFLICT',
+            error: 'Scope sudah diklaim oleh pengguna lain',
+            claim: {
+              scope_key: rows[i][0],
+              scope_label: rows[i][1],
+              owner_id: rows[i][2],
+              owner_nama: rows[i][3],
+              owner_role: rows[i][4],
+              owner_whatsapp: rows[i][5],
+              claimed_at: rows[i][6],
+              expires_at: rows[i][7]
+            }
+          };
+        }
+        // Same owner - extend
+        claimsSheet.getRange(i + 1, 7).setValue(claimedAt);
+        claimsSheet.getRange(i + 1, 8).setValue(expiresAt);
+        claimsSheet.getRange(i + 1, 9).setValue(nowIso_());
+        writeAudit_(ss, 'claimWrite', scope, actor, 'success', 'Claim extended', null, null);
+        return { success: true, data: { scope_key: scope, scope_label: scopeLabel, owner_id: actor.id, owner_nama: actor.nama, owner_role: actor.role, owner_whatsapp: actor.no_whatsapp, claimed_at: claimedAt, expires_at: expiresAt } };
+      }
+      // Expired - take over
+      claimsSheet.getRange(i + 1, 2).setValue(scopeLabel);
+      claimsSheet.getRange(i + 1, 3).setValue(actor.id);
+      claimsSheet.getRange(i + 1, 4).setValue(actor.nama);
+      claimsSheet.getRange(i + 1, 5).setValue(actor.role);
+      claimsSheet.getRange(i + 1, 6).setValue(actor.no_whatsapp || '');
+      claimsSheet.getRange(i + 1, 7).setValue(claimedAt);
+      claimsSheet.getRange(i + 1, 8).setValue(expiresAt);
+      claimsSheet.getRange(i + 1, 9).setValue(nowIso_());
+      writeAudit_(ss, 'claimWrite', scope, actor, 'success', 'Claim taken over (expired)', null, null);
+      return { success: true, data: { scope_key: scope, scope_label: scopeLabel, owner_id: actor.id, owner_nama: actor.nama, owner_role: actor.role, owner_whatsapp: actor.no_whatsapp, claimed_at: claimedAt, expires_at: expiresAt } };
+    }
+  }
+
+  // No existing claim - create new
+  claimsSheet.appendRow([scope, scopeLabel, actor.id, actor.nama, actor.role, actor.no_whatsapp || '', claimedAt, expiresAt, nowIso_()]);
+  writeAudit_(ss, 'claimWrite', scope, actor, 'success', 'New claim created', null, null);
+  return { success: true, data: { scope_key: scope, scope_label: scopeLabel, owner_id: actor.id, owner_nama: actor.nama, owner_role: actor.role, owner_whatsapp: actor.no_whatsapp, claimed_at: claimedAt, expires_at: expiresAt } };
+}
+
+function handleHeartbeatClaim(ss, data) {
+  var scope = String(data.scope || data.scope_key || '').trim();
+  var actor = data.actor;
+  if (!scope) return { success: false, error: 'scope wajib diisi' };
+
+  var claimsSheet = ensureAuxSheet_(ss, TAB_NAMES.WRITECLAIMS, [
+    'scope_key', 'scope_label', 'owner_id', 'owner_nama', 'owner_role', 'owner_whatsapp',
+    'claimed_at', 'expires_at', 'updated_at'
+  ]);
+  var rows = claimsSheet.getDataRange().getValues();
+  var now = nowMs_();
+  var expiresAt = now + CLAIM_TTL_MS;
+
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === String(scope)) {
+      if (String(rows[i][2]) !== String(actor.id)) {
+        return { success: false, code: 'CLAIM_LOST', error: 'Klaim tidak dimiliki oleh actor ini' };
+      }
+      var existingExpires = parseInt(rows[i][7], 10) || 0;
+      if (existingExpires <= now) {
+        return { success: false, code: 'CLAIM_EXPIRED', error: 'Klaim sudah kadaluarsa' };
+      }
+      claimsSheet.getRange(i + 1, 8).setValue(expiresAt);
+      claimsSheet.getRange(i + 1, 9).setValue(nowIso_());
+      writeAudit_(ss, 'heartbeatClaim', scope, actor, 'success', 'Heartbeat extended', null, null);
+      return { success: true, data: { scope_key: scope, expires_at: expiresAt } };
+    }
+  }
+  return { success: false, code: 'CLAIM_EXPIRED', error: 'Klaim tidak ditemukan' };
+}
+
+function handleReleaseClaim(ss, data) {
+  var scope = String(data.scope || data.scope_key || '').trim();
+  var actor = data.actor;
+  if (!scope) return { success: false, error: 'scope wajib diisi' };
+
+  var claimsSheet = ensureAuxSheet_(ss, TAB_NAMES.WRITECLAIMS, [
+    'scope_key', 'scope_label', 'owner_id', 'owner_nama', 'owner_role', 'owner_whatsapp',
+    'claimed_at', 'expires_at', 'updated_at'
+  ]);
+  var rows = claimsSheet.getDataRange().getValues();
+
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === String(scope)) {
+      if (String(rows[i][2]) !== String(actor.id)) {
+        return { success: false, code: 'CLAIM_LOST', error: 'Klaim tidak dimiliki oleh actor ini' };
+      }
+      claimsSheet.deleteRow(i + 1);
+      writeAudit_(ss, 'releaseClaim', scope, actor, 'success', 'Claim released', null, null);
+      return { success: true, data: { scope_key: scope, released: true } };
+    }
+  }
+  return { success: true, data: { scope_key: scope, released: false, message: 'Klaim tidak ditemukan (sudah tidak ada)' } };
+}
+
+function handleTakeoverClaim(ss, data) {
+  var scope = String(data.scope || data.scope_key || '').trim();
+  var scopeLabel = data.scope_label || scope;
+  var actor = data.actor;
+  if (!scope) return { success: false, error: 'scope wajib diisi' };
+
+  var claimsSheet = ensureAuxSheet_(ss, TAB_NAMES.WRITECLAIMS, [
+    'scope_key', 'scope_label', 'owner_id', 'owner_nama', 'owner_role', 'owner_whatsapp',
+    'claimed_at', 'expires_at', 'updated_at'
+  ]);
+  var rows = claimsSheet.getDataRange().getValues();
+  var now = nowMs_();
+  var claimedAt = nowIso_();
+  var expiresAt = now + CLAIM_TTL_MS;
+
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === String(scope)) {
+      var previousOwnerId = rows[i][2];
+      var previousOwnerNama = rows[i][3];
+      claimsSheet.getRange(i + 1, 2).setValue(scopeLabel);
+      claimsSheet.getRange(i + 1, 3).setValue(actor.id);
+      claimsSheet.getRange(i + 1, 4).setValue(actor.nama);
+      claimsSheet.getRange(i + 1, 5).setValue(actor.role);
+      claimsSheet.getRange(i + 1, 6).setValue(actor.no_whatsapp || '');
+      claimsSheet.getRange(i + 1, 7).setValue(claimedAt);
+      claimsSheet.getRange(i + 1, 8).setValue(expiresAt);
+      claimsSheet.getRange(i + 1, 9).setValue(nowIso_());
+      writeAudit_(ss, 'takeoverClaim', scope, actor, 'success', 'Claim taken over', previousOwnerId, previousOwnerNama);
+      return { success: true, data: { scope_key: scope, scope_label: scopeLabel, owner_id: actor.id, owner_nama: actor.nama, owner_role: actor.role, owner_whatsapp: actor.no_whatsapp, claimed_at: claimedAt, expires_at: expiresAt } };
+    }
+  }
+  // No existing claim - create new (same as claimWrite)
+  claimsSheet.appendRow([scope, scopeLabel, actor.id, actor.nama, actor.role, actor.no_whatsapp || '', claimedAt, expiresAt, nowIso_()]);
+  writeAudit_(ss, 'takeoverClaim', scope, actor, 'success', 'New claim created via takeover', null, null);
+  return { success: true, data: { scope_key: scope, scope_label: scopeLabel, owner_id: actor.id, owner_nama: actor.nama, owner_role: actor.role, owner_whatsapp: actor.no_whatsapp, claimed_at: claimedAt, expires_at: expiresAt } };
+}
+
+// ============================================================================
+// CLAIM GATE CHECK
+// Returns { allowed: true } or { allowed: false, response: {...} }
+// ============================================================================
+function checkClaimGate_(ss, action, data, actor) {
+  // Actions requiring claim: submitPresensi, submitTamu, submitPersembahan, confirmRoster
+  var scope = '';
+  var scopeLabel = '';
+  
+  if (action === 'submitPresensi') {
+    if (!data.tanggal_ibadah || !data.kelas_kategorial) {
+      return { allowed: false, response: { success: false, code: 'ACTOR_REQUIRED', error: 'tanggal_ibadah dan kelas_kategorial wajib untuk claim gate' } };
+    }
+    scope = buildScopeKey_('presensi', data.tanggal_ibadah, data.kelas_kategorial);
+    scopeLabel = 'Presensi ' + data.tanggal_ibadah + ' - ' + data.kelas_kategorial;
+  } else if (action === 'submitTamu') {
+    if (!data.tanggal_ibadah || !data.kelas_kategorial) {
+      return { allowed: false, response: { success: false, code: 'ACTOR_REQUIRED', error: 'tanggal_ibadah dan kelas_kategorial wajib untuk claim gate' } };
+    }
+    scope = buildScopeKey_('tamu', data.tanggal_ibadah, data.kelas_kategorial);
+    scopeLabel = 'Tamu ' + data.tanggal_ibadah + ' - ' + data.kelas_kategorial;
+  } else if (action === 'submitPersembahan') {
+    if (!data.tanggal_ibadah || !data.kelas_kategorial) {
+      return { allowed: false, response: { success: false, code: 'ACTOR_REQUIRED', error: 'tanggal_ibadah dan kelas_kategorial wajib untuk claim gate' } };
+    }
+    scope = buildScopeKey_('persembahan', data.tanggal_ibadah, data.kelas_kategorial);
+    scopeLabel = 'Persembahan ' + data.tanggal_ibadah + ' - ' + data.kelas_kategorial;
+  } else if (action === 'confirmRoster') {
+    if (!data.roster_id) {
+      return { allowed: false, response: { success: false, code: 'ACTOR_REQUIRED', error: 'roster_id wajib untuk claim gate' } };
+    }
+    scope = 'roster:' + String(data.roster_id).trim();
+    scopeLabel = 'Roster ' + data.roster_id;
+  } else {
+    return { allowed: true }; // Not a claim-gated action
+  }
+
+  // Allowed roles for claim-gated actions
+  var allowedRoles = ['Gembala', 'Sekretariat', 'Guru'];
+  if (allowedRoles.indexOf(actor.role) === -1) {
+    return { allowed: false, response: { success: false, code: 'ACTOR_REQUIRED', error: 'Role tidak diizinkan untuk aksi ini' } };
+  }
+
+  // Check claim
+  var claimsSheet = ensureAuxSheet_(ss, TAB_NAMES.WRITECLAIMS, [
+    'scope_key', 'scope_label', 'owner_id', 'owner_nama', 'owner_role', 'owner_whatsapp',
+    'claimed_at', 'expires_at', 'updated_at'
+  ]);
+  var rows = claimsSheet.getDataRange().getValues();
+  var now = nowMs_();
+
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === String(scope)) {
+      var expiresAt = parseInt(rows[i][7], 10) || 0;
+      if (expiresAt > now) {
+        if (String(rows[i][2]) === String(actor.id)) {
+          // Owner - extend claim on write
+          claimsSheet.getRange(i + 1, 8).setValue(now + CLAIM_TTL_MS);
+          claimsSheet.getRange(i + 1, 9).setValue(nowIso_());
+          return { allowed: true, scope: scope, scopeLabel: scopeLabel };
+        } else {
+          // Conflict
+          return {
+            allowed: false,
+            response: {
+              success: false,
+              code: 'CLAIM_CONFLICT',
+              error: 'Scope sudah diklaim oleh pengguna lain',
+              claim: {
+                scope_key: rows[i][0],
+                scope_label: rows[i][1],
+                owner_id: rows[i][2],
+                owner_nama: rows[i][3],
+                owner_role: rows[i][4],
+                owner_whatsapp: rows[i][5],
+                claimed_at: rows[i][6],
+                expires_at: rows[i][7]
+              }
+            }
+          };
+        }
+      } else {
+        // Expired - deny, require explicit claim
+        return {
+          allowed: false,
+          response: {
+            success: false,
+            code: 'CLAIM_EXPIRED',
+            error: 'Klaim menulis diperlukan (klaim kadaluarsa)',
+            claim: {
+              scope_key: rows[i][0],
+              scope_label: rows[i][1],
+              owner_id: rows[i][2],
+              owner_nama: rows[i][3],
+              owner_role: rows[i][4],
+              owner_whatsapp: rows[i][5],
+              claimed_at: rows[i][6],
+              expires_at: rows[i][7]
+            }
+          }
+        };
+      }
+    }
+  }
+  // No active claim - deny, require explicit claim
+  return {
+    allowed: false,
+    response: {
+      success: false,
+      code: 'CLAIM_REQUIRED',
+      error: 'Klaim menulis diperlukan',
+      claim: null
+    }
+  };
+}
+
+// ============================================================================
+// ENDPOINT GET
+// ============================================================================
 function doGet(e) {
   try {
     var p = e.parameter || {};
     var apiKey = p.apiKey;
     var secret = getApiSecret_();
     
-    // Jika API_SECRET belum diset, tolak semua action kecuali ping
     if (!secret && p.action !== 'ping') {
       return jsonResponse({ success: false, error: 'Unauthorized: Server misconfiguration — Script Property API_SECRET is not set' }, 401);
     }
     
-    // Validasi API Secret (constant-time compare)
     if (!safeEqual_(apiKey, secret) && p.action !== 'ping') {
       return jsonResponse({ success: false, error: 'Unauthorized: Invalid API Key' }, 401);
     }
@@ -91,7 +570,7 @@ function doGet(e) {
     var action = p.action;
     switch (action) {
       case 'ping':
-        return jsonResponse({ success: true, message: 'GBI Baitani Portal API Online', timestamp: new Date().toISOString() });
+        return jsonResponse({ success: true, message: 'GBI Baitani Portal API Online', timestamp: nowIso_() });
 
       case 'getJemaat':
         return jsonResponse({ success: true, data: fetchJemaat(ss, p.kelas) });
@@ -129,6 +608,15 @@ function doGet(e) {
       case 'getSummaryStats':
         return jsonResponse({ success: true, data: fetchSummaryStats(ss) });
 
+      case 'getUsers':
+        return jsonResponse(handleGetUsers(ss));
+
+      case 'getClaim':
+        return jsonResponse(handleGetClaim(ss, p.scope));
+
+      case 'getManage':
+        return jsonResponse(handleGetManage(ss, p));
+
       default:
         return jsonResponse({ success: false, error: 'Unknown GET action: ' + action }, 400);
     }
@@ -137,14 +625,12 @@ function doGet(e) {
   }
 }
 
-/**
- * Endpoint POST
- * Body payload berupa JSON: { apiKey: '...', action: '...', data: { ... } }
- */
+// ============================================================================
+// ENDPOINT POST - Single entry point with actor/claim/audit
+// ============================================================================
 function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
-    // Tunggu giliran lock hingga 30 detik untuk mencegah race-condition
     lock.waitLock(30000);
     
     var body = {};
@@ -154,12 +640,10 @@ function doPost(e) {
     
     var secret = getApiSecret_();
     
-    // Jika API_SECRET belum diset, tolak semua action
     if (!secret) {
       return jsonResponse({ success: false, error: 'Unauthorized: Server misconfiguration — Script Property API_SECRET is not set' }, 401);
     }
     
-    // Validasi API Secret (constant-time compare)
     if (!safeEqual_(body.apiKey, secret)) {
       return jsonResponse({ success: false, error: 'Unauthorized: Invalid API Key' }, 401);
     }
@@ -167,61 +651,173 @@ function doPost(e) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var action = body.action;
     var data = body.data || {};
+    var actor = data.actor || null;
+    var result;
+
+    // Actions that do NOT require actor validation:
+    // authLogin, appendJemaat, repairJemaatText
+    var noActorActions = ['authLogin', 'appendJemaat', 'repairJemaatText'];
+    
+    // Actions that require actor validation (all others)
+    var requiresActor = noActorActions.indexOf(action) === -1;
+
+    if (requiresActor) {
+      var actorVal = validateActor_(actor);
+      if (!actorVal.valid) {
+        return jsonResponse({ success: false, code: 'ACTOR_REQUIRED', error: actorVal.error }, 200);
+      }
+    }
+
+    // Claim gate for collaborative write actions
+    var claimGateResult = null;
+    if (requiresActor && ['submitPresensi', 'submitTamu', 'submitPersembahan', 'confirmRoster'].indexOf(action) !== -1) {
+      claimGateResult = checkClaimGate_(ss, action, data, actor);
+      if (!claimGateResult.allowed) {
+        var denyResp = claimGateResult.response;
+        var denyScope = denyResp.claim ? denyResp.claim.scope_key : '';
+        var denyDetail = denyResp.code + ': ' + denyResp.error;
+        var denyPrevOwner = denyResp.claim ? denyResp.claim.owner_id : '';
+        var denyPrevOwnerNama = denyResp.claim ? denyResp.claim.owner_nama : '';
+        writeAudit_(ss, action, denyScope, actor, 'denied', denyDetail, denyPrevOwner, denyPrevOwnerNama);
+        return jsonResponse(denyResp, 200);
+      }
+    }
+
+    // Dispatch to handlers
     switch (action) {
       case 'authLogin':
-        return jsonResponse(handleAuthLogin(ss, data.no_whatsapp, data.pin));
+        result = handleAuthLogin(ss, data.no_whatsapp, data.pin);
+        break;
 
       case 'updatePin':
-        return jsonResponse(handleUpdatePin(ss, data.no_whatsapp, data.old_pin, data.new_pin));
+        result = handleUpdatePin(ss, data.no_whatsapp, data.old_pin, data.new_pin);
+        break;
+
+      case 'createUser':
+        result = handleCreateUser(ss, data);
+        break;
+
+      case 'resetPin':
+        result = handleResetPin(ss, data.user_id, data.new_pin);
+        break;
+
+      case 'setUserActive':
+        result = handleSetUserActive(ss, data.user_id, data.is_active, data.actor_whatsapp);
+        break;
+
+      case 'generateUsersFromJemaat':
+        result = handleGenerateUsersFromJemaat(ss);
+        break;
+
+      case 'repairUserPhones':
+        result = handleRepairUserPhones(ss);
+        break;
 
       case 'submitPresensi':
-        return jsonResponse(handleSubmitPresensi(ss, data));
+        result = handleSubmitPresensi(ss, data);
+        break;
 
       case 'submitTamu':
-        return jsonResponse(handleSubmitTamu(ss, data));
+        result = handleSubmitTamu(ss, data);
+        break;
 
       case 'submitPersembahan':
-        return jsonResponse(handleSubmitPersembahan(ss, data));
+        result = handleSubmitPersembahan(ss, data);
+        break;
 
       case 'submitDoa':
-        return jsonResponse(handleSubmitDoa(ss, data));
+        result = handleSubmitDoa(ss, data);
+        break;
 
       case 'updateSiteContent':
-        return jsonResponse(handleUpdateSiteContent(ss, data));
+        result = handleUpdateSiteContent(ss, data);
+        break;
 
       case 'savePengumuman':
-        return jsonResponse(saveJemaatContent(ss, 'pengumuman', data));
+        result = saveJemaatContent(ss, 'pengumuman', data);
+        break;
 
       case 'deletePengumuman':
-        return jsonResponse(deleteJemaatContent(ss, 'pengumuman', data.id));
+        result = deleteJemaatContent(ss, 'pengumuman', data.id);
+        break;
 
       case 'saveKegiatan':
-        return jsonResponse(saveJemaatContent(ss, 'kegiatan', data));
+        result = saveJemaatContent(ss, 'kegiatan', data);
+        break;
 
       case 'deleteKegiatan':
-        return jsonResponse(deleteJemaatContent(ss, 'kegiatan', data.id));
+        result = deleteJemaatContent(ss, 'kegiatan', data.id);
+        break;
 
       case 'saveRenungan':
-        return jsonResponse(saveJemaatContent(ss, 'renungan', data));
+        result = saveJemaatContent(ss, 'renungan', data);
+        break;
 
       case 'deleteRenungan':
-        return jsonResponse(deleteJemaatContent(ss, 'renungan', data.id));
+        result = deleteJemaatContent(ss, 'renungan', data.id);
+        break;
 
       case 'updateDoaStatus':
-        return jsonResponse(handleUpdateDoaStatus(ss, data));
+        result = handleUpdateDoaStatus(ss, data);
+        break;
 
       case 'confirmRoster':
-        return jsonResponse(handleConfirmRoster(ss, data.roster_id, data.status_konfirmasi));
+        result = handleConfirmRoster(ss, data.roster_id, data.status_konfirmasi);
+        break;
 
       case 'appendJemaat':
-        return jsonResponse(handleAppendJemaat(ss, data));
+        result = handleAppendJemaat(ss, data);
+        break;
 
       case 'repairJemaatText':
-        return jsonResponse(handleRepairJemaatText(ss, data));
+        result = handleRepairJemaatText(ss, data);
+        break;
+
+      case 'getClaim':
+        result = handleGetClaim(ss, data.scope);
+        break;
+
+      case 'claimWrite':
+        result = handleClaimWrite(ss, data);
+        break;
+
+      case 'heartbeatClaim':
+        result = handleHeartbeatClaim(ss, data);
+        break;
+
+      case 'releaseClaim':
+        result = handleReleaseClaim(ss, data);
+        break;
+
+      case 'takeoverClaim':
+        result = handleTakeoverClaim(ss, data);
+        break;
+
+      case 'manage':
+        result = handleManage(ss, data, actor);
+        break;
 
       default:
-        return jsonResponse({ success: false, error: 'Unknown POST action: ' + action }, 400);
+        result = { success: false, error: 'Unknown POST action: ' + action };
     }
+
+    // Audit log for write actions (excluding read-only and claim management)
+    var writeActions = [
+      'updatePin', 'createUser', 'resetPin', 'setUserActive', 'generateUsersFromJemaat',
+      'submitPresensi', 'submitTamu', 'submitPersembahan', 'submitDoa',
+      'updateSiteContent', 'savePengumuman', 'deletePengumuman',
+      'saveKegiatan', 'deleteKegiatan', 'saveRenungan', 'deleteRenungan',
+      'updateDoaStatus', 'confirmRoster', 'appendJemaat', 'repairJemaatText', 'repairUserPhones',
+      'manage'
+    ];
+    if (writeActions.indexOf(action) !== -1) {
+      var scopeKey = claimGateResult ? claimGateResult.scope : '';
+      var outcome = result && result.success ? 'success' : 'error';
+      var detail = result && result.success ? result.message || 'OK' : (result && result.error ? result.error : 'Unknown error');
+      writeAudit_(ss, action, scopeKey, actor, outcome, detail, null, null);
+    }
+
+    return jsonResponse(result);
   } catch (err) {
     return jsonResponse({ success: false, error: err.toString() }, 500);
   } finally {
@@ -283,11 +879,9 @@ function fetchPokokDoa(ss, isGembala) {
   if (!sheet) return [];
   var rows = getRowsWithHeaders(sheet);
   if (isGembala) return rows.reverse();
-  // Pembaca komunal melihat semua kategori kecuali 'Khusus Gembala' (kontrak: CONTRACT.md).
   return rows.filter(function(r) {
     return String(r.kategori_doa).toLowerCase() !== 'khusus gembala';
   }).map(function(r) {
-    // Return only fields intended for communal readers, never pastoral notes.
     var hidden = r.anonymous !== undefined && r.anonymous !== '' && r.anonymous !== false;
     return {
       id: r.id,
@@ -315,7 +909,6 @@ function fetchRoster(ss, tanggal) {
 function fetchUpcomingBirthdays(ss, daysAhead) {
   var jemaatList = fetchJemaat(ss);
   var today = new Date();
-  // Format today as YYYY-MM-DD for date-only comparison
   var todayStr = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
   var results = [];
 
@@ -324,19 +917,16 @@ function fetchUpcomingBirthdays(ss, daysAhead) {
     var bDate = new Date(j.tanggal_lahir);
     if (isNaN(bDate.getTime())) return;
 
-    // Format birthday as YYYY-MM-DD (using year 0000 as placeholder for month/day only)
     var bMonth = bDate.getMonth() + 1;
     var bDay = bDate.getDate();
     var bThisYearStr = today.getFullYear() + '-' + ('0' + bMonth).slice(-2) + '-' + ('0' + bDay).slice(-2);
 
-    // If the birthday this year has already passed, roll to next year
     var bThisYearForComparison = new Date(today.getFullYear(), bDate.getMonth(), bDate.getDate());
     var diffTime = bThisYearForComparison.getTime() - today.getTime();
     var diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
     var upcomingYear = today.getFullYear();
     if (diffDays < 0) {
-      // Birthday already passed this year → use next year
       upcomingYear++;
       bThisYearStr = upcomingYear + '-' + ('0' + bMonth).slice(-2) + '-' + ('0' + bDay).slice(-2);
       var bNextYear = new Date(upcomingYear, bDate.getMonth(), bDate.getDate());
@@ -345,7 +935,6 @@ function fetchUpcomingBirthdays(ss, daysAhead) {
     }
 
     if (diffDays >= 0 && diffDays <= daysAhead) {
-      // Calculate age at the upcoming birthday
       var ageAtBirthday = upcomingYear - bDate.getFullYear();
       results.push({
         nama_lengkap: j.nama_lengkap,
@@ -373,12 +962,12 @@ function fetchSummaryStats(ss) {
   return {
     total_jemaat_terdata: jemaat.length,
     kategorial_breakdown: kategorialCounts,
-    last_updated: new Date().toISOString()
+    last_updated: nowIso_()
   };
 }
 
 // ============================================================================
-// DATA HANDLERS (POST)
+// DATA HANDLERS (POST) - unchanged logic, just preserved
 // ============================================================================
 
 function handleAuthLogin(ss, noWhatsapp, pin) {
@@ -394,7 +983,6 @@ function handleAuthLogin(ss, noWhatsapp, pin) {
     return normalizePhone(u.no_whatsapp) === cleanWa;
   });
 
-  // Jika belum ada di Users, akun belum diaktifkan — arahkan ke Sekretariat
   if (!user) {
     return { success: false, error: 'Akun belum diaktifkan. Hubungi Sekretariat.' };
   }
@@ -403,7 +991,6 @@ function handleAuthLogin(ss, noWhatsapp, pin) {
     return { success: false, error: 'Akun tidak aktif. Hubungi Sekretariat.' };
   }
 
-  // Verifikasi PIN (bandingkan hash atau plaintext jika fallback)
   var inputHash = hashString(pin);
   if (user.pin_hash !== inputHash && user.pin_hash !== pin) {
     return { success: false, error: 'PIN yang dimasukkan salah.' };
@@ -437,7 +1024,7 @@ function handleUpdatePin(ss, noWhatsapp, oldPin, newPin) {
       if (currentHash !== hashString(oldPin) && currentHash !== oldPin) {
         return { success: false, error: 'PIN lama tidak cocok' };
       }
-      sheet.getRange(i + 1, pinIdx + 1).setValue(hashString(newPin));
+      sheet.getRange(i + 1, pinIdx + 1).setNumberFormat('@').setValue(hashString(newPin));
       return { success: true, message: 'PIN berhasil diperbarui' };
     }
   }
@@ -445,14 +1032,290 @@ function handleUpdatePin(ss, noWhatsapp, oldPin, newPin) {
   return { success: false, error: 'Pengguna tidak ditemukan' };
 }
 
+function handleGetUsers(ss) {
+  var sheet = ss.getSheetByName(TAB_NAMES.USERS);
+  if (!sheet) return { success: true, data: [] };
+
+  var rows = getRowsWithHeaders(sheet);
+  var users = rows.map(function(u) {
+    return {
+      id: String(u.id || ''),
+      no_whatsapp: String(u.no_whatsapp || ''),
+      nama: String(u.nama || ''),
+      role: String(u.role || ''),
+      kelas_asuhan: String(u.kelas_asuhan || ''),
+      is_active: u.is_active === true || u.is_active === 1 || String(u.is_active).toLowerCase() === 'true',
+      last_login: u.last_login ? String(u.last_login) : ''
+    };
+  });
+
+  return { success: true, data: users };
+}
+
+function handleCreateUser(ss, data) {
+  var no_whatsapp = normalizePhone(data.no_whatsapp);
+  var nama = String(data.nama || '').trim();
+  var role = String(data.role || '').trim();
+  var kelas_asuhan = String(data.kelas_asuhan || '').trim();
+  var pin = data.pin;
+
+  var allowedRoles = ['Jemaat', 'Guru', 'Sekretariat', 'Gembala'];
+  if (!no_whatsapp || !nama || !role || !pin) {
+    return { success: false, error: 'Field wajib: no_whatsapp, nama, role, pin' };
+  }
+  if (allowedRoles.indexOf(role) === -1) {
+    return { success: false, error: 'Role tidak valid. Harus salah satu: Jemaat, Guru, Sekretariat, Gembala' };
+  }
+  if (String(pin).length !== 6 || !/^\d{6}$/.test(String(pin))) {
+    return { success: false, error: 'PIN harus 6 digit angka' };
+  }
+
+  var usersSheet = ss.getSheetByName(TAB_NAMES.USERS);
+  var users = getRowsWithHeaders(usersSheet);
+  var exists = users.find(function(u) { return normalizePhone(u.no_whatsapp) === no_whatsapp; });
+  if (exists) {
+    return { success: false, error: 'Nomor WhatsApp sudah terdaftar' };
+  }
+
+  var maxNum = 0;
+  users.forEach(function(u) {
+    var match = String(u.id || '').match(/^USR-(\d+)$/);
+    if (match) {
+      var num = parseInt(match[1], 10);
+      if (num > maxNum) maxNum = num;
+    }
+  });
+  var newId = 'USR-' + String(maxNum + 1).padStart(4, '0');
+
+  var pinHash = hashString(pin);
+
+  var nextRow = usersSheet.getLastRow() + 1;
+  usersSheet.getRange(nextRow, 2, 1, 2).setNumberFormat('@');
+  usersSheet.getRange(nextRow, 1, 1, 8).setValues([[newId, no_whatsapp, pinHash, nama, role, kelas_asuhan, true, '']]);
+
+  return {
+    success: true,
+    data: {
+      user: {
+        id: newId,
+        no_whatsapp: no_whatsapp,
+        nama: nama,
+        role: role,
+        kelas_asuhan: kelas_asuhan,
+        is_active: true,
+        last_login: ''
+      }
+    }
+  };
+}
+
+function handleResetPin(ss, user_id, new_pin) {
+  var sheet = ss.getSheetByName(TAB_NAMES.USERS);
+  if (!sheet) return { success: false, error: 'Users sheet not found' };
+
+  if (!user_id || !new_pin) {
+    return { success: false, error: 'user_id dan new_pin wajib diisi' };
+  }
+
+  if (String(new_pin).length !== 6 || !/^\d{6}$/.test(String(new_pin))) {
+    return { success: false, error: 'PIN harus 6 digit angka' };
+  }
+
+  var rows = sheet.getDataRange().getValues();
+  var header = rows[0];
+  var idIdx = header.indexOf('id');
+  var pinIdx = header.indexOf('pin_hash');
+  var waIdx = header.indexOf('no_whatsapp');
+
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][idIdx]) === String(user_id)) {
+      var no_whatsapp = rows[i][waIdx];
+      sheet.getRange(i + 1, pinIdx + 1).setNumberFormat('@').setValue(hashString(new_pin));
+      return { success: true, data: { id: user_id, no_whatsapp: no_whatsapp } };
+    }
+  }
+
+  return { success: false, error: 'Pengguna tidak ditemukan' };
+}
+
+function handleSetUserActive(ss, user_id, is_active, actor_whatsapp) {
+  var sheet = ss.getSheetByName(TAB_NAMES.USERS);
+  if (!sheet) return { success: false, error: 'Users sheet not found' };
+
+  if (!user_id || is_active === undefined) {
+    return { success: false, error: 'user_id dan is_active wajib diisi' };
+  }
+
+  var rows = sheet.getDataRange().getValues();
+  var header = rows[0];
+  var idIdx = header.indexOf('id');
+  var activeIdx = header.indexOf('is_active');
+  var waIdx = header.indexOf('no_whatsapp');
+
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][idIdx]) === String(user_id)) {
+      // Tolak menonaktifkan akun sendiri
+      if (actor_whatsapp && is_active === false) {
+        var actorClean = normalizePhone(actor_whatsapp);
+        var targetClean = normalizePhone(rows[i][waIdx]);
+        if (actorClean === targetClean) {
+          return { success: false, error: 'Tidak dapat menonaktifkan akun sendiri' };
+        }
+      }
+      sheet.getRange(i + 1, activeIdx + 1).setValue(is_active);
+      return { success: true, data: { id: user_id, is_active: is_active } };
+    }
+  }
+
+  return { success: false, error: 'Pengguna tidak ditemukan' };
+}
+
+function handleGenerateUsersFromJemaat(ss) {
+  var jemaatList = fetchJemaat(ss);
+  var usersSheet = ss.getSheetByName(TAB_NAMES.USERS);
+  var users = getRowsWithHeaders(usersSheet);
+
+  var existingPhones = {};
+  users.forEach(function(u) {
+    existingPhones[normalizePhone(u.no_whatsapp)] = true;
+  });
+
+  var created = 0;
+  var skippedExisting = 0;
+  var skippedNoPhone = 0;
+  var skippedDuplicatePhone = 0;
+  var createdUsers = [];
+  var batchPhones = {};
+
+  var maxNum = 0;
+  users.forEach(function(u) {
+    var match = String(u.id || '').match(/^USR-(\d+)$/);
+    if (match) {
+      var num = parseInt(match[1], 10);
+      if (num > maxNum) maxNum = num;
+    }
+  });
+
+  var newRows = [];
+
+  jemaatList.forEach(function(j) {
+    var phone = j.no_hp ? normalizePhone(j.no_hp) : (j.hp_wali ? normalizePhone(j.hp_wali) : '');
+    if (!phone) {
+      skippedNoPhone++;
+      return;
+    }
+
+    if (existingPhones[phone] || batchPhones[phone]) {
+      if (existingPhones[phone]) skippedExisting++;
+      else skippedDuplicatePhone++;
+      return;
+    }
+
+    var dob = j.tanggal_lahir;
+    var pin = '123456';
+    if (dob) {
+      var dobStr = dateKey_(dob);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dobStr)) {
+        pin = dobStr.slice(8, 10) + dobStr.slice(5, 7) + dobStr.slice(2, 4); // ddmmyy
+      }
+    }
+
+    maxNum++;
+    var newId = 'USR-' + String(maxNum).padStart(4, '0');
+    var pinHash = hashString(pin);
+    var now = nowIso_();
+
+    newRows.push([newId, phone, pinHash, j.nama_lengkap, 'Jemaat', '', true, '']);
+
+    created++;
+    batchPhones[phone] = true;
+    existingPhones[phone] = true;
+    createdUsers.push({ id: newId, no_whatsapp: phone, nama: j.nama_lengkap });
+  });
+
+  if (newRows.length > 0) {
+    var startRow = usersSheet.getLastRow() + 1;
+    usersSheet.getRange(startRow, 2, newRows.length, 2).setNumberFormat('@');
+    usersSheet.getRange(startRow, 1, newRows.length, 8).setValues(newRows);
+  }
+
+  return {
+    success: true,
+    data: {
+      created: created,
+      skippedExisting: skippedExisting,
+      skippedNoPhone: skippedNoPhone,
+      skippedDuplicatePhone: skippedDuplicatePhone,
+      createdUsers: createdUsers
+    }
+  };
+}
+
+function handleRepairUserPhones(ss) {
+  var usersSheet = ss.getSheetByName(TAB_NAMES.USERS);
+  if (!usersSheet) return { success: false, error: 'Users sheet not found' };
+
+  // Map digits-without-leading-zero -> canonical phone (with leading 0) from Jemaat
+  var jemaatList = fetchJemaat(ss);
+  var phoneMap = {};
+  jemaatList.forEach(function(j) {
+    var raw = j.no_hp ? j.no_hp : (j.hp_wali ? j.hp_wali : '');
+    if (!raw) return;
+    var p = normalizePhone(raw);
+    if (!p) return;
+    if (p.indexOf('62') === 0) p = '0' + p.substring(2);
+    if (p.charAt(0) !== '0') p = '0' + p;
+    var key = p.replace(/^0+/, '');
+    if (key && !phoneMap[key]) phoneMap[key] = p;
+  });
+
+  var rows = usersSheet.getDataRange().getValues();
+  if (rows.length <= 1) return { success: true, data: { updated: 0 } };
+  var header = rows[0];
+  var waIdx = header.indexOf('no_whatsapp');
+  if (waIdx < 0) return { success: false, error: 'Kolom no_whatsapp tidak ditemukan' };
+
+  // Ensure phone column is text so leading zeros survive
+  usersSheet.getRange(2, waIdx + 1, rows.length - 1, 1).setNumberFormat('@');
+
+  var updated = 0;
+  for (var i = 1; i < rows.length; i++) {
+    var cur = String(rows[i][waIdx] == null ? '' : rows[i][waIdx]).trim();
+    if (!cur) continue;
+    var digits = cur.replace(/\D/g, '');
+    if (!digits || digits.charAt(0) === '0') continue;
+    var canonical = phoneMap[digits.replace(/^0+/, '')];
+    if (canonical && canonical !== cur) {
+      usersSheet.getRange(i + 1, waIdx + 1).setValue(canonical);
+      updated++;
+    }
+  }
+
+  return { success: true, data: { updated: updated } };
+}
+
 function handleSubmitPresensi(ss, data) {
-  // data: { tanggal_ibadah, kelas_kategorial, guru_pencatat, records: [ { jemaat_id, nama_jemaat, status_kehadiran } ] }
-  // Upsert per (tanggal_ibadah, kelas_kategorial, jemaat_id): re-saving a class updates rows, never duplicates.
   var sheet = ss.getSheetByName(TAB_NAMES.PRESENSI);
   if (!sheet) return { success: false, error: 'Presensi sheet not found' };
 
+  // Check PresensiSesi lock (Final status blocks writes)
+  var sesiSheet = ss.getSheetByName(TAB_NAMES.PRESENSI_SESI);
+  if (sesiSheet && data.tanggal_ibadah && data.kelas_kategorial) {
+    var sesiRows = getRowsWithHeaders(sesiSheet);
+    var lockTanggal = String(data.tanggal_ibadah).slice(0, 10);
+    var lockKelas = String(data.kelas_kategorial || '').trim();
+    var locked = sesiRows.some(function(s) {
+      return String(s.tanggal_ibadah).slice(0, 10) === lockTanggal &&
+             String(s.kelas_kategorial).trim() === lockKelas &&
+             String(s.status) === 'Final';
+    });
+    if (locked) {
+      return { success: false, code: 'PRESENSI_LOCKED', error: 'Presensi sudah difinalisasi untuk tanggal dan kelas ini' };
+    }
+  }
+
   var records = data.records || [];
-  var timestamp = new Date().toISOString();
+  var timestamp = nowIso_();
   var existing = getRowsWithHeaders(sheet);
   var rowsToAppend = [];
   var updatedCount = 0;
@@ -465,7 +1328,7 @@ function handleSubmitPresensi(ss, data) {
           String(existing[i].jemaat_id) === String(rec.jemaat_id)) { idx = i; break; }
     }
     if (idx >= 0) {
-      var rowNum = idx + 2; // +1 header, +1 for 1-based sheet rows
+      var rowNum = idx + 2;
       sheet.getRange(rowNum, 5).setValue(rec.nama_jemaat);
       sheet.getRange(rowNum, 6).setValue(rec.status_kehadiran);
       sheet.getRange(rowNum, 7).setValue(data.guru_pencatat);
@@ -513,21 +1376,28 @@ function handleSubmitTamu(ss, data) {
 
   return { success: true, id: id, message: 'Data tamu baru berhasil dicatat' };
 }
-
 function handleSubmitPersembahan(ss, data) {
-  var sheet = ss.getSheetByName(TAB_NAMES.PERSEMBAHAN);
-  if (!sheet) return { success: false, error: 'Persembahan sheet not found' };
-
-  var id = 'PSB-' + Utilities.getUuid().substring(0, 8);
-  sheet.appendRow([
-    id,
-    data.tanggal_ibadah,
-    data.kelas_kategorial,
-    Number(data.nominal_rupiah || 0),
-    data.guru_pencatat,
-    'Sudah Disetor',
-    new Date().toISOString()
+  var sheet = ensureSheetColumns_(ss, TAB_NAMES.PERSEMBAHAN, [
+    'id', 'tanggal_ibadah', 'kelas_kategorial', 'nominal_rupiah', 'guru_pencatat', 'status_setor_bendahara', 'waktu_submit', 'kategori', 'metode', 'bukti_url', 'catatan', 'verified_by', 'verified_at'
   ]);
+
+  var headers = sheet.getDataRange().getValues()[0];
+  var id = 'PSB-' + Utilities.getUuid().substring(0, 8);
+  var row = {};
+  row.id = id;
+  row.tanggal_ibadah = data.tanggal_ibadah;
+  row.kelas_kategorial = data.kelas_kategorial;
+  row.nominal_rupiah = Number(data.nominal_rupiah || 0);
+  row.guru_pencatat = data.guru_pencatat;
+  row.status_setor_bendahara = 'Sudah Disetor';
+  row.waktu_submit = nowIso_();
+  row.kategori = data.kategori || '';
+  row.metode = data.metode || '';
+  row.bukti_url = data.bukti_url || '';
+  row.catatan = data.catatan || '';
+  row.verified_by = '';
+  row.verified_at = '';
+  sheet.appendRow(headers.map(function(h) { return row[h] || ''; }));
 
   return { success: true, id: id, message: 'Persembahan kelas berhasil dicatat' };
 }
@@ -556,7 +1426,7 @@ function handleSubmitDoa(ss, data) {
   var id = 'DOA-' + Utilities.getUuid().substring(0, 8);
   var values = {
     id: id,
-    tanggal_submit: new Date().toISOString(),
+    tanggal_submit: nowIso_(),
     nama_pemohon: data.nama_pemohon,
     no_hp: data.no_hp || '',
     kategori_doa: data.kategori_doa || 'Umum',
@@ -584,7 +1454,7 @@ function handleConfirmRoster(ss, rosterId, status) {
   for (var i = 1; i < rows.length; i++) {
     if (rows[i][idIdx] === rosterId) {
       sheet.getRange(i + 1, statusIdx + 1).setValue(status);
-      sheet.getRange(i + 1, timeIdx + 1).setValue(new Date().toISOString());
+      sheet.getRange(i + 1, timeIdx + 1).setValue(nowIso_());
       return { success: true, message: 'Konfirmasi tugas berhasil disimpan: ' + status };
     }
   }
@@ -596,9 +1466,10 @@ function handleUpdateDoaStatus(ss, data) {
   var id = data.id;
   var status_terjawab = data.status_terjawab;
 
-  if (Object.keys(PRAYER_STATUS_CONTRACT.canonical).map(function(key) {
+  var validStatuses = Object.keys(PRAYER_STATUS_CONTRACT.canonical).map(function(key) {
     return PRAYER_STATUS_CONTRACT.canonical[key];
-  }).indexOf(status_terjawab) === -1) {
+  });
+  if (validStatuses.indexOf(status_terjawab) === -1) {
     return { success: false, error: 'status_terjawab tidak valid' };
   }
 
@@ -632,25 +1503,27 @@ function handleAppendJemaat(ss, data) {
   if (!sheet) {
     return { success: false, error: 'Sheet Jemaat tidak ditemukan' };
   }
+  sheet = ensureSheetColumns_(ss, TAB_NAMES.JEMAAT, [
+    'id', 'nama_lengkap', 'nama_panggilan', 'tanggal_lahir', 'jenis_kelamin',
+    'kelas_kategorial', 'no_hp', 'nama_wali', 'hp_wali', 'alamat',
+    'status_keanggotaan', 'is_baptis', 'catatan_pastoral', 'cabang'
+  ]);
 
-  // Validasi header 13 kolom kanonik (trim, allow extra trailing blank columns)
   var rawHeaders = sheet.getDataRange().getValues()[0] || [];
   var CANONICAL_HEADERS = [
     'id', 'nama_lengkap', 'nama_panggilan', 'tanggal_lahir', 'jenis_kelamin',
     'kelas_kategorial', 'no_hp', 'nama_wali', 'hp_wali', 'alamat',
-    'status_keanggotaan', 'is_baptis', 'catatan_pastoral'
+    'status_keanggotaan', 'is_baptis', 'catatan_pastoral', 'cabang'
   ];
   var headers = rawHeaders.map(function(h) { return String(h || '').trim(); });
-  if (headers.length < 13 || headers.slice(0, 13).some(function(h, i) { return h !== CANONICAL_HEADERS[i]; })) {
-    return { success: false, error: 'Header Jemaat tidak valid (harus 13 kolom kanonik)' };
+  if (headers.length < 13 || headers.length > 14 || headers.slice(0, 13).some(function(h, i) { return h !== CANONICAL_HEADERS[i]; })) {
+    return { success: false, error: 'Header Jemaat tidak valid (harus 13 atau 14 kolom kanonik)' };
   }
 
   // Load existing data untuk dedup
   var existingData = getRowsWithHeaders(sheet);
-  
-  // Build lookup: normalized name + DOB -> index; track existing DOB presence per name
   var nameDobMap = {};
-  var nameHasDob = {}; // normName -> boolean (whether any existing row with this name has DOB)
+  var nameHasDob = {};
   existingData.forEach(function(row, idx) {
     var normName = normalizeName(row.nama_lengkap);
     var dobKey = dateKey_(row.tanggal_lahir);
@@ -663,7 +1536,6 @@ function handleAppendJemaat(ss, data) {
     }
   });
 
-  // Determine max existing JMT ID
   var maxJmtNum = 0;
   existingData.forEach(function(row) {
     var id = String(row.id || '');
@@ -690,7 +1562,6 @@ function handleAppendJemaat(ss, data) {
         isDuplicate = true;
       }
     } else if (normName) {
-      // Name-only fallback: match if incoming DOB blank OR existing row with this name has blank DOB
       if (!dobKey || nameHasDob[normName] === false) {
         if (nameDobMap[normName] !== undefined || nameHasDob[normName] !== undefined) {
           isDuplicate = true;
@@ -707,7 +1578,6 @@ function handleAppendJemaat(ss, data) {
     maxJmtNum++;
     var newId = 'JMT-' + String(maxJmtNum).padStart(4, '0');
 
-    // Compute kelas_kategorial from DOB
     var kelas = '';
     if (dobKey) {
       var birthDate = new Date(dobKey);
@@ -717,7 +1587,6 @@ function handleAppendJemaat(ss, data) {
       }
     }
 
-    // is_baptis: prioritize boolean field, fallback to date/name fields
     var isBaptis = false;
     var ib = incoming.is_baptis;
     if (ib === true || ib === 'TRUE' || ib === 'True' || ib === 'true') {
@@ -743,7 +1612,8 @@ function handleAppendJemaat(ss, data) {
       String(incoming.alamat || '').trim(),
       String(incoming.status_keanggotaan || 'Anggota Tetap').trim(),
       isBaptis,
-      String(incoming.catatan_pastoral || '').trim()
+      String(incoming.catatan_pastoral || '').trim(),
+      String(incoming.cabang || '').trim()
     ];
     newRows.push(rowValues);
   });
@@ -760,11 +1630,9 @@ function handleAppendJemaat(ss, data) {
     };
   }
 
-  // Real run: append all new rows in one setValues
   if (newRows.length > 0) {
     var startRow = sheet.getLastRow() + 1;
-    var range = sheet.getRange(startRow, 1, newRows.length, 13);
-    // Pre-format text columns (D=tanggal_lahir, G=no_hp, I=hp_wali) to prevent Sheets coercion
+    var range = sheet.getRange(startRow, 1, newRows.length, newRows[0].length);
     sheet.getRange(startRow, 4, newRows.length, 1).setNumberFormat('@');
     sheet.getRange(startRow, 7, newRows.length, 1).setNumberFormat('@');
     sheet.getRange(startRow, 9, newRows.length, 1).setNumberFormat('@');
@@ -797,19 +1665,17 @@ function handleRepairJemaatText(ss, data) {
     return { success: false, error: 'Sheet Jemaat tidak ditemukan' };
   }
 
-  // Validasi header 13 kolom kanonik (same style as append)
   var rawHeaders = sheet.getDataRange().getValues()[0] || [];
   var CANONICAL_HEADERS = [
     'id', 'nama_lengkap', 'nama_panggilan', 'tanggal_lahir', 'jenis_kelamin',
     'kelas_kategorial', 'no_hp', 'nama_wali', 'hp_wali', 'alamat',
-    'status_keanggotaan', 'is_baptis', 'catatan_pastoral'
+    'status_keanggotaan', 'is_baptis', 'catatan_pastoral', 'cabang'
   ];
   var headers = rawHeaders.map(function(h) { return String(h || '').trim(); });
-  if (headers.length < 13 || headers.slice(0, 13).some(function(h, i) { return h !== CANONICAL_HEADERS[i]; })) {
-    return { success: false, error: 'Header Jemaat tidak valid (harus 13 kolom kanonik)' };
+  if (headers.length < 13 || headers.length > 14 || headers.slice(0, 13).some(function(h, i) { return h !== CANONICAL_HEADERS[i]; })) {
+    return { success: false, error: 'Header Jemaat tidak valid (harus 13 atau 14 kolom kanonik)' };
   }
 
-  // Pre-format text columns (D=4, G=7, I=9) for entire data range
   var lastRow = sheet.getLastRow();
   if (lastRow >= 2) {
     sheet.getRange(2, 4, lastRow - 1, 1).setNumberFormat('@');
@@ -817,12 +1683,11 @@ function handleRepairJemaatText(ss, data) {
     sheet.getRange(2, 9, lastRow - 1, 1).setNumberFormat('@');
   }
 
-  // Build map of existing id -> 1-based sheet row
   var idToRow = {};
   var dataValues = sheet.getDataRange().getValues();
   for (var i = 1; i < dataValues.length; i++) {
     var id = String(dataValues[i][0] || '').trim();
-    if (id) idToRow[id] = i + 1; // +1 for header, already 0-based
+    if (id) idToRow[id] = i + 1;
   }
 
   var updated = 0;
@@ -840,7 +1705,6 @@ function handleRepairJemaatText(ss, data) {
       return;
     }
 
-    // Update columns 4 (tanggal_lahir), 7 (no_hp), 9 (hp_wali)
     var tgl = incoming.tanggal_lahir == null ? '' : String(incoming.tanggal_lahir);
     var hp = incoming.no_hp == null ? '' : String(incoming.no_hp);
     var hpWali = incoming.hp_wali == null ? '' : String(incoming.hp_wali);
@@ -865,10 +1729,8 @@ function normalizeName(name) {
   if (!name) return '';
   var s = String(name).trim().toLowerCase();
   try {
-    // NFD decomposition + strip diacritics (Mn category)
     s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   } catch (e) {
-    // normalize() may not be available in older GAS runtime
   }
   return s.replace(/[^a-z0-9]+/g, ' ').trim();
 }
@@ -926,15 +1788,23 @@ function initSpreadsheet() {
     },
     {
       name: TAB_NAMES.TAMU,
-      headers: ['id', 'tanggal_ibadah', 'kelas_kategorial', 'nama_tamu', 'no_hp', 'alamat', 'diantar_oleh', 'guru_pencatat', 'status_followup', 'catatan_pastoral']
+      headers: ['id', 'tanggal_ibadah', 'kelas_kategorial', 'nama_tamu', 'no_hp', 'alamat', 'diantar_oleh', 'guru_pencatat', 'status_followup', 'catatan_pastoral', 'petugas_followup', 'tanggal_kunjungan']
     },
     {
       name: TAB_NAMES.PERSEMBAHAN,
-      headers: ['id', 'tanggal_ibadah', 'kelas_kategorial', 'nominal_rupiah', 'guru_pencatat', 'status_setor_bendahara', 'waktu_submit']
+      headers: ['id', 'tanggal_ibadah', 'kelas_kategorial', 'nominal_rupiah', 'guru_pencatat', 'status_setor_bendahara', 'waktu_submit', 'kategori', 'metode', 'bukti_url', 'catatan', 'verified_by', 'verified_at']
     },
     {
       name: TAB_NAMES.DOA,
-      headers: ['id', 'tanggal_submit', 'nama_pemohon', 'no_hp', 'kategori_doa', 'isi_doa', 'status_terjawab', 'catatan_pastoral', 'anonymous']
+      headers: ['id', 'tanggal_submit', 'nama_pemohon', 'no_hp', 'kategori_doa', 'isi_doa', 'status_terjawab', 'catatan_pastoral', 'anonymous', 'assigned_to_id', 'assigned_to_nama']
+    },
+    {
+      name: TAB_NAMES.NOTIFIKASI,
+      headers: ['id', 'tipe', 'target_role', 'target_kelas', 'target_cabang', 'judul', 'pesan', 'jadwal_kirim', 'status', 'retry_count', 'gateway_response', 'dibuat_oleh_id', 'dibuat_oleh_nama', 'dibuat_pada', 'diupdate_pada']
+    },
+    {
+      name: TAB_NAMES.BACKUPLOG,
+      headers: ['id', 'created_at', 'created_by_id', 'created_by_nama', 'file_name', 'file_url', 'status']
     },
     {
       name: TAB_NAMES.ROSTER,
@@ -943,6 +1813,14 @@ function initSpreadsheet() {
     {
       name: TAB_NAMES.USERS,
       headers: ['id', 'no_whatsapp', 'pin_hash', 'nama', 'role', 'kelas_asuhan', 'is_active', 'last_login']
+    },
+    {
+      name: TAB_NAMES.WRITECLAIMS,
+      headers: ['scope_key', 'scope_label', 'owner_id', 'owner_nama', 'owner_role', 'owner_whatsapp', 'claimed_at', 'expires_at', 'updated_at']
+    },
+    {
+      name: TAB_NAMES.WRITEAUDIT,
+      headers: ['id', 'timestamp', 'action', 'scope_key', 'actor_id', 'actor_nama', 'actor_role', 'outcome', 'detail', 'previous_owner_id', 'previous_owner_nama']
     }
   ];
 
@@ -992,7 +1870,6 @@ function fetchSiteContent(ss) {
     try {
       out[r.key] = JSON.parse(r.value);
     } catch (err) {
-      // Nilai rusak dilewati; aplikasi memakai seed default untuk key itu.
     }
   });
   return out;
@@ -1115,4 +1992,1117 @@ function jsonResponse(data, statusCode) {
   var output = ContentService.createTextOutput(JSON.stringify(data));
   output.setMimeType(ContentService.MimeType.JSON);
   return output;
+}
+// ============================================================================
+// MANAGE API: Generic management endpoint (Part A entities)
+// ============================================================================
+
+// ===== MANAGE PART A HANDLERS =====
+
+function handleGetManage(ss, params) {
+  var entity = params.entity;
+  if (!entity) return { success: false, error: 'entity parameter wajib diisi' };
+
+  try {
+    switch (entity) {
+      case 'audit':
+        return handleGetAudit(ss, params);
+      case 'claims':
+        return handleGetClaims(ss, params);
+      case 'kelas':
+        return handleGetKelas(ss);
+      case 'guru-options':
+        return handleGetGuruOptions(ss);
+      case 'presensi-sesi':
+        return handleGetPresensiSesi(ss, params);
+      // Part B entities
+      case 'persembahan':
+        var sheet = ensureSheetColumns_(ss, TAB_NAMES.PERSEMBAHAN, [
+          'id', 'tanggal_ibadah', 'kelas_kategorial', 'nominal_rupiah', 'guru_pencatat', 'status_setor_bendahara', 'waktu_submit', 'kategori', 'metode', 'bukti_url', 'catatan', 'verified_by', 'verified_at'
+        ]);
+        var rows = getRowsWithHeaders(sheet);
+        var tanggal = params.tanggal;
+        var kelas = params.kelas;
+        if (tanggal) rows = rows.filter(function(r) { return String(r.tanggal_ibadah) === String(tanggal); });
+        if (kelas) rows = rows.filter(function(r) { return String(r.kelas_kategorial).toLowerCase() === String(kelas).toLowerCase(); });
+        return { success: true, data: rows };
+      case 'tamu':
+        var sheet = ss.getSheetByName(TAB_NAMES.TAMU);
+        if (!sheet) return { success: true, data: [] };
+        var rows = getRowsWithHeaders(sheet);
+        var kelas = params.kelas;
+        var limit = parseInt(params.limit || '50');
+        if (kelas) rows = rows.filter(function(r) { return String(r.kelas_kategorial).toLowerCase() === String(kelas).toLowerCase(); });
+        return { success: true, data: rows.slice(-limit).reverse() };
+      case 'doa':
+        var sheet = ss.getSheetByName(TAB_NAMES.DOA);
+        if (!sheet) return { success: true, data: [] };
+        var rows = getRowsWithHeaders(sheet);
+        var isGembala = params.role === 'Gembala';
+        if (isGembala) {
+          return { success: true, data: rows.reverse() };
+        }
+        return { success: true, data: rows.filter(function(r) {
+          return String(r.kategori_doa).toLowerCase() !== 'khusus gembala';
+        }).map(function(r) {
+          var hidden = r.anonymous !== undefined && r.anonymous !== '' && r.anonymous !== false;
+          return {
+            id: r.id,
+            tanggal_submit: r.tanggal_submit,
+            kategori_doa: r.kategori_doa,
+            isi_doa: r.isi_doa,
+            status_terjawab: r.status_terjawab,
+            anonymous: r.anonymous,
+            nama_pemohon: hidden ? 'Anonim' : r.nama_pemohon,
+            no_hp: hidden ? '' : r.no_hp,
+            assigned_to_id: r.assigned_to_id || '',
+            assigned_to_nama: r.assigned_to_nama || ''
+          };
+        }).reverse() };
+      case 'notifikasi':
+        var sheet = ss.getSheetByName(TAB_NAMES.NOTIFIKASI);
+        if (!sheet) return { success: true, data: [] };
+        var rows = getRowsWithHeaders(sheet);
+        return { success: true, data: rows.reverse() };
+      case 'notification-recipients':
+        var role = params.role;
+        var kelas = params.kelas;
+        var cabang = params.cabang;
+        var usersSheet = ss.getSheetByName(TAB_NAMES.USERS);
+        var jemaatSheet = ss.getSheetByName(TAB_NAMES.JEMAAT);
+        if (!usersSheet) return { success: true, data: [] };
+        var users = getRowsWithHeaders(usersSheet).filter(function(u) { return u.is_active === true || u.is_active === 'true'; });
+        var jemaatMap = {};
+        if (jemaatSheet) {
+          var jemaat = getRowsWithHeaders(jemaatSheet);
+          jemaat.forEach(function(j) {
+            var hp1 = String(j.no_hp || '').replace(/\D/g, '');
+            var hp2 = String(j.hp_wali || '').replace(/\D/g, '');
+            if (hp1) jemaatMap[hp1] = j;
+            if (hp2) jemaatMap[hp2] = j;
+          });
+        }
+        var result = users.map(function(u) {
+          var wa = String(u.no_whatsapp || '').replace(/\D/g, '');
+          var j = jemaatMap[wa];
+          var uCabang = j ? j.cabang : '-';
+          var uKelas = u.kelas_asuhan || (j ? j.kelas_kategorial : '');
+          return {
+            user_id: u.id,
+            nama: u.nama,
+            no_whatsapp: u.no_whatsapp,
+            role: u.role,
+            kelas_asuhan: uKelas,
+            cabang: uCabang
+          };
+        }).filter(function(r) {
+          if (role && r.role !== role) return false;
+          if (kelas && r.kelas_asuhan !== kelas) return false;
+          if (cabang && r.cabang !== cabang) return false;
+          return true;
+        });
+        return { success: true, data: result };
+      case 'data-quality':
+        var jemaatSheet = ss.getSheetByName(TAB_NAMES.JEMAAT);
+        var usersSheet = ss.getSheetByName(TAB_NAMES.USERS);
+        var presensiSheet = ss.getSheetByName(TAB_NAMES.PRESENSI);
+        var persembahanSheet = ss.getSheetByName(TAB_NAMES.PERSEMBAHAN);
+        var tamuSheet = ss.getSheetByName(TAB_NAMES.TAMU);
+        var doaSheet = ss.getSheetByName(TAB_NAMES.DOA);
+        var kelasSheet = ss.getSheetByName(TAB_NAMES.KELAS);
+        var notifikasiSheet = ss.getSheetByName(TAB_NAMES.NOTIFIKASI);
+        var getCount = function(s) { return s ? Math.max(0, s.getLastRow() - 1) : 0; };
+        var jemaatRows = jemaatSheet ? getRowsWithHeaders(jemaatSheet) : [];
+        var usersRows = usersSheet ? getRowsWithHeaders(usersSheet) : [];
+        var presensiRows = presensiSheet ? getRowsWithHeaders(presensiSheet) : [];
+        var persembahanRows = persembahanSheet ? getRowsWithHeaders(persembahanSheet) : [];
+        var tamuRows = tamuSheet ? getRowsWithHeaders(tamuSheet) : [];
+        var doaRows = doaSheet ? getRowsWithHeaders(doaSheet) : [];
+        var kelasRows = kelasSheet ? getRowsWithHeaders(kelasSheet) : [];
+        var notifikasiRows = notifikasiSheet ? getRowsWithHeaders(notifikasiSheet) : [];
+        var normName = function(s) { return String(s || '').trim().toLowerCase(); };
+        var normPhone = function(s) { return String(s || '').replace(/\D/g, ''); };
+        var jemaatNameDob = {};
+        var jemaatPhone = {};
+        var dupJemaat = [];
+        jemaatRows.forEach(function(r, idx) {
+          var key = normName(r.nama_lengkap) + '|' + String(r.tanggal_lahir || '');
+          var phone = normPhone(r.no_hp);
+          if (jemaatNameDob[key]) {
+            jemaatNameDob[key].ids.push(r.id);
+          } else {
+            jemaatNameDob[key] = { key: key, nama: r.nama_lengkap, ids: [r.id], dob: r.tanggal_lahir };
+          }
+          if (phone) {
+            if (jemaatPhone[phone]) {
+              jemaatPhone[phone].ids.push(r.id);
+            } else {
+              jemaatPhone[phone] = { phone: phone, ids: [r.id] };
+            }
+          }
+        });
+        Object.values(jemaatNameDob).forEach(function(v) { if (v.ids.length > 1) dupJemaat.push({ key: v.key, nama: v.nama, ids: v.ids }); });
+        Object.values(jemaatPhone).forEach(function(v) { if (v.ids.length > 1) dupJemaat.push({ key: 'phone:' + v.phone, nama: v.ids.join(','), ids: v.ids }); });
+        var usersPhone = {};
+        var dupUsers = [];
+        usersRows.forEach(function(r) {
+          var phone = normPhone(r.no_whatsapp);
+          if (phone) {
+            if (usersPhone[phone]) {
+              usersPhone[phone].ids.push(r.id);
+            } else {
+              usersPhone[phone] = { phone: phone, nama: r.nama, ids: [r.id] };
+            }
+          }
+        });
+        Object.values(usersPhone).forEach(function(v) { if (v.ids.length > 1) dupUsers.push({ no_whatsapp: v.phone, nama: v.nama, ids: v.ids }); });
+        var missingDob = jemaatRows.filter(function(r) { return !r.tanggal_lahir; }).length;
+        var missingPhone = jemaatRows.filter(function(r) { return !r.no_hp; }).length;
+        var missingKelas = jemaatRows.filter(function(r) { return !r.kelas_kategorial; }).length;
+        var missingCabang = jemaatRows.filter(function(r) { return !r.cabang; }).length;
+        var missingUserPhone = usersRows.filter(function(r) { return !r.no_whatsapp; }).length;
+        return { success: true, data: {
+          counts: {
+            jemaat: jemaatRows.length,
+            users: usersRows.length,
+            presensi: presensiRows.length,
+            persembahan: persembahanRows.length,
+            tamu: tamuRows.length,
+            doa: doaRows.length,
+            kelas: kelasRows.length,
+            notifikasi: notifikasiRows.length
+          },
+          duplicates_jemaat: dupJemaat.slice(0, 50),
+          duplicates_users: dupUsers.slice(0, 50),
+          missing: { dob: missingDob, no_hp: missingPhone, kelas: missingKelas, cabang: missingCabang, user_phone: missingUserPhone }
+        } };
+      case 'backups':
+        var sheet = ss.getSheetByName(TAB_NAMES.BACKUPLOG);
+        if (!sheet) return { success:  true, data: [] };
+        var rows = getRowsWithHeaders(sheet);
+        return { success: true, data: rows.reverse() };
+      default:
+        return { success: false, error: 'Entity tidak dikenal: ' + entity };
+    }
+  } catch (err) {
+    return { success: false, error: err.toString() };
+  }
+}
+
+function handleManage(ss, data, actor) {
+  var entity = data.entity;
+  var op = data.op;
+  var payload = data.payload || {};
+
+  if (!entity || !op) return { success: false, error: 'entity dan op wajib diisi' };
+
+  // Write ops require actor
+  var writeOps = {
+    'jemaat': ['save', 'setStatus', 'merge', 'import', 'setCabangBatch'],
+    'users': ['update', 'delete', 'bulkReset', 'revoke'],
+    'kelas': ['save', 'delete'],
+    'presensi-sesi': ['setStatus'],
+    'persembahan': ['verify', 'updateMeta'],
+    'tamu': ['followup'],
+    'doa': ['assign'],
+    'notifikasi': ['create', 'updateStatus', 'send', 'retry'],
+    'backup': ['create']
+  };
+
+  var isWrite = writeOps[entity] && writeOps[entity].indexOf(op) !== -1;
+  if (isWrite) {
+    var actorVal = validateActor_(actor);
+    if (!actorVal.valid) {
+      return { success: false, code: 'ACTOR_REQUIRED', error: actorVal.error };
+    }
+    var rbac = checkManageRbac_(actor, entity, 'write');
+    if (!rbac.allowed) return { success: false, code: 'FORBIDDEN', error: rbac.error };
+  } else {
+    // Read op
+    var rbac = checkManageRbac_(actor, entity, 'get');
+    if (!rbac.allowed) return { success: false, code: 'FORBIDDEN', error: rbac.error };
+  }
+
+  try {
+    switch (entity) {
+      case 'jemaat':
+        return handleManageJemaat(ss, op, payload, actor);
+      case 'users':
+        return handleManageUsers(ss, op, payload, actor);
+      case 'kelas':
+        return handleManageKelas(ss, op, payload, actor);
+      case 'presensi-sesi':
+        return handleManagePresensiSesi(ss, op, payload, actor);
+      // Part B ops
+      case 'persembahan':
+        return handleManagePersembahan(ss, op, payload, actor);
+      case 'tamu':
+        return handleManageTamu(ss, op, payload, actor);
+      case 'doa':
+        return handleManageDoa(ss, op, payload, actor);
+      case 'notifikasi':
+        return handleManageNotifikasi(ss, op, payload, actor);
+      case 'backup':
+        return handleManageBackup(ss, op, payload, actor);
+      default:
+        return { success: false, error: 'Entity tidak dikenal: ' + entity };
+    }
+  } catch (err) {
+    return { success: false, error: err.toString() };
+  }
+}
+
+// ===== MANAGE PART A: JEMAAT CRUD + CABANG =====
+
+function handleManageJemaat(ss, op, payload, actor) {
+  var sheet = ensureSheetColumns_(ss, TAB_NAMES.JEMAAT, [
+    'id', 'nama_lengkap', 'nama_panggilan', 'tanggal_lahir', 'jenis_kelamin',
+    'kelas_kategorial', 'no_hp', 'nama_wali', 'hp_wali', 'alamat',
+    'status_keanggotaan', 'is_baptis', 'catatan_pastoral', 'cabang'
+  ]);
+
+  var rows = getRowsWithHeaders(sheet);
+
+  switch (op) {
+    case 'save': {
+      // upsert by id else create new JMT-####
+      var id = (payload.id || '').trim();
+      var nama = (payload.nama_lengkap || '').trim();
+      if (!nama) return { success: false, error: 'nama_lengkap wajib diisi' };
+
+      var rowNum = -1;
+      if (id) {
+        for (var i = 0; i < rows.length; i++) {
+          if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+        }
+      }
+
+      var values = {
+        nama_lengkap: nama,
+        nama_panggilan: (payload.nama_panggilan || '').trim(),
+        tanggal_lahir: (payload.tanggal_lahir || '').slice(0, 10),
+        jenis_kelamin: (payload.jenis_kelamin || '').trim(),
+        kelas_kategorial: (payload.kelas_kategorial || '').trim(),
+        no_hp: (payload.no_hp || '').trim(),
+        nama_wali: (payload.nama_wali || '').trim(),
+        hp_wali: (payload.hp_wali || '').trim(),
+        alamat: (payload.alamat || '').trim(),
+        status_keanggotaan: (payload.status_keanggotaan || 'Anggota Tetap').trim(),
+        is_baptis: !!payload.is_baptis,
+        catatan_pastoral: (payload.catatan_pastoral || '').trim(),
+        cabang: (payload.cabang || '').trim()
+      };
+
+      var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+      var colMap = {};
+      for (var c = 0; c < headers.length; c++) colMap[headers[c]] = c + 1;
+
+      if (rowNum >= 0) {
+        // Update existing
+        for (var key in values) {
+          if (colMap[key]) sheet.getRange(rowNum, colMap[key]).setValue(values[key]);
+        }
+        return { success: true, data: { id: id, updated: true, message: 'Jemaat diperbarui' } };
+      } else {
+        // Create new
+        var maxJmtNum = 0;
+        rows.forEach(function(r) {
+          var m = String(r.id || '').match(/^JMT-(\d+)$/);
+          if (m) maxJmtNum = Math.max(maxJmtNum, parseInt(m[1], 10));
+        });
+        var newId = 'JMT-' + String(maxJmtNum + 1).padStart(4, '0');
+        values.id = newId;
+        var newRow = headers.map(function(h) { return values[h] !== undefined ? values[h] : ''; });
+        sheet.appendRow(newRow);
+        return { success: true, data: { id: newId, inserted: true, message: 'Jemaat ditambahkan' } };
+      }
+    }
+
+    case 'setStatus': {
+      var id = (payload.id || '').trim();
+      var status = (payload.status_keanggotaan || '').trim();
+      if (!id || !status) return { success: false, error: 'id dan status_keanggotaan wajib diisi' };
+
+      var rowNum = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+      }
+      if (rowNum < 0) return { success: false, error: 'Jemaat tidak ditemukan' };
+
+      var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+      var statusCol = headers.indexOf('status_keanggotaan') + 1;
+      if (statusCol > 0) {
+        sheet.getRange(rowNum, statusCol).setValue(status);
+      }
+      return { success: true, data: { id: id, status_keanggotaan: status, message: 'Status keanggotaan diperbarui' } };
+    }
+
+    case 'merge': {
+      var primaryId = (payload.primary_id || '').trim();
+      var duplicateId = (payload.duplicate_id || '').trim();
+      if (!primaryId || !duplicateId) return { success: false, error: 'primary_id dan duplicate_id wajib diisi' };
+      if (primaryId === duplicateId) return { success: false, error: 'primary_id dan duplicate_id tidak boleh sama' };
+
+      var primaryIdx = -1, dupIdx = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === primaryId) primaryIdx = i;
+        if (String(rows[i].id) === duplicateId) dupIdx = i;
+      }
+      if (primaryIdx < 0) return { success: false, error: 'Primary jemaat tidak ditemukan' };
+      if (dupIdx < 0) return { success: false, error: 'Duplicate jemaat tidak ditemukan' };
+
+      var primaryNama = rows[primaryIdx].nama_lengkap;
+      var dupNama = rows[dupIdx].nama_lengkap;
+
+      // Update Presensi jemaat_id + nama_jemaat
+      var presensiSheet = ss.getSheetByName(TAB_NAMES.PRESENSI);
+      if (presensiSheet) {
+        var pRows = presensiSheet.getDataRange().getValues();
+        var pHeaders = pRows[0];
+        var pIdIdx = pHeaders.indexOf('jemaat_id');
+        var pNameIdx = pHeaders.indexOf('nama_jemaat');
+        if (pIdIdx >= 0 && pNameIdx >= 0) {
+          for (var pi = 1; pi < pRows.length; pi++) {
+            if (String(pRows[pi][pIdIdx]) === duplicateId) {
+              presensiSheet.getRange(pi + 1, pIdIdx + 1).setValue(primaryId);
+              presensiSheet.getRange(pi + 1, pNameIdx + 1).setValue(primaryNama);
+            }
+          }
+        }
+      }
+
+      // Mark duplicate as Digabung
+      var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+      var statusCol = headers.indexOf('status_keanggotaan') + 1;
+      if (statusCol > 0) {
+        sheet.getRange(dupIdx + 2, statusCol).setValue('Digabung');
+      }
+      return { success: true, data: { primary_id: primaryId, duplicate_id: duplicateId, message: 'Jemaat digabungkan' } };
+    }
+
+    case 'import': {
+      var importRows = payload.rows || [];
+      var dryRun = payload.dryRun === true;
+      if (!Array.isArray(importRows) || importRows.length === 0) {
+        return { success: false, error: 'rows harus array non-kosong' };
+      }
+      // Reuse handleAppendJemaat logic
+      var mockData = { rows: importRows, dryRun: dryRun };
+      return handleAppendJemaat(ss, mockData);
+    }
+
+    case 'setCabangBatch': {
+      var batchRows = payload.rows || [];
+      if (!Array.isArray(batchRows) || batchRows.length === 0) {
+        return { success: false, error: 'rows harus array non-kosong' };
+      }
+
+      var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+      var cabangCol = headers.indexOf('cabang') + 1;
+      if (cabangCol === 0) return { success: false, error: 'Kolom cabang tidak tersedia' };
+
+      var updated = 0;
+      var notFound = [];
+      batchRows.forEach(function(item) {
+        var id = (item.id || '').trim();
+        var cabang = (item.cabang || '').trim();
+        if (!id) { notFound.push(id); return; }
+        var rowNum = -1;
+        for (var i = 0; i < rows.length; i++) {
+          if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+        }
+        if (rowNum < 0) { notFound.push(id); return; }
+        sheet.getRange(rowNum, cabangCol).setValue(cabang);
+        updated++;
+      });
+      return { success: true, data: { updated: updated, notFound: notFound, message: 'Batch cabang diperbarui' } };
+    }
+
+    default:
+      return { success: false, error: 'Operasi jemaat tidak dikenal: ' + op };
+  }
+}
+
+// ===== MANAGE PART A: USERS EXTENDED =====
+
+function handleManageUsers(ss, op, payload, actor) {
+  var sheet = ss.getSheetByName(TAB_NAMES.USERS);
+  if (!sheet) return { success: false, error: 'Users sheet not found' };
+
+  var rows = getRowsWithHeaders(sheet);
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var colMap = {};
+  for (var c = 0; c < headers.length; c++) colMap[headers[c]] = c + 1;
+
+  switch (op) {
+    case 'update': {
+      var id = (payload.id || '').trim();
+      if (!id) return { success: false, error: 'id wajib diisi' };
+
+      var rowNum = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+      }
+      if (rowNum < 0) return { success: false, error: 'Pengguna tidak ditemukan' };
+
+      // Check unique phone if changing
+      var newPhone = payload.no_whatsapp ? normalizePhone(payload.no_whatsapp) : null;
+      if (newPhone) {
+        var dup = rows.find(function(r) {
+          return String(r.id) !== id && normalizePhone(r.no_whatsapp) === newPhone;
+        });
+        if (dup) return { success: false, error: 'Nomor WhatsApp sudah digunakan pengguna lain' };
+      }
+
+      var allowed = ['nama', 'role', 'kelas_asuhan', 'no_whatsapp'];
+      var updated = {};
+      allowed.forEach(function(field) {
+        if (payload[field] !== undefined) {
+          var val = field === 'no_whatsapp' ? normalizePhone(payload[field]) : String(payload[field]).trim();
+          if (colMap[field]) {
+            sheet.getRange(rowNum, colMap[field]).setValue(val);
+            updated[field] = val;
+          }
+        }
+      });
+
+      // Safe response (no PIN/hash)
+      return { success: true, data: { id: id, updated: updated, message: 'Pengguna diperbarui' } };
+    }
+
+    case 'delete': {
+      var id = (payload.id || '').trim();
+      if (!id) return { success: false, error: 'id wajib diisi' };
+      // Reject self-delete
+      if (actor && actor.id === id) return { success: false, error: 'Tidak dapat menghapus akun sendiri' };
+
+      var rowNum = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+      }
+      if (rowNum < 0) return { success: false, error: 'Pengguna tidak ditemukan' };
+
+      sheet.deleteRow(rowNum);
+      return { success: true, data: { id: id, message: 'Pengguna dihapus' } };
+    }
+
+    case 'bulkReset': {
+      var ids = payload.ids || [];
+      if (!Array.isArray(ids) || ids.length === 0) return { success: false, error: 'ids harus array non-kosong' };
+
+      var jemaatList = fetchJemaat(ss);
+      var phoneToDob = {};
+      jemaatList.forEach(function(j) {
+        var phone = normalizePhone(j.no_hp || j.hp_wali);
+        if (phone) phoneToDob[phone] = j.tanggal_lahir;
+      });
+
+      var results = [];
+      ids.forEach(function(userId) {
+        var rowNum = -1;
+        for (var i = 0; i < rows.length; i++) {
+          if (String(rows[i].id) === userId) { rowNum = i + 2; break; }
+        }
+        if (rowNum < 0) {
+          results.push({ id: userId, success: false, error: 'Tidak ditemukan' });
+          return;
+        }
+        var phone = normalizePhone(rows[rowNum - 2].no_whatsapp || '');
+        var pin = '123456';
+        var dob = phoneToDob[phone];
+        if (dob) {
+          var dobStr = dateKey_(dob);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dobStr)) {
+            pin = dobStr.slice(8, 10) + dobStr.slice(5, 7) + dobStr.slice(2, 4);
+          }
+        }
+        var pinHash = hashString(pin);
+        if (colMap.pin_hash) sheet.getRange(rowNum, colMap.pin_hash).setNumberFormat('@').setValue(pinHash);
+        results.push({ id: userId, success: true });
+      });
+      return { success: true, data: { results: results, message: 'Bulk reset PIN selesai' } };
+    }
+
+    case 'revoke': {
+      var id = (payload.id || '').trim();
+      if (!id) return { success: false, error: 'id wajib diisi' };
+
+      var rowNum = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+      }
+      if (rowNum < 0) return { success: false, error: 'Pengguna tidak ditemukan' };
+
+      if (colMap.is_active) sheet.getRange(rowNum, colMap.is_active).setValue(false);
+      return { success: true, data: { id: id, is_active: false, message: 'Akses pengguna dicabut' } };
+    }
+
+    default:
+      return { success: false, error: 'Operasi users tidak dikenal: ' + op };
+  }
+}
+
+// ===== MANAGE PART A: KELAS =====
+
+function handleManageKelas(ss, op, payload, actor) {
+  var sheet = ensureSheetColumns_(ss, TAB_NAMES.KELAS, [
+    'id', 'nama_kelas', 'guru_id', 'guru_nama', 'jadwal_ibadah', 'ruang', 'catatan', 'aktif'
+  ]);
+
+  var rows = getRowsWithHeaders(sheet);
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var colMap = {};
+  for (var c = 0; c < headers.length; c++) colMap[headers[c]] = c + 1;
+
+  switch (op) {
+    case 'save': {
+      var id = (payload.id || '').trim();
+      var nama = (payload.nama_kelas || '').trim();
+      if (!nama) return { success: false, error: 'nama_kelas wajib diisi' };
+
+      var rowNum = -1;
+      if (id) {
+        for (var i = 0; i < rows.length; i++) {
+          if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+        }
+      }
+
+      var guruId = (payload.guru_id || '').trim();
+      var guruNama = (payload.guru_nama || '').trim();
+      var jadwal = (payload.jadwal_ibadah || '').trim();
+      var ruang = (payload.ruang || '').trim();
+      var catatan = (payload.catatan || '').trim();
+      var aktif = payload.aktif !== false;
+
+      var values = {
+        nama_kelas: nama,
+        guru_id: guruId,
+        guru_nama: guruNama,
+        jadwal_ibadah: jadwal,
+        ruang: ruang,
+        catatan: catatan,
+        aktif: aktif
+      };
+
+      if (rowNum >= 0) {
+        // Update existing
+        for (var key in values) {
+          if (colMap[key]) sheet.getRange(rowNum, colMap[key]).setValue(values[key]);
+        }
+        // Sync Users.kelas_asuhan for Guru
+        if (guruId) syncGuruKelasAsuhan(ss, guruId, guruNama, nama);
+        return { success: true, data: { id: id, updated: true, message: 'Kelas diperbarui' } };
+      } else {
+        // Create new
+        var maxNum = 0;
+        rows.forEach(function(r) {
+          var m = String(r.id || '').match(/^KLS-(\d+)$/);
+          if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+        });
+        var newId = 'KLS-' + String(maxNum + 1).padStart(4, '0');
+        values.id = newId;
+        var newRow = headers.map(function(h) { return values[h] !== undefined ? values[h] : ''; });
+        sheet.appendRow(newRow);
+        // Sync Users.kelas_asuhan for Guru
+        if (guruId) syncGuruKelasAsuhan(ss, guruId, guruNama, nama);
+        return { success: true, data: { id: newId, inserted: true, message: 'Kelas ditambahkan' } };
+      }
+    }
+
+    case 'delete': {
+      var id = (payload.id || '').trim();
+      if (!id) return { success: false, error: 'id wajib diisi' };
+
+      var rowNum = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+      }
+      if (rowNum < 0) return { success: false, error: 'Kelas tidak ditemukan' };
+
+      sheet.deleteRow(rowNum);
+      return { success: true, data: { id: id, message: 'Kelas dihapus' } };
+    }
+
+    default:
+      return { success: false, error: 'Operasi kelas tidak dikenal: ' + op };
+  }
+}
+
+function syncGuruKelasAsuhan(ss, guruId, guruNama, kelasNama) {
+  var usersSheet = ss.getSheetByName(TAB_NAMES.USERS);
+  if (!usersSheet) return;
+  var users = getRowsWithHeaders(usersSheet);
+  var headers = usersSheet.getRange(1, 1, 1, usersSheet.getLastColumn()).getValues()[0];
+  var kelasAsuhanCol = headers.indexOf('kelas_asuhan') + 1;
+  var roleCol = headers.indexOf('role') + 1;
+  var idCol = headers.indexOf('id') + 1;
+  if (kelasAsuhanCol === 0 || roleCol === 0) return;
+
+  // Clear other Guru with same kelas_asuhan
+  for (var i = 0; i < users.length; i++) {
+    if (String(users[i].role) === 'Guru' && String(users[i].kelas_asuhan) === kelasNama && String(users[i].id) !== guruId) {
+      usersSheet.getRange(i + 2, kelasAsuhanCol).setValue('');
+    }
+  }
+  // Set selected guru
+  for (var j = 0; j < users.length; j++) {
+    if (String(users[j].id) === guruId) {
+      usersSheet.getRange(j + 2, kelasAsuhanCol).setValue(kelasNama);
+      if (guruNama && headers.indexOf('nama') + 1 > 0) {
+        usersSheet.getRange(j + 2, headers.indexOf('nama') + 1).setValue(guruNama);
+      }
+      break;
+    }
+  }
+}
+
+// ===== MANAGE PART A: PRESENSI SESI =====
+
+function handleManagePresensiSesi(ss, op, payload, actor) {
+  var sheet = ensureSheetColumns_(ss, TAB_NAMES.PRESENSI_SESI, [
+    'id', 'tanggal_ibadah', 'kelas_kategorial', 'status', 'dibuka_oleh_id', 'dibuka_oleh_nama',
+    'dibuka_pada', 'difinalisasi_oleh_id', 'difinalisasi_oleh_nama', 'difinalisasi_pada',
+    'alasan', 'updated_at'
+  ]);
+
+  var rows = getRowsWithHeaders(sheet);
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var colMap = {};
+  for (var c = 0; c < headers.length; c++) colMap[headers[c]] = c + 1;
+
+  switch (op) {
+    case 'setStatus': {
+      var tanggal = (payload.tanggal_ibadah || '').slice(0, 10);
+      var kelas = (payload.kelas_kategorial || '').trim();
+      var status = (payload.status || '').trim(); // 'Buka' | 'Final'
+      var alasan = (payload.alasan || '').trim();
+
+      if (!tanggal || !kelas || !status) return { success: false, error: 'tanggal_ibadah, kelas_kategorial, status wajib diisi' };
+      if (status !== 'Buka' && status !== 'Final') return { success: false, error: 'status harus Buka atau Final' };
+
+      var rowNum = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].tanggal_ibadah) === tanggal && String(rows[i].kelas_kategorial) === kelas) {
+          rowNum = i + 2;
+          break;
+        }
+      }
+
+      var now = nowIso_();
+      var actorId = actor ? actor.id : 'system';
+      var actorNama = actor ? actor.nama : 'system';
+
+      if (rowNum >= 0) {
+        // Update existing
+        if (colMap.status) sheet.getRange(rowNum, colMap.status).setValue(status);
+        if (colMap.updated_at) sheet.getRange(rowNum, colMap.updated_at).setValue(now);
+        if (status === 'Buka') {
+          if (colMap.dibuka_oleh_id) sheet.getRange(rowNum, colMap.dibuka_oleh_id).setValue(actorId);
+          if (colMap.dibuka_oleh_nama) sheet.getRange(rowNum, colMap.dibuka_oleh_nama).setValue(actorNama);
+          if (colMap.dibuka_pada) sheet.getRange(rowNum, colMap.dibuka_pada).setValue(now);
+          if (colMap.alasan) sheet.getRange(rowNum, colMap.alasan).setValue(alasan);
+        } else if (status === 'Final') {
+          if (colMap.difinalisasi_oleh_id) sheet.getRange(rowNum, colMap.difinalisasi_oleh_id).setValue(actorId);
+          if (colMap.difinalisasi_oleh_nama) sheet.getRange(rowNum, colMap.difinalisasi_oleh_nama).setValue(actorNama);
+          if (colMap.difinalisasi_pada) sheet.getRange(rowNum, colMap.difinalisasi_pada).setValue(now);
+          if (colMap.alasan) sheet.getRange(rowNum, colMap.alasan).setValue(alasan);
+        }
+        return { success: true, data: { tanggal_ibadah: tanggal, kelas_kategorial: kelas, status: status, message: 'Status sesi diperbarui' } };
+      } else {
+        // Create new
+        var id = 'PSS-' + Utilities.getUuid().substring(0, 8);
+        var newRow = headers.map(function(h) {
+          switch (h) {
+            case 'id': return id;
+            case 'tanggal_ibadah': return tanggal;
+            case 'kelas_kategorial': return kelas;
+            case 'status': return status;
+            case 'dibuka_oleh_id': return status === 'Buka' ? actorId : '';
+            case 'dibuka_oleh_nama': return status === 'Buka' ? actorNama : '';
+            case 'dibuka_pada': return status === 'Buka' ? now : '';
+            case 'difinalisasi_oleh_id': return status === 'Final' ? actorId : '';
+            case 'difinalisasi_oleh_nama': return status === 'Final' ? actorNama : '';
+            case 'difinalisasi_pada': return status === 'Final' ? now : '';
+            case 'alasan': return status === 'Final' ? alasan : '';
+            case 'updated_at': return now;
+            default: return '';
+          }
+        });
+        sheet.appendRow(newRow);
+        return { success: true, data: { id: id, tanggal_ibadah: tanggal, kelas_kategorial: kelas, status: status, message: 'Sesi dibuat' } };
+      }
+    }
+
+    default:
+      return { success: false, error: 'Operasi presensi-sesi tidak dikenal: ' + op };
+  }
+}
+
+// ===== MANAGE PART A: GET HANDLERS =====
+
+function handleGetAudit(ss, params) {
+  var sheet = ss.getSheetByName(TAB_NAMES.WRITEAUDIT);
+  if (!sheet) return { success: true, data: [] };
+  var rows = getRowsWithHeaders(sheet);
+  var limit = parseInt(params.limit || '100');
+  var action = (params.action || '').trim();
+  var actorId = (params.actor_id || '').trim();
+
+  var filtered = rows.filter(function(r) {
+    var ok = true;
+    if (action) ok = ok && String(r.action) === action;
+    if (actorId) ok = ok && String(r.actor_id) === actorId;
+    return ok;
+  });
+
+  filtered.sort(function(a, b) { return String(b.timestamp).localeCompare(String(a.timestamp)); });
+  return { success: true, data: filtered.slice(0, limit) };
+}
+
+function handleGetClaims(ss, params) {
+  var sheet = ss.getSheetByName(TAB_NAMES.WRITECLAIMS);
+  if (!sheet) return { success: true, data: [] };
+  var rows = getRowsWithHeaders(sheet);
+  var now = nowMs_();
+
+  var result = rows.map(function(r) {
+    var expiresAt = parseInt(r.expires_at, 10) || 0;
+    var active = expiresAt > now;
+    return {
+      scope_key: r.scope_key,
+      scope_label: r.scope_label,
+      owner_id: r.owner_id,
+      owner_nama: r.owner_nama,
+      owner_role: r.owner_role,
+      owner_whatsapp: r.owner_whatsapp,
+      claimed_at: r.claimed_at,
+      expires_at: r.expires_at,
+      active: active
+    };
+  });
+  return { success: true, data: result };
+}
+
+function handleGetKelas(ss) {
+  var sheet = ss.getSheetByName(TAB_NAMES.KELAS);
+  if (!sheet) return { success: true, data: [] };
+  var rows = getRowsWithHeaders(sheet);
+  return { success: true, data: rows };
+}
+
+function handleGetPresensiSesi(ss, params) {
+  var sheet = ss.getSheetByName(TAB_NAMES.PRESENSI_SESI);
+  if (!sheet) return { success: true, data: [] };
+  var rows = getRowsWithHeaders(sheet);
+  var tanggal = (params.tanggal || '').slice(0, 10);
+  var kelas = (params.kelas || '').trim();
+
+  var filtered = rows.filter(function(r) {
+    var ok = true;
+    if (tanggal) ok = ok && String(r.tanggal_ibadah) === tanggal;
+    if (kelas) ok = ok && String(r.kelas_kategorial) === kelas;
+    return ok;
+  });
+  return { success: true, data: filtered };
+}
+
+function handleGetGuruOptions(ss) {
+  var usersSheet = ss.getSheetByName(TAB_NAMES.USERS);
+  if (!usersSheet) return { success: true, data: [] };
+  var users = getRowsWithHeaders(usersSheet);
+  var gurus = users.filter(function(u) {
+    return String(u.role) === 'Guru' && (u.is_active === true || u.is_active === 1 || String(u.is_active).toLowerCase() === 'true');
+  }).map(function(u) {
+    return { id: String(u.id || ''), nama: String(u.nama || ''), kelas_asuhan: String(u.kelas_asuhan || '') };
+  });
+  return { success: true, data: gurus };
+}
+
+// ===== MANAGE PART B ENTITIES =====
+
+function handleManagePersembahan(ss, op, payload, actor) {
+  var sheet = ensureSheetColumns_(ss, TAB_NAMES.PERSEMBAHAN, [
+    'id', 'tanggal_ibadah', 'kelas_kategorial', 'nominal_rupiah', 'guru_pencatat', 'status_setor_bendahara', 'waktu_submit', 'kategori', 'metode', 'bukti_url', 'catatan', 'verified_by', 'verified_at'
+  ]);
+  var headers = sheet.getDataRange().getValues()[0];
+  var rows = getRowsWithHeaders(sheet);
+
+  switch (op) {
+    case 'verify': {
+      var id = (payload.id || '').trim();
+      var status = (payload.status_setor_bendahara || '').trim();
+      var catatan = payload.catatan || '';
+      if (!id) return { success: false, error: 'id wajib diisi' };
+      if (!status) return { success: false, error: 'status_setor_bendahara wajib diisi' };
+      var rowNum = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+      }
+      if (rowNum === -1) return { success: false, error: 'Persembahan tidak ditemukan' };
+      var statusIdx = headers.indexOf('status_setor_bendahara') + 1;
+      var verifiedByIdx = headers.indexOf('verified_by') + 1;
+      var verifiedAtIdx = headers.indexOf('verified_at') + 1;
+      var catatanIdx = headers.indexOf('catatan') + 1;
+      sheet.getRange(rowNum, statusIdx).setValue(status);
+      sheet.getRange(rowNum, verifiedByIdx).setValue(actor.nama);
+      sheet.getRange(rowNum, verifiedAtIdx).setValue(nowIso_());
+      if (catatanIdx > 0) sheet.getRange(rowNum, catatanIdx).setValue(catatan);
+      writeAudit_(ss, 'manage:persembahan:verify', 'persembahan:' + id, actor, 'success', 'status=' + status, null, null);
+      return { success: true, data: getRowById(sheet, headers, id) };
+    }
+    case 'updateMeta': {
+      var id = (payload.id || '').trim();
+      if (!id) return { success: false, error: 'id wajib diisi' };
+      var rowNum = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+      }
+      if (rowNum === -1) return { success: false, error: 'Persembahan tidak ditemukan' };
+      var allowed = ['kategori', 'metode', 'bukti_url', 'catatan'];
+      var updated = false;
+      allowed.forEach(function(field) {
+        if (payload[field] !== undefined) {
+          var colIdx = headers.indexOf(field) + 1;
+          if (colIdx > 0) {
+            sheet.getRange(rowNum, colIdx).setValue(payload[field]);
+            updated = true;
+          }
+        }
+      });
+      if (!updated) return { success: false, error: 'Tidak ada field valid untuk diupdate' };
+      writeAudit_(ss, 'manage:persembahan:updateMeta', 'persembahan:' + id, actor, 'success', JSON.stringify(payload), null, null);
+      return { success: true, data: getRowById(sheet, headers, id) };
+    }
+    default:
+      return { success: false, error: 'Operasi tidak dikenal: ' + op };
+  }
+}
+
+function handleManageTamu(ss, op, payload, actor) {
+  var sheet = ensureSheetColumns_(ss, TAB_NAMES.TAMU, [
+    'id', 'tanggal_ibadah', 'kelas_kategorial', 'nama_tamu', 'no_hp', 'alamat', 'diantar_oleh', 'guru_pencatat', 'status_followup', 'catatan_pastoral', 'petugas_followup', 'tanggal_kunjungan'
+  ]);
+  var headers = sheet.getDataRange().getValues()[0];
+  var rows = getRowsWithHeaders(sheet);
+
+  switch (op) {
+    case 'followup': {
+      var id = (payload.id || '').trim();
+      var status = (payload.status_followup || '').trim();
+      var petugas = payload.petugas_followup || '';
+      var tanggal = payload.tanggal_kunjungan || '';
+      var catatan = payload.catatan_pastoral || '';
+      if (!id) return { success: false, error: 'id wajib diisi' };
+      if (!status) return { success: false, error: 'status_followup wajib diisi' };
+      var rowNum = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+      }
+      if (rowNum === -1) return { success: false, error: 'Tamu tidak ditemukan' };
+      var statusIdx = headers.indexOf('status_followup') + 1;
+      var petugasIdx = headers.indexOf('petugas_followup') + 1;
+      var tanggalIdx = headers.indexOf('tanggal_kunjungan') + 1;
+      var catatanIdx = headers.indexOf('catatan_pastoral') + 1;
+      sheet.getRange(rowNum, statusIdx).setValue(status);
+      if (petugasIdx > 0) sheet.getRange(rowNum, petugasIdx).setValue(petugas);
+      if (tanggalIdx > 0) sheet.getRange(rowNum, tanggalIdx).setValue(tanggal);
+      if (catatanIdx > 0) sheet.getRange(rowNum, catatanIdx).setValue(catatan);
+      writeAudit_(ss, 'manage:tamu:followup', 'tamu:' + id, actor, 'success', 'status=' + status, null, null);
+      return { success: true, data: getRowById(sheet, headers, id) };
+    }
+    default:
+      return { success: false, error: 'Operasi tidak dikenal: ' + op };
+  }
+}
+
+function handleManageDoa(ss, op, payload, actor) {
+  var sheet = ensureSheetColumns_(ss, TAB_NAMES.DOA, [
+    'id', 'tanggal_submit', 'nama_pemohon', 'no_hp', 'kategori_doa', 'isi_doa', 'status_terjawab', 'catatan_pastoral', 'anonymous', 'assigned_to_id', 'assigned_to_nama'
+  ]);
+  var headers = sheet.getDataRange().getValues()[0];
+  var rows = getRowsWithHeaders(sheet);
+
+  switch (op) {
+    case 'assign': {
+      var id = (payload.id || '').trim();
+      var assignedToId = (payload.assigned_to_id || '').trim();
+      var assignedToNama = (payload.assigned_to_nama || '').trim();
+      var status = payload.status_terjawab || '';
+      var catatan = payload.catatan_pastoral || '';
+      if (!id) return { success: false, error: 'id wajib diisi' };
+      if (!assignedToId || !assignedToNama) return { success: false, error: 'assigned_to_id dan assigned_to_nama wajib diisi' };
+      var rowNum = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+      }
+      if (rowNum === -1) return { success: false, error: 'Pokok Doa tidak ditemukan' };
+      var assignedIdIdx = headers.indexOf('assigned_to_id') + 1;
+      var assignedNamaIdx = headers.indexOf('assigned_to_nama') + 1;
+      var statusIdx = headers.indexOf('status_terjawab') + 1;
+      var catatanIdx = headers.indexOf('catatan_pastoral') + 1;
+      sheet.getRange(rowNum, assignedIdIdx).setValue(assignedToId);
+      sheet.getRange(rowNum, assignedNamaIdx).setValue(assignedToNama);
+      if (status && statusIdx > 0) sheet.getRange(rowNum, statusIdx).setValue(status);
+      if (catatanIdx > 0) sheet.getRange(rowNum, catatanIdx).setValue(catatan);
+      writeAudit_(ss, 'manage:doa:assign', 'doa:' + id, actor, 'success', 'assigned_to=' + assignedToNama, null, null);
+      return { success: true, data: getRowById(sheet, headers, id) };
+    }
+    default:
+      return { success: false, error: 'Operasi tidak dikenal: ' + op };
+  }
+}
+
+function handleManageNotifikasi(ss, op, payload, actor) {
+  var sheet = ensureAuxSheet_(ss, TAB_NAMES.NOTIFIKASI, [
+    'id', 'tipe', 'target_role', 'target_kelas', 'target_cabang', 'judul', 'pesan', 'jadwal_kirim', 'status', 'retry_count', 'gateway_response', 'dibuat_oleh_id', 'dibuat_oleh_nama', 'dibuat_pada', 'diupdate_pada'
+  ]);
+  var headers = sheet.getDataRange().getValues()[0];
+  var rows = getRowsWithHeaders(sheet);
+
+  switch (op) {
+    case 'create': {
+      var id = 'NTF-' + Utilities.getUuid().substring(0, 8);
+      var now = nowIso_();
+      var row = {};
+      row.id = id;
+      row.tipe = payload.tipe || 'Umum';
+      row.target_role = payload.target_role || '';
+      row.target_kelas = payload.target_kelas || '';
+      row.target_cabang = payload.target_cabang || '';
+      row.judul = payload.judul || '';
+      row.pesan = payload.pesan || '';
+      row.jadwal_kirim = payload.jadwal_kirim || now;
+      row.status = 'Antri';
+      row.retry_count = 0;
+      row.gateway_response = '';
+      row.dibuat_oleh_id = actor.id;
+      row.dibuat_oleh_nama = actor.nama;
+      row.dibuat_pada = now;
+      row.diupdate_pada = now;
+      sheet.appendRow(headers.map(function(h) { return row[h] || ''; }));
+      writeAudit_(ss, 'manage:notifikasi:create', 'notifikasi:' + id, actor, 'success', 'judul=' + payload.judul, null, null);
+      return { success: true, data: row };
+    }
+    case 'updateStatus': {
+      var id = (payload.id || '').trim();
+      var status = (payload.status || '').trim();
+      var catatan = payload.catatan || '';
+      if (!id) return { success: false, error: 'id wajib diisi' };
+      if (!status) return { success: false, error: 'status wajib diisi' };
+      var rowNum = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+      }
+      if (rowNum === -1) return { success: false, error: 'Notifikasi tidak ditemukan' };
+      var statusIdx = headers.indexOf('status') + 1;
+      var gatewayIdx = headers.indexOf('gateway_response') + 1;
+      var updatedIdx = headers.indexOf('diupdate_pada') + 1;
+      sheet.getRange(rowNum, statusIdx).setValue(status);
+      sheet.getRange(rowNum, updatedIdx).setValue(nowIso_());
+      if (catatan && gatewayIdx > 0) sheet.getRange(rowNum, gatewayIdx).setValue(catatan);
+      writeAudit_(ss, 'manage:notifikasi:updateStatus', 'notifikasi:' + id, actor, 'success', 'status=' + status, null, null);
+      return { success: true, data: getRowById(sheet, headers, id) };
+    }
+    case 'send': {
+      var id = (payload.id || '').trim();
+      if (!id) return { success: false, error: 'id wajib diisi' };
+      var rowNum = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+      }
+      if (rowNum === -1) return { success: false, error: 'Notifikasi tidak ditemukan' };
+      var row = getRowById(sheet, headers, id);
+      var props = PropertiesService.getScriptProperties();
+      var gatewayUrl = props.getProperty('WA_GATEWAY_URL');
+      if (!gatewayUrl) {
+        var statusIdx = headers.indexOf('status') + 1;
+        var gatewayIdx = headers.indexOf('gateway_response') + 1;
+        var retryIdx = headers.indexOf('retry_count') + 1;
+        var updatedIdx = headers.indexOf('diupdate_pada') + 1;
+        sheet.getRange(rowNum, statusIdx).setValue('Gagal');
+        sheet.getRange(rowNum, gatewayIdx).setValue('WA_GATEWAY_URL belum dikonfigurasi di Script Properties');
+        sheet.getRange(rowNum, retryIdx).setValue((parseInt(row.retry_count || '0') + 1));
+        sheet.getRange(rowNum, updatedIdx).setValue(nowIso_());
+        writeAudit_(ss, 'manage:notifikasi:send', 'notifikasi:' + id, actor, 'error', 'WA_NOT_CONFIGURED', null, null);
+        return { success: false, code: 'WA_NOT_CONFIGURED', error: 'WA_GATEWAY_URL belum dikonfigurasi di Script Properties' };
+      }
+      var apiKey = props.getProperty('WA_API_KEY');
+      var options = {
+        method: 'post',
+        contentType: 'application/json',
+        payload: JSON.stringify({
+          judul: row.judul,
+          pesan: row.pesan,
+          target_role: row.target_role,
+          target_kelas: row.target_kelas,
+          target_cabang: row.target_cabang
+        })
+      };
+      if (apiKey) options.headers = { 'Authorization': 'Bearer ' + apiKey };
+      var response = UrlFetchApp.fetch(gatewayUrl, options);
+      var statusIdx = headers.indexOf('status') + 1;
+      var gatewayIdx = headers.indexOf('gateway_response') + 1;
+      var retryIdx = headers.indexOf('retry_count') + 1;
+      var updatedIdx = headers.indexOf('diupdate_pada') + 1;
+      var success = response.getResponseCode() === 200;
+      sheet.getRange(rowNum, statusIdx).setValue(success ? 'Terkirim' : 'Gagal');
+      sheet.getRange(rowNum, gatewayIdx).setValue(response.getContentText());
+      sheet.getRange(rowNum, retryIdx).setValue((parseInt(row.retry_count || '0') + 1));
+      sheet.getRange(rowNum, updatedIdx).setValue(nowIso_());
+      writeAudit_(ss, 'manage:notifikasi:send', 'notifikasi:' + id, actor, success ? 'success' : 'error', 'HTTP ' + response.getResponseCode(), null, null);
+      return { success: success, data: getRowById(sheet, headers, id), code: success ? undefined : 'WA_SEND_FAILED', error: success ? undefined : 'Gateway response: ' + response.getContentText() };
+    }
+    case 'retry': {
+      var id = (payload.id || '').trim();
+      if (!id) return { success: false, error: 'id wajib diisi' };
+      var rowNum = -1;
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].id) === id) { rowNum = i + 2; break; }
+      }
+      if (rowNum === -1) return { success: false, error: 'Notifikasi tidak ditemukan' };
+      var statusIdx = headers.indexOf('status') + 1;
+      var retryIdx = headers.indexOf('retry_count') + 1;
+      var updatedIdx = headers.indexOf('diupdate_pada') + 1;
+      sheet.getRange(rowNum, statusIdx).setValue('Antri');
+      sheet.getRange(rowNum, retryIdx).setValue((parseInt(rows[rowNum - 2].retry_count || '0') + 1));
+      sheet.getRange(rowNum, updatedIdx).setValue(nowIso_());
+      writeAudit_(ss, 'manage:notifikasi:retry', 'notifikasi:' + id, actor, 'success', 'retry requested', null, null);
+      return { success: true, data: getRowById(sheet, headers, id) };
+    }
+    default:
+      return { success: false, error: 'Operasi tidak dikenal: ' + op };
+  }
+}
+
+function handleManageBackup(ss, op, payload, actor) {
+  if (op !== 'create') return { success: false, error: 'Operasi tidak dikenal: ' + op };
+  var timestamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '_').split('.')[0];
+  var fileName = 'Backup Baitani ' + timestamp;
+  var file = DriveApp.getFileById(ss.getId()).makeCopy(fileName);
+  var fileUrl = file.getUrl();
+  var logSheet = ensureAuxSheet_(ss, TAB_NAMES.BACKUPLOG, [
+    'id', 'created_at', 'created_by_id', 'created_by_nama', 'file_name', 'file_url', 'status'
+  ]);
+  var headers = logSheet.getDataRange().getValues()[0];
+  var id = 'BKP-' + Utilities.getUuid().substring(0, 8);
+  var now = nowIso_();
+  var row = {};
+  row.id = id;
+  row.created_at = now;
+  row.created_by_id = actor.id;
+  row.created_by_nama = actor.nama;
+  row.file_name = fileName;
+  row.file_url = fileUrl;
+  row.status = 'Sukses';
+  logSheet.appendRow(headers.map(function(h) { return row[h] || ''; }));
+  writeAudit_(ss, 'manage:backup:create', 'backup:' + id, actor, 'success', 'file=' + fileName, null, null);
+  return { success: true, data: row };
+}
+
+function getRowById(sheet, headers, id) {
+  var rows = getRowsWithHeaders(sheet);
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i].id) === String(id)) return rows[i];
+  }
+  return null;
 }

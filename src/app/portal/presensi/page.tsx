@@ -2,8 +2,10 @@
 
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { usePortalData } from '@/lib/portal/usePortalData';
- 
- type AttendanceStatus = 'Hadir' | 'Sakit' | 'Izin' | 'Alpa';
+import { useWriteClaim } from '@/lib/portal/useWriteClaim';
+import { WriteClaimModal } from '@/components/portal/WriteClaimModal';
+
+type AttendanceStatus = 'Hadir' | 'Sakit' | 'Izin' | 'Alpa';
 
 // Actual backend payload: Array<{ id, tanggal_ibadah, kelas_kategorial, jemaat_id, nama_jemaat, status_kehadiran, guru_pencatat, waktu_submit }>
 interface PresensiRow {
@@ -15,6 +17,22 @@ interface PresensiRow {
   status_kehadiran: AttendanceStatus;
   guru_pencatat: string;
   waktu_submit: string;
+}
+
+// Session status from /api/portal/manage?entity=presensi-sesi
+interface PresensiSesi {
+  id: string;
+  tanggal_ibadah: string;
+  kelas_kategorial: string;
+  status: 'Buka' | 'Final';
+  dibuka_oleh_id?: string;
+  dibuka_oleh_nama?: string;
+  dibuka_pada?: string;
+  difinalisasi_oleh_id?: string;
+  difinalisasi_oleh_nama?: string;
+  difinalisasi_pada?: string;
+  alasan?: string;
+  updated_at?: string;
 }
 
 // Tamu from /api/portal/data/tamu (separate fetch)
@@ -43,6 +61,17 @@ interface ClassSummary {
   offering: string; // not in presensi, keep for UI compat
 }
 
+// Rekap per class for a period
+interface ClassRekap {
+  kelas: string;
+  hadir: number;
+  sakit: number;
+  izin: number;
+  alpa: number;
+  total: number;
+  pctHadir: string;
+}
+
 // Derived pupil attendance for UI
 interface PupilAttendance {
   id: string;
@@ -57,20 +86,6 @@ interface PupilAttendance {
   note: string;
 }
 
-// Tamu from /api/portal/data/tamu (separate fetch)
-interface TamuItem {
-  id: string;
-  tanggal_ibadah: string;
-  kelas_kategorial: string;
-  nama_tamu: string;
-  no_hp: string;
-  alamat: string;
-  diantar_oleh: string;
-  guru_pencatat: string;
-  status_followup: string;
-  catatan_pastoral: string;
-}
-
 export default function PortalPresensiPage() {
   const [selectedClassId, setSelectedClassId] = useState<'KAT-02' | string>('KAT-02');
   const [filterGroup, setFilterGroup] = useState<'all' | 'sm' | 'youth' | 'adult' | 'senior'>('all');
@@ -81,11 +96,24 @@ export default function PortalPresensiPage() {
   // Ref to store the initial class from payload, set once when data loads
   const initialClassRef = useRef<'KAT-02' | string | null>(null);
 
+  // Session status state
+  const [sessionStatus, setSessionStatus] = useState<PresensiSesi | null>(null);
+  const [isSessionLoading, setIsSessionLoading] = useState(false);
+  // Rekap state
+  const [rekapPeriod, setRekapPeriod] = useState<'bulan' | 'semester'>('bulan');
+  const [rekapStartDate, setRekapStartDate] = useState('');
+  const [rekapEndDate, setRekapEndDate] = useState('');
+  const [classRekap, setClassRekap] = useState<ClassRekap[]>([]);
+  const [isRekapLoading, setIsRekapLoading] = useState(false);
+  // Modal states
+  const [showFinalizeModal, setShowFinalizeModal] = useState(false);
+  const [showUnlockModal, setShowUnlockModal] = useState(false);
+  const [unlockReason, setUnlockReason] = useState('');
+
   // Fetch raw presensi rows from backend
   const { data: presensiRows, isLoading, error, reload } = usePortalData<PresensiRow[]>('/api/portal/data/presensi');
   // Fetch tamu separately
   const { data: tamuRows } = usePortalData<TamuItem[]>('/api/portal/data/tamu');
-
   // Initialize selectedClassId from first class present in payload (run once after data loads)
   useEffect(() => {
     if (initialClassRef.current) return; // already initialized
@@ -97,7 +125,8 @@ export default function PortalPresensiPage() {
       setTimeout(() => setSelectedClassId(firstClass), 0);
     }
   }, [presensiRows]);
-  // Fetch tamu separately
+
+  // Compute class cards from presensi rows
   const classCards = useMemo((): ClassSummary[] => {
     if (!presensiRows || presensiRows.length === 0) return [];
     
@@ -177,6 +206,59 @@ export default function PortalPresensiPage() {
     }));
   }, [presensiRows, selectedClassId, editedStatus]);
 
+  // Compute stats from presensi rows
+  const stats = useMemo(() => {
+    if (!presensiRows || presensiRows.length === 0) {
+      return { totalTerdaftar: 0, hadir: 0, sakit: 0, izin: 0, alpa: 0, totalKolekte: 0, latestDate: '' };
+    }
+    const latestDate = [...new Set(presensiRows.map(r => r.tanggal_ibadah))].sort().reverse()[0] ?? '';
+    const todayRows = presensiRows.filter(r => r.tanggal_ibadah === latestDate);
+    const totalTerdaftar = new Set(presensiRows.map(r => r.jemaat_id)).size;
+    const latestByJemaat = new Map<string, PresensiRow>();
+    for (const r of todayRows) {
+      const prev = latestByJemaat.get(r.jemaat_id);
+      if (!prev || r.waktu_submit > prev.waktu_submit) latestByJemaat.set(r.jemaat_id, r);
+    }
+    const counted = [...latestByJemaat.values()];
+    const hadir = counted.filter(r => r.status_kehadiran === 'Hadir').length;
+    const sakit = counted.filter(r => r.status_kehadiran === 'Sakit').length;
+    const izin = counted.filter(r => r.status_kehadiran === 'Izin').length;
+    const alpa = counted.filter(r => r.status_kehadiran === 'Alpa').length;
+    return { totalTerdaftar, hadir, sakit, izin, alpa, totalKolekte: 0, latestDate };
+  }, [presensiRows]);
+
+  // Build scopeLabel for claim
+  const scopeLabel = selectedClassId && stats.latestDate
+    ? `Presensi ${selectedClassId} · ${stats.latestDate}`
+    : selectedClassId || '';
+
+  // Claim integration - now stats is available
+  const { claim, isMine, conflict, loading: claimLoading, claimNow, takeover, release, applyConflict } = useWriteClaim({
+    scope: selectedClassId && stats.latestDate ? `presensi:${stats.latestDate}:${selectedClassId}` : '',
+    scopeLabel,
+    enabled: !!selectedClassId && !!stats.latestDate,
+  });
+  const [showClaimModal, setShowClaimModal] = useState(false);
+  const [claimTakenOver, setClaimTakenOver] = useState(false);
+  const [takenOverBy, setTakenOverBy] = useState<string | null>(null);
+
+  // Map tamu rows to UI format
+  const tamu = useMemo(() => {
+    if (!tamuRows) return [];
+    const latest = [...new Set(tamuRows.map(t => t.tanggal_ibadah))].sort().reverse()[0];
+    return tamuRows.filter(t => t.tanggal_ibadah === latest).map(t => ({
+      id: t.id,
+      nama: t.nama_tamu,
+      usia: '—',
+      diantar_oleh: t.diantar_oleh,
+      hubungan: t.kelas_kategorial || '—',
+      wali_nama: '—',
+      wali_hp: t.no_hp,
+      status_tindak_lanjut: t.status_followup,
+      pic_followup: t.guru_pencatat,
+    }));
+  }, [tamuRows]);
+
   const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
     setSaveToast({ message, type });
     setTimeout(() => setSaveToast(null), 3500);
@@ -188,52 +270,58 @@ export default function PortalPresensiPage() {
       return;
     }
 
-    // Get latest date and class rows
+    // Get latest date and selected class rows
     const dates = [...new Set(presensiRows.map(r => r.tanggal_ibadah))].sort().reverse();
     const latestDate = dates[0];
-    const todayRows = presensiRows.filter(r => r.tanggal_ibadah === latestDate);
+    const kelas = selectedClassId;
+    const todayRows = presensiRows.filter(r => r.tanggal_ibadah === latestDate && r.kelas_kategorial === kelas);
     
-    // Group by class
-    const classGroups = new Map<string, PresensiRow[]>();
-    for (const row of todayRows) {
-      if (!classGroups.has(row.kelas_kategorial)) classGroups.set(row.kelas_kategorial, []);
-      classGroups.get(row.kelas_kategorial)!.push(row);
+    if (todayRows.length === 0) {
+      showToast('Tidak ada data untuk kelas terpilih', 'error');
+      return;
     }
+
+    const records = todayRows.map(r => ({
+      jemaat_id: r.jemaat_id,
+      nama_jemaat: r.nama_jemaat,
+      status_kehadiran: editedStatus[r.jemaat_id] || r.status_kehadiran,
+    }));
     
-    // Send for each class
-    for (const [kelas, rows] of classGroups) {
-      const records = rows.map(r => ({
-        jemaat_id: r.jemaat_id,
-        nama_jemaat: r.nama_jemaat,
-        status_kehadiran: editedStatus[r.jemaat_id] || r.status_kehadiran,
-      }));
+    try {
+      const res = await fetch('/api/portal/write/presensi', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tanggal_ibadah: latestDate,
+          kelas_kategorial: kelas,
+          guru_pencatat: todayRows[0]?.guru_pencatat || '',
+          records,
+        }),
+      });
       
-      try {
-        const res = await fetch('/api/portal/write/presensi', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            tanggal_ibadah: latestDate,
-            kelas_kategorial: kelas,
-            guru_pencatat: rows[0]?.guru_pencatat || '',
-            records,
-          }),
-        });
-        
-        const result = await res.json();
-        if (result.success) {
-          showToast(`Presensi ${kelas} berhasil disimpan`);
+      const result = await res.json();
+      
+      if (result.success) {
+        showToast(`Presensi ${kelas} berhasil disimpan`);
+        // Do NOT release claim - hook handles release on scope change/unmount
+      } else if (res.status === 409 && result.code && result.code.startsWith('CLAIM_')) {
+        // Claim conflict - show modal with conflict info
+        if (result.claim) {
+          applyConflict(result.claim);
+          setShowClaimModal(true);
         } else {
-          showToast(`Gagal simpan ${kelas}: ${result.message || 'Unknown error'}`, 'error');
+          showToast(`Klaim bentrok: ${result.message || 'Unknown error'}`, 'error');
         }
-      } catch {
-        showToast(`Kesalahan jaringan saat simpan ${kelas}`, 'error');
+      } else {
+        showToast(`Gagal simpan ${kelas}: ${result.message || 'Unknown error'}`, 'error');
       }
+    } catch {
+      showToast(`Kesalahan jaringan saat simpan ${kelas}`, 'error');
     }
     
     reload();
-  }, [presensiRows, editedStatus, reload, showToast]);
+  }, [presensiRows, editedStatus, reload, showToast, selectedClassId, applyConflict]);
 
   const handleSetAllPresent = useCallback(() => {
     // Apply Hadir to the selected class roster as pending edits (saved on Simpan).
@@ -285,44 +373,114 @@ export default function PortalPresensiPage() {
     if (filterStatus === 'all') return roster;
     return roster.filter((p) => p.status.toLowerCase() === filterStatus);
   }, [roster, filterStatus]);
+  // Fetch session status when selectedClassId or latestDate changes
+  useEffect(() => {
+    if (!selectedClassId || !stats.latestDate) return;
+    const fetchSessionStatus = async () => {
+      setIsSessionLoading(true);
+      try {
+        const res = await fetch(`/api/portal/manage?entity=presensi-sesi&tanggal=${stats.latestDate}&kelas=${selectedClassId}`, {
+          credentials: 'same-origin',
+        });
+        const result = await res.json();
+        if (result.success && result.data) {
+          setSessionStatus(result.data);
+        }
+      } catch {
+        // Silently fail, UI will show no badge
+      } finally {
+        setIsSessionLoading(false);
+      }
+    };
+    fetchSessionStatus();
+  }, [selectedClassId, stats.latestDate]);
 
-  // Compute stats from presensi rows
-  const stats = useMemo(() => {
-    if (!presensiRows || presensiRows.length === 0) {
-      return { totalTerdaftar: 0, hadir: 0, sakit: 0, izin: 0, alpa: 0, totalKolekte: 0, latestDate: '' };
+  // Handle finalize/unlock session
+  const handleSetSessionStatus = useCallback(async (status: 'Buka' | 'Final', reason?: string) => {
+    if (!selectedClassId || !stats.latestDate) return;
+    try {
+      const res = await fetch('/api/portal/manage', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entity: 'presensi-sesi',
+          op: 'presensi-sesi:setStatus',
+          payload: { tanggal_ibadah: stats.latestDate, kelas_kategorial: selectedClassId, status, alasan: reason },
+        }),
+      });
+      const result = await res.json();
+      if (result.success) {
+        showToast(`Sesi ${status.toLowerCase()} berhasil`);
+        setShowFinalizeModal(false);
+        setShowUnlockModal(false);
+        setUnlockReason('');
+        // Refetch session status
+        const fetchRes = await fetch(`/api/portal/manage?entity=presensi-sesi&tanggal=${stats.latestDate}&kelas=${selectedClassId}`, { credentials: 'same-origin' });
+        const fetchResult = await fetchRes.json();
+        if (fetchResult.success && fetchResult.data) {
+          setSessionStatus(fetchResult.data);
+        }
+      } else if (result.code === 'PRESENSI_LOCKED') {
+        showToast(result.error || 'Presensi sudah difinalisasi', 'error');
+        // Refetch to get latest status
+        const fetchRes = await fetch(`/api/portal/manage?entity=presensi-sesi&tanggal=${stats.latestDate}&kelas=${selectedClassId}`, { credentials: 'same-origin' });
+        const fetchResult = await fetchRes.json();
+        if (fetchResult.success && fetchResult.data) {
+          setSessionStatus(fetchResult.data);
+        }
+      } else {
+        showToast(`Gagal: ${result.error || 'Unknown error'}`, 'error');
+      }
+    } catch {
+      showToast('Kesalahan jaringan', 'error');
     }
-    const latestDate = [...new Set(presensiRows.map(r => r.tanggal_ibadah))].sort().reverse()[0] ?? '';
-    const todayRows = presensiRows.filter(r => r.tanggal_ibadah === latestDate);
-    const totalTerdaftar = new Set(presensiRows.map(r => r.jemaat_id)).size;
-    const latestByJemaat = new Map<string, PresensiRow>();
-    for (const r of todayRows) {
-      const prev = latestByJemaat.get(r.jemaat_id);
-      if (!prev || r.waktu_submit > prev.waktu_submit) latestByJemaat.set(r.jemaat_id, r);
-    }
-    const counted = [...latestByJemaat.values()];
-    const hadir = counted.filter(r => r.status_kehadiran === 'Hadir').length;
-    const sakit = counted.filter(r => r.status_kehadiran === 'Sakit').length;
-    const izin = counted.filter(r => r.status_kehadiran === 'Izin').length;
-    const alpa = counted.filter(r => r.status_kehadiran === 'Alpa').length;
-    return { totalTerdaftar, hadir, sakit, izin, alpa, totalKolekte: 0, latestDate };
-  }, [presensiRows]);
+  }, [selectedClassId, stats.latestDate, showToast]);
 
-  // Map tamu rows to UI format
-  const tamu = useMemo(() => {
-    if (!tamuRows) return [];
-    const latest = [...new Set(tamuRows.map(t => t.tanggal_ibadah))].sort().reverse()[0];
-    return tamuRows.filter(t => t.tanggal_ibadah === latest).map(t => ({
-      id: t.id,
-      nama: t.nama_tamu,
-      usia: '—',
-      diantar_oleh: t.diantar_oleh,
-      hubungan: t.kelas_kategorial || '—',
-      wali_nama: '—',
-      wali_hp: t.no_hp,
-      status_tindak_lanjut: t.status_followup,
-      pic_followup: t.guru_pencatat,
-    }));
-  }, [tamuRows]);
+  // Fetch rekap data
+  const handleFetchRekap = useCallback(async () => {
+    if (!rekapStartDate || !rekapEndDate) {
+      showToast('Pilih periode terlebih dahulu', 'error');
+      return;
+    }
+    setIsRekapLoading(true);
+    try {
+      const res = await fetch(`/api/portal/manage?entity=presensi-sesi&op=rekap&tanggal_mulai=${rekapStartDate}&tanggal_selesai=${rekapEndDate}`, {
+        credentials: 'same-origin',
+      });
+      const result = await res.json();
+      if (result.success && result.data) {
+        setClassRekap(result.data);
+      } else {
+        showToast(`Gagal memuat rekap: ${result.error || 'Unknown error'}`, 'error');
+      }
+    } catch {
+      showToast('Kesalahan jaringan saat memuat rekap', 'error');
+    } finally {
+      setIsRekapLoading(false);
+    }
+  }, [rekapStartDate, rekapEndDate, showToast]);
+
+  // Export rekap to CSV
+  const handleExportRekap = useCallback(() => {
+    if (!classRekap.length) return;
+    const headers = ['Kelas', 'Hadir', 'Sakit', 'Izin', 'Alpa', 'Total', '% Hadir'];
+    const rows = classRekap.map(r => [r.kelas, r.hadir, r.sakit, r.izin, r.alpa, r.total, r.pctHadir]);
+    const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `rekap-presensi-${rekapStartDate}-${rekapEndDate}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }, [classRekap, rekapStartDate, rekapEndDate]);
+
+  // Show modal when conflict appears
+  useEffect(() => {
+    if (conflict && !showClaimModal) {
+      setShowClaimModal(true);
+    }
+  }, [conflict, showClaimModal]);
 
   // Loading skeleton
   if (isLoading) {
@@ -437,27 +595,98 @@ export default function PortalPresensiPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {/* Claim indicator */}
+            {(claimLoading || claim || conflict) && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#fff8e8] text-[#785600] border border-[#f5e6b8] text-xs font-semibold animate-pulse">
+                <span className="material-symbols-outlined text-[14px]">{isMine ? 'edit' : conflict ? 'lock' : 'hourglass_empty'}</span>
+                <span>
+                  {claimLoading
+                    ? 'Memeriksa klaim...'
+                    : isMine
+                    ? 'Sedang Anda tulis'
+                    : conflict
+                    ? `Dikunci oleh ${conflict.owner_nama}`
+                    : 'Klaim aktif'}
+                </span>
+              </span>
+            )}
+            {/* Session status badge */}
+            {sessionStatus && !isSessionLoading && (
+              <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold ${
+                sessionStatus.status === 'Final'
+                  ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                  : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+              }`}>
+                <span className="material-symbols-outlined text-[14px]">{sessionStatus.status === 'Final' ? 'lock' : 'lock_open'}</span>
+                <span>{sessionStatus.status}</span>
+                {sessionStatus.alasan && <span className="ml-1 text-[10px] opacity-75">({sessionStatus.alasan})</span>}
+              </span>
+            )}
+            {isSessionLoading && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#f5f0ea] text-[#665d52] border border-[#eae1d9] text-xs font-semibold animate-pulse">
+                <span className="material-symbols-outlined text-[14px]">hourglass_empty</span>
+                <span>Memuat status sesi...</span>
+              </span>
+            )}
             <button
               onClick={handleSetAllPresent}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#785600] text-white hover:bg-[#5a4000] transition-all shadow-sm font-label-md text-xs font-bold cursor-pointer"
+              disabled={sessionStatus?.status === 'Final'}
+              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition-all shadow-sm font-label-md text-xs font-bold cursor-pointer ${
+                sessionStatus?.status === 'Final'
+                  ? 'bg-[#d2c5b2] text-[#807666] cursor-not-allowed'
+                  : 'bg-[#785600] text-white hover:bg-[#5a4000]'
+              }`}
             >
               <span className="material-symbols-outlined text-[18px]">check_circle_outline</span>
               <span>Set Semua Hadir</span>
             </button>
             <button
               onClick={handleResetAttendance}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2] transition-all font-label-md text-xs font-semibold cursor-pointer"
+              disabled={sessionStatus?.status === 'Final'}
+              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition-all font-label-md text-xs font-semibold cursor-pointer ${
+                sessionStatus?.status === 'Final'
+                  ? 'bg-[#f5f0ea] text-[#807666] border border-[#eae1d9] cursor-not-allowed'
+                  : 'bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2]'
+              }`}
             >
               <span className="material-symbols-outlined text-[18px] text-[#785600]">refresh</span>
               <span>Reset</span>
             </button>
             <button
               onClick={handleSaveAttendance}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#ebded0] text-[#211b12] hover:bg-[#eae1d9] transition-all font-label-md text-xs font-semibold cursor-pointer"
+              disabled={sessionStatus?.status === 'Final'}
+              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl transition-all font-label-md text-xs font-semibold cursor-pointer ${
+                sessionStatus?.status === 'Final'
+                  ? 'bg-[#f5f0ea] text-[#807666] border border-[#eae1d9] cursor-not-allowed'
+                  : 'bg-[#ebded0] text-[#211b12] hover:bg-[#eae1d9]'
+              }`}
             >
               <span className="material-symbols-outlined text-[18px]">save</span>
               <span>Simpan Perubahan</span>
             </button>
+            {/* Finalize/Unlock buttons for Gembala/Sekretariat */}
+            {(sessionStatus?.status === 'Buka' || sessionStatus?.status === 'Final') && (
+              <>
+                {sessionStatus?.status === 'Buka' && (
+                  <button
+                    onClick={() => setShowFinalizeModal(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition-all font-label-md text-xs font-semibold cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">lock</span>
+                    <span>Finalisasi</span>
+                  </button>
+                )}
+                {sessionStatus?.status === 'Final' && (
+                  <button
+                    onClick={() => setShowUnlockModal(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-all font-label-md text-xs font-semibold cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">lock_open</span>
+                    <span>Buka Kunci</span>
+                  </button>
+                )}
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -536,6 +765,102 @@ export default function PortalPresensiPage() {
             </div>
           </div>
         </div>
+      </section>
+      {/* Rekap Panel */}
+      <section className="bg-white rounded-2xl shadow-sm border border-[#eae1d9] overflow-hidden">
+        <div className="p-4 md:p-6 border-b border-[#eae1d9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-[20px] text-[#785600]">table_chart</span>
+            <h2 className="font-headline-md text-lg text-[#1f1b16] font-bold">Rekap Kehadiran</h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2">
+              <span className="text-xs text-[#665d52]">Periode:</span>
+              <select
+                value={rekapPeriod}
+                onChange={(e) => setRekapPeriod(e.target.value as 'bulan' | 'semester')}
+                className="px-3 py-1.5 text-xs rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+              >
+                <option value="bulan">Bulan</option>
+                <option value="semester">Semester</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2">
+              <span className="text-xs text-[#665d52]">Dari:</span>
+              <input
+                type="date"
+                value={rekapStartDate}
+                onChange={(e) => setRekapStartDate(e.target.value)}
+                className="px-3 py-1.5 text-xs rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+              />
+            </label>
+            <label className="flex items-center gap-2">
+              <span className="text-xs text-[#665d52]">Sampai:</span>
+              <input
+                type="date"
+                value={rekapEndDate}
+                onChange={(e) => setRekapEndDate(e.target.value)}
+                className="px-3 py-1.5 text-xs rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+              />
+            </label>
+            <button
+              onClick={handleFetchRekap}
+              disabled={isRekapLoading}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#785600] text-white hover:bg-[#5a4000] transition-all font-label-sm text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span className="material-symbols-outlined text-[16px]">refresh</span>
+              <span>Tampilkan</span>
+            </button>
+            {classRekap.length > 0 && (
+              <button
+                onClick={handleExportRekap}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-all font-label-sm text-xs font-semibold cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]">download</span>
+                <span>Export CSV</span>
+              </button>
+            )}
+          </div>
+        </div>
+        {classRekap.length > 0 && (
+          <div className="overflow-x-auto p-4 md:p-6" tabIndex={0} role="region" aria-label="Rekap kehadiran per kelas">
+            <table className="w-full">
+              <thead>
+                <tr className="bg-[#fbf2ea] text-left text-xs font-semibold text-[#665d52] uppercase tracking-wider">
+                  <th className="p-3">Kelas</th>
+                  <th className="p-3 text-right">Hadir</th>
+                  <th className="p-3 text-right">Sakit</th>
+                  <th className="p-3 text-right">Izin</th>
+                  <th className="p-3 text-right">Alpa</th>
+                  <th className="p-3 text-right">Total</th>
+                  <th className="p-3 text-right">% Hadir</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#eae1d9]">
+                {classRekap.map((r, i) => (
+                  <tr key={r.kelas} className="hover:bg-[#fbfaf8] transition-colors">
+                    <td className="p-3 font-body-md text-sm font-medium text-[#1f1b16]">{r.kelas}</td>
+                    <td className="p-3 text-right text-sm text-emerald-700 font-medium">{r.hadir}</td>
+                    <td className="p-3 text-right text-sm text-amber-700">{r.sakit}</td>
+                    <td className="p-3 text-right text-sm text-[#785600]">{r.izin}</td>
+                    <td className="p-3 text-right text-sm text-rose-700">{r.alpa}</td>
+                    <td className="p-3 text-right text-sm font-semibold text-[#1f1b16]">{r.total}</td>
+                    <td className="p-3 text-right text-sm font-semibold text-[#785600]">{r.pctHadir}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {classRekap.length === 0 && rekapStartDate && rekapEndDate && !isRekapLoading && (
+          <p className="p-8 text-center text-[#665d52]">Tidak ada data rekap untuk periode ini</p>
+        )}
+        {isRekapLoading && (
+          <div className="p-8 text-center">
+            <span className="material-symbols-outlined text-[24px] text-[#785600] animate-spin">refresh</span>
+            <p className="mt-2 text-xs text-[#665d52]">Memuat rekap...</p>
+          </div>
+        )}
       </section>
 
       {/* Class Selector & Filters */}
@@ -733,6 +1058,112 @@ export default function PortalPresensiPage() {
           </span>
           <span className="font-semibold">{saveToast.message}</span>
         </div>
+      )}
+      {/* Finalize Modal */}
+      {showFinalizeModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 animate-in fade-in duration-200" onClick={() => setShowFinalizeModal(false)}>
+          <div className="bg-white rounded-2xl p-6 md:p-8 w-full max-w-md mx-4 animate-in slide-in-from-bottom-4 duration-200" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="material-symbols-outlined text-[28px] text-rose-600">lock</span>
+              <h3 className="font-headline-md text-lg font-bold text-[#1f1b16]">Finalisasi Sesi Presensi</h3>
+            </div>
+            <p className="text-sm text-[#665d52] mb-6">
+              Anda akan mengunci sesi presensi untuk <strong>{selectedClassId}</strong> pada tanggal <strong>{stats.latestDate}</strong>.
+              Setelah difinalisasi, tidak ada perubahan presensi yang bisa dilakukan sampai sesi dibuka kembali.
+            </p>
+            <p className="text-xs text-[#807666] mb-6">Tindakan ini memerlukan konfirmasi. Lanjutkan?</p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setShowFinalizeModal(false)}
+                className="px-4 py-2 rounded-xl bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2] font-label-sm text-xs font-semibold transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                onClick={() => handleSetSessionStatus('Final')}
+                className="px-4 py-2 rounded-xl bg-rose-600 text-white hover:bg-rose-700 font-label-sm text-xs font-semibold transition-colors"
+              >
+                Ya, Finalisasi
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Unlock Modal */}
+      {showUnlockModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 animate-in fade-in duration-200" onClick={() => setShowUnlockModal(false)}>
+          <div className="bg-white rounded-2xl p-6 md:p-8 w-full max-w-md mx-4 animate-in slide-in-from-bottom-4 duration-200" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="material-symbols-outlined text-[28px] text-emerald-600">lock_open</span>
+              <h3 className="font-headline-md text-lg font-bold text-[#1f1b16]">Buka Kunci Sesi Presensi</h3>
+            </div>
+            <p className="text-sm text-[#665d52] mb-4">
+              Anda akan membuka kembali sesi presensi untuk <strong>{selectedClassId}</strong> pada tanggal <strong>{stats.latestDate}</strong>.
+            </p>
+            <div className="mb-4">
+              <label className="block text-xs font-medium text-[#665d52] mb-1">Alasan (wajib diisi)</label>
+              <textarea
+                value={unlockReason}
+                onChange={(e) => setUnlockReason(e.target.value)}
+                rows={3}
+                className="w-full px-3 py-2 rounded-xl border border-[#d2c5b2] bg-white text-[#1f1b16] text-sm focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                placeholder="Tuliskan alasan pembukaan kunci sesi..."
+              />
+            </div>
+            <p className="text-xs text-[#807666] mb-6">Alasan wajib diisi untuk audit trail.</p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => { setShowUnlockModal(false); setUnlockReason(''); }}
+                className="px-4 py-2 rounded-xl bg-[#fbf2ea] text-[#1f1b16] hover:bg-[#f6ece4] border border-[#d2c5b2] font-label-sm text-xs font-semibold transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                onClick={() => handleSetSessionStatus('Buka', unlockReason)}
+                disabled={!unlockReason.trim()}
+                className="px-4 py-2 rounded-xl transition-colors font-label-sm text-xs font-semibold ${
+                  !unlockReason.trim()
+                    ? 'bg-[#d2c5b2] text-[#807666] cursor-not-allowed'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                }"
+              >
+                Ya, Buka Kunci
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Claim Conflict Modal */}
+      {showClaimModal && (
+        <WriteClaimModal
+          claim={conflict}
+          isTakenOver={claimTakenOver}
+          takenOverBy={takenOverBy}
+          onContact={() => {
+            if (conflict?.owner_whatsapp) {
+              const phone = conflict.owner_whatsapp.replace(/\D/g, '');
+              const waPhone = phone.startsWith('62') ? phone : phone.startsWith('0') ? '62' + phone.slice(1) : '62' + phone;
+              window.open(`https://wa.me/${waPhone}?text=Halo%20${encodeURIComponent(conflict.owner_nama)}%2C%20saya%20ingin%20menulis%20presensi%20kelas%20${encodeURIComponent(conflict.scope_label)}.%20Bisa%20diberi%20akses%3F`, '_blank');
+            }
+          }}
+          onTakeover={async () => {
+            const result = await takeover();
+            if (result.success) {
+              setClaimTakenOver(true);
+              setTakenOverBy('Anda');
+              setTimeout(() => {
+                setShowClaimModal(false);
+                setClaimTakenOver(false);
+                setTakenOverBy(null);
+              }, 2000);
+            } else if (result.code && result.code.startsWith('CLAIM_') && result.claim) {
+              applyConflict(result.claim);
+            }
+          }}
+          onClose={() => setShowClaimModal(false)}
+        />
       )}
     </div>
   );

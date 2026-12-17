@@ -2,8 +2,10 @@
 
 import React, { useState, useMemo, useCallback } from 'react';
 import { usePortalData } from '@/lib/portal/usePortalData';
- 
- interface JemaatMember {
+import { usePortalAuth } from '@/context/PortalAuthContext';
+import { canManageWrite } from '@/lib/portal/manage';
+
+interface JemaatMember {
   id: string;
   nama_lengkap: string;
   nama_panggilan: string;
@@ -17,27 +19,23 @@ import { usePortalData } from '@/lib/portal/usePortalData';
   status_keanggotaan: 'Aktif' | 'Tidak Aktif' | 'Pindah' | 'Meninggal';
   is_baptis: boolean;
   catatan_pastoral?: string;
+  cabang?: string;
 }
 
 export default function PortalSensusPage() {
+  const { user } = usePortalAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
+  const [selectedCabang, setSelectedCabang] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editMember, setEditMember] = useState<JemaatMember | null>(null);
   const [saveToast, setSaveToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const [saving, setSaving] = useState(false);
   const rowsPerPage = 12;
 
   const { data: membersList, isLoading, error, reload } = usePortalData<JemaatMember[]>('/api/portal/data/sensus');
-
-  // New member form state
-  const [newFullName, setNewFullName] = useState('');
-  const [newNickName, setNewNickName] = useState('');
-  const [newGender, setNewGender] = useState<'Laki-laki' | 'Perempuan'>('Laki-laki');
-  const [newClass, setNewClass] = useState('Dewasa (30-55 Tahun)');
-  const [newBaptis, setNewBaptis] = useState(true);
-  const [newPhone, setNewPhone] = useState('');
-  const [newWali, setNewWali] = useState('');
 
   const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
     setSaveToast({ message, type });
@@ -54,13 +52,19 @@ export default function PortalSensusPage() {
         member.no_hp.includes(searchQuery);
       const matchesCategory = selectedCategory === 'all' || member.kelas_kategorial === selectedCategory;
       const matchesStatus = selectedStatus === 'all' || member.status_keanggotaan === selectedStatus;
-      return matchesSearch && matchesCategory && matchesStatus;
+      const matchesCabang = selectedCabang === 'all' || (member.cabang || '-') === selectedCabang;
+      return matchesSearch && matchesCategory && matchesStatus && matchesCabang;
     });
-  }, [membersList, searchQuery, selectedCategory, selectedStatus]);
+  }, [membersList, searchQuery, selectedCategory, selectedStatus, selectedCabang]);
 
   const categories = useMemo(() => {
     if (!membersList) return [];
     return [...new Set(membersList.map((m) => m.kelas_kategorial))].sort();
+  }, [membersList]);
+
+  const cabangOptions = useMemo(() => {
+    if (!membersList) return [];
+    return [...new Set(membersList.map((m) => m.cabang || '-'))].sort();
   }, [membersList]);
 
   // Pagination calculation
@@ -76,14 +80,136 @@ export default function PortalSensusPage() {
     }
   };
 
-  const handleAddNewMember = (e: React.FormEvent) => {
+  const canWriteJemaat = user ? canManageWrite(user.role, 'jemaat:save') : false;
+  const canSetStatus = user ? canManageWrite(user.role, 'jemaat:setStatus') : false;
+  const canMerge = user ? canManageWrite(user.role, 'jemaat:merge') : false;
+
+  const openCreateModal = () => {
+    setEditMember(null);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (member: JemaatMember) => {
+    setEditMember(member);
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditMember(null);
+  };
+
+  const handleSaveMember = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!newFullName || !newNickName || !newPhone) {
-      showToast('Nama lengkap, nama panggilan, dan nomor HP wajib diisi.', 'error');
+    if (!user) return;
+    if (!canWriteJemaat) {
+      showToast('Anda tidak memiliki izin untuk menyimpan data jemaat.', 'error');
       return;
     }
-    // No write/sensus route exists yet - disable with honest label
-    showToast('Fitur tambah jemaat belum tersedia (belum ada write API)', 'error');
+    const formData = new FormData(e.currentTarget);
+    const payload: Record<string, unknown> = {
+      entity: 'jemaat',
+      op: editMember ? 'jemaat:save' : 'jemaat:save',
+    };
+    for (const [key, value] of formData.entries()) {
+      if (key === 'is_baptis') {
+        payload[key] = value === 'true';
+      } else if (key === 'tanggal_lahir') {
+        payload[key] = value;
+      } else {
+        payload[key] = value;
+      }
+    }
+    if (editMember) {
+      payload.id = editMember.id;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch('/api/portal/manage', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const result = await res.json();
+      if (res.ok && result.success) {
+        showToast(editMember ? 'Data jemaat berhasil diperbarui.' : 'Jemaat baru berhasil ditambahkan.');
+        closeModal();
+        await reload();
+      } else {
+        showToast(result.error || result.message || 'Gagal menyimpan data.', 'error');
+      }
+    } catch {
+      showToast('Kesalahan jaringan.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSetStatus = async (member: JemaatMember, newStatus: 'Aktif' | 'Tidak Aktif' | 'Pindah' | 'Meninggal') => {
+    if (!user || !canSetStatus) {
+      showToast('Anda tidak memiliki izin untuk mengubah status.', 'error');
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch('/api/portal/manage', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entity: 'jemaat',
+          op: 'jemaat:setStatus',
+          id: member.id,
+          status_keanggotaan: newStatus,
+        }),
+      });
+      const result = await res.json();
+      if (res.ok && result.success) {
+        showToast(`Status ${member.nama_lengkap} berhasil diubah menjadi ${newStatus}.`);
+        await reload();
+      } else {
+        showToast(result.error || result.message || 'Gagal mengubah status.', 'error');
+      }
+    } catch {
+      showToast('Kesalahan jaringan.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleMerge = async (member: JemaatMember) => {
+    if (!user || !canMerge) {
+      showToast('Anda tidak memiliki izin untuk menggabungkan duplikat.', 'error');
+      return;
+    }
+    const primaryId = prompt(`Masukkan ID primary (yang dipertahankan) untuk menggabungkan dengan ${member.id} (${member.nama_lengkap}):`);
+    if (!primaryId || primaryId.trim() === '' || primaryId.trim() === member.id) return;
+    setSaving(true);
+    try {
+      const res = await fetch('/api/portal/manage', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entity: 'jemaat',
+          op: 'jemaat:merge',
+          primary_id: primaryId.trim(),
+          duplicate_id: member.id,
+        }),
+      });
+      const result = await res.json();
+      if (res.ok && result.success) {
+        showToast(`Duplikat ${member.nama_lengkap} berhasil digabungkan ke ${primaryId.trim()}.`);
+        await reload();
+      } else {
+        showToast(result.error || result.message || 'Gagal menggabungkan duplikat.', 'error');
+      }
+    } catch {
+      showToast('Kesalahan jaringan.', 'error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const exportCensusCSV = () => {
@@ -218,8 +344,13 @@ export default function PortalSensusPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               <button
-                onClick={() => setIsAddModalOpen(true)}
-                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#785600] text-white font-label-md text-xs font-bold shadow-sm hover:bg-[#5a4000] transition-colors"
+                onClick={openCreateModal}
+                disabled={!canWriteJemaat}
+                className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-label-md text-xs font-bold shadow-sm transition-colors ${
+                  canWriteJemaat
+                    ? 'bg-[#785600] text-white hover:bg-[#5a4000]'
+                    : 'bg-[#d2c5b2] text-[#665d52] cursor-not-allowed'
+                }`}
               >
                 <span className="material-symbols-outlined text-[18px]">person_add</span>
                 <span>+ Tambah Jemaat</span>
@@ -246,13 +377,14 @@ export default function PortalSensusPage() {
           <p className="mt-4 font-body-sm text-sm text-[#665d52] text-center">
             Belum ada data jemaat. Tambahkan jemaat baru untuk memulai.
           </p>
-          <button
-            onClick={() => showToast('Fitur tambah jemaat belum tersedia (belum ada write API)', 'error')}
-            className="mt-4 px-4 py-2 rounded-xl bg-[#d2c5b2] text-[#665d52] font-label-sm text-xs font-semibold cursor-not-allowed"
-            disabled
-          >
-            + Tambah Jemaat (Belum Tersedia)
-          </button>
+          {canWriteJemaat && (
+            <button
+              onClick={openCreateModal}
+              className="mt-4 px-4 py-2 rounded-xl bg-[#785600] text-white font-label-sm text-xs font-bold hover:bg-[#5a4000] transition-colors"
+            >
+              + Tambah Jemaat Pertama
+            </button>
+          )}
         </section>
       </div>
     );
@@ -291,12 +423,16 @@ export default function PortalSensusPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <button
-              onClick={() => showToast('Fitur tambah jemaat belum tersedia (belum ada write API)', 'error')}
-              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#d2c5b2] text-[#665d52] font-label-md text-xs font-semibold cursor-not-allowed"
-              disabled
+              onClick={openCreateModal}
+              disabled={!canWriteJemaat}
+              className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-label-md text-xs font-bold shadow-sm transition-colors ${
+                canWriteJemaat
+                  ? 'bg-[#785600] text-white hover:bg-[#5a4000]'
+                  : 'bg-[#d2c5b2] text-[#665d52] cursor-not-allowed'
+              }`}
             >
               <span className="material-symbols-outlined text-[18px]">person_add</span>
-              <span>+ Tambah Jemaat (Belum Tersedia)</span>
+              <span>+ Tambah Jemaat</span>
             </button>
             <button
               onClick={exportCensusCSV}
@@ -402,7 +538,6 @@ export default function PortalSensusPage() {
               ))}
             </select>
           </div>
-
           {/* Status Filter */}
           <div className="flex items-center gap-2">
             <label className="text-xs text-[#665d52] font-medium whitespace-nowrap">Status:</label>
@@ -419,6 +554,23 @@ export default function PortalSensusPage() {
             </select>
           </div>
 
+          {/* Cabang Filter */}
+          {cabangOptions.length > 0 && (
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-[#665d52] font-medium whitespace-nowrap">Cabang:</label>
+              <select
+                value={selectedCabang}
+                onChange={(e) => setSelectedCabang(e.target.value)}
+                className="px-3 py-2 rounded-lg bg-[#fbf2ea] text-[#1f1b16] text-xs border border-[#eae1d9] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+              >
+                <option value="all">Semua Cabang</option>
+                {cabangOptions.map((cab) => (
+                  <option key={cab} value={cab}>{cab}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {/* Results count */}
           <div className="flex items-center gap-2 ml-auto md:ml-0 text-xs text-[#665d52]">
             <span>Menampilkan {paginatedMembers.length} dari {filteredMembers.length} jemaat</span>
@@ -434,6 +586,7 @@ export default function PortalSensusPage() {
                 <th className="py-2.5 px-4 font-semibold">Kelas Kategorial</th>
                 <th className="py-2.5 px-4 font-semibold">Status Baptis</th>
                 <th className="py-2.5 px-4 font-semibold">No. HP</th>
+                <th className="py-2.5 px-4 font-semibold">Cabang</th>
                 <th className="py-2.5 px-4 font-semibold">Status Keanggotaan</th>
                 <th className="py-2.5 px-4 font-semibold">Aksi</th>
               </tr>
@@ -441,7 +594,7 @@ export default function PortalSensusPage() {
             <tbody className="block divide-y divide-[#eae1d9] font-body-sm text-xs xl:table-row-group">
               {paginatedMembers.length === 0 ? (
                 <tr className="block xl:table-row">
-                  <td colSpan={6} className="block py-12 text-center text-[#665d52] xl:table-cell">
+                  <td colSpan={7} className="block py-12 text-center text-[#665d52] xl:table-cell">
                     Tidak ada jemaat yang cocok dengan filter.
                   </td>
                 </tr>
@@ -474,6 +627,10 @@ export default function PortalSensusPage() {
                       <span className="font-mono">{member.no_hp.replace(/(\d{3})(\d{4})(\d{4})/, '$1 $2 $3')}</span>
                     </td>
                     <td className="block py-2 xl:table-cell xl:py-3 xl:px-4 xl:whitespace-nowrap">
+                      <span className="block mb-1 font-semibold text-[#665d52] xl:hidden">Cabang</span>
+                      <span className="text-[11px] text-[#665d52]">{member.cabang || '-'}</span>
+                    </td>
+                    <td className="block py-2 xl:table-cell xl:py-3 xl:px-4 xl:whitespace-nowrap">
                       <span className="block mb-1 font-semibold text-[#665d52] xl:hidden">Status Keanggotaan</span>
                       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                         member.status_keanggotaan === 'Aktif' ? 'bg-emerald-100 text-emerald-800' :
@@ -486,14 +643,49 @@ export default function PortalSensusPage() {
                     </td>
                     <td className="block py-2 xl:table-cell xl:py-3 xl:px-4 xl:text-right xl:whitespace-nowrap">
                       <span className="block mb-1 font-semibold text-[#665d52] xl:hidden">Aksi</span>
-                      <button
-                        type="button"
-                        disabled
-                        title="Belum tersedia"
-                        className="text-[#807666] p-1 text-xs font-semibold opacity-60 cursor-not-allowed"
-                      >
-                        Detail — Belum tersedia
-                      </button>
+                      <div className="flex items-center gap-1.5 justify-end xl:justify-end">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(member)}
+                          disabled={!canWriteJemaat || saving}
+                          title={canWriteJemaat ? 'Edit' : 'Tidak memiliki izin'}
+                          className={`p-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                            canWriteJemaat
+                              ? 'text-[#785600] hover:bg-[#f6ece4]'
+                              : 'text-[#807666] opacity-60 cursor-not-allowed'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[16px]">edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSetStatus(member, member.status_keanggotaan === 'Aktif' ? 'Tidak Aktif' : 'Aktif')}
+                          disabled={!canSetStatus || saving}
+                          title={canSetStatus ? (member.status_keanggotaan === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan') : 'Tidak memiliki izin'}
+                          className={`p-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                            canSetStatus
+                              ? member.status_keanggotaan === 'Aktif'
+                                ? 'text-rose-700 hover:bg-rose-50'
+                                : 'text-emerald-700 hover:bg-emerald-50'
+                              : 'text-[#807666] opacity-60 cursor-not-allowed'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[16px]">{member.status_keanggotaan === 'Aktif' ? 'block' : 'check_circle'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleMerge(member)}
+                          disabled={!canMerge || saving}
+                          title={canMerge ? 'Gabung duplikat' : 'Tidak memiliki izin'}
+                          className={`p-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                            canMerge
+                              ? 'text-blue-700 hover:bg-blue-50'
+                              : 'text-[#807666] opacity-60 cursor-not-allowed'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[16px]">merge</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -541,33 +733,33 @@ export default function PortalSensusPage() {
         )}
       </section>
 
-      {/* Add Member Modal */}
-      {isAddModalOpen && (
+      {/* Unified Create/Edit Modal */}
+      {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fade-in">
           <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 border border-[#eae1d9] flex flex-col gap-4 max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-[#eae1d9]">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#785600] text-[22px]">person_add</span>
-                <h3 className="font-title-md text-base font-bold text-[#1f1b16]">Tambah Jemaat Baru</h3>
+                <span className="material-symbols-outlined text-[#785600] text-[22px]">{editMember ? 'edit' : 'person_add'}</span>
+                <h3 className="font-title-md text-base font-bold text-[#1f1b16]">{editMember ? 'Edit Jemaat' : 'Tambah Jemaat Baru'}</h3>
               </div>
               <button
                 type="button"
-                onClick={() => setIsAddModalOpen(false)}
+                onClick={closeModal}
                 className="text-[#665d52] hover:text-[#1f1b16] p-1"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
             </div>
 
-            <form onSubmit={handleAddNewMember} className="flex flex-col gap-3 text-xs">
+            <form onSubmit={handleSaveMember} className="flex flex-col gap-3 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-[#1f1b16] mb-1">Nama Lengkap *</label>
                   <input
                     type="text"
+                    name="nama_lengkap"
                     required
-                    value={newFullName}
-                    onChange={(e) => setNewFullName(e.target.value)}
+                    defaultValue={editMember?.nama_lengkap || ''}
                     className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                   />
                 </div>
@@ -575,9 +767,9 @@ export default function PortalSensusPage() {
                   <label className="block font-semibold text-[#1f1b16] mb-1">Nama Panggilan *</label>
                   <input
                     type="text"
+                    name="nama_panggilan"
                     required
-                    value={newNickName}
-                    onChange={(e) => setNewNickName(e.target.value)}
+                    defaultValue={editMember?.nama_panggilan || ''}
                     className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                   />
                 </div>
@@ -585,21 +777,34 @@ export default function PortalSensusPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
+                  <label className="block font-semibold text-[#1f1b16] mb-1">Tanggal Lahir *</label>
+                  <input
+                    type="date"
+                    name="tanggal_lahir"
+                    required
+                    defaultValue={editMember?.tanggal_lahir || ''}
+                    className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                  />
+                </div>
+                <div>
                   <label className="block font-semibold text-[#1f1b16] mb-1">Jenis Kelamin *</label>
                   <select
-                    value={newGender}
-                    onChange={(e) => setNewGender(e.target.value as 'Laki-laki' | 'Perempuan')}
+                    name="jenis_kelamin"
+                    defaultValue={editMember?.jenis_kelamin || 'Laki-laki'}
                     className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                   >
                     <option value="Laki-laki">Laki-laki</option>
                     <option value="Perempuan">Perempuan</option>
                   </select>
                 </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-[#1f1b16] mb-1">Kelas Kategorial *</label>
                   <select
-                    value={newClass}
-                    onChange={(e) => setNewClass(e.target.value)}
+                    name="kelas_kategorial"
+                    defaultValue={editMember?.kelas_kategorial || 'Dewasa (30-55 Tahun)'}
                     className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                   >
                     <option>Bayi (0-2 Tahun)</option>
@@ -614,14 +819,25 @@ export default function PortalSensusPage() {
                     <option>Lansia (56+ Tahun)</option>
                   </select>
                 </div>
+                <div>
+                  <label className="block font-semibold text-[#1f1b16] mb-1">Cabang *</label>
+                  <input
+                    type="text"
+                    name="cabang"
+                    required
+                    defaultValue={editMember?.cabang || ''}
+                    placeholder="Contoh: Sukabumi, Cianjur"
+                    className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-[#1f1b16] mb-1">Status Baptis *</label>
                   <select
-                    value={newBaptis ? 'true' : 'false'}
-                    onChange={(e) => setNewBaptis(e.target.value === 'true')}
+                    name="is_baptis"
+                    defaultValue={editMember?.is_baptis ? 'true' : 'false'}
                     className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                   >
                     <option value="true">Sudah Baptis</option>
@@ -632,21 +848,69 @@ export default function PortalSensusPage() {
                   <label className="block font-semibold text-[#1f1b16] mb-1">No. HP *</label>
                   <input
                     type="tel"
+                    name="no_hp"
                     required
-                    value={newPhone}
-                    onChange={(e) => setNewPhone(e.target.value)}
+                    defaultValue={editMember?.no_hp || ''}
                     placeholder="08xxxxxxxxxx"
                     className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                   />
                 </div>
               </div>
 
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-[#1f1b16] mb-1">Nama Wali (untuk anak di bawah umur)</label>
+                  <input
+                    type="text"
+                    name="nama_wali"
+                    defaultValue={editMember?.nama_wali || ''}
+                    placeholder="Opsional"
+                    className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#1f1b16] mb-1">HP Wali</label>
+                  <input
+                    type="tel"
+                    name="hp_wali"
+                    defaultValue={editMember?.hp_wali || ''}
+                    placeholder="Opsional"
+                    className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                  />
+                </div>
+              </div>
+
               <div>
-                <label className="block font-semibold text-[#1f1b16] mb-1">Nama Wali (untuk anak di bawah umur)</label>
-                <input
-                  type="text"
-                  value={newWali}
-                  onChange={(e) => setNewWali(e.target.value)}
+                <label className="block font-semibold text-[#1f1b16] mb-1">Alamat</label>
+                <textarea
+                  name="alamat"
+                  rows={2}
+                  defaultValue={editMember?.alamat || ''}
+                  placeholder="Opsional"
+                  className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#1f1b16] mb-1">Status Keanggotaan *</label>
+                <select
+                  name="status_keanggotaan"
+                  defaultValue={editMember?.status_keanggotaan || 'Aktif'}
+                  className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
+                >
+                  <option value="Aktif">Aktif</option>
+                  <option value="Tidak Aktif">Tidak Aktif</option>
+                  <option value="Pindah">Pindah</option>
+                  <option value="Meninggal">Meninggal</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#1f1b16] mb-1">Catatan Pastoral</label>
+                <textarea
+                  name="catatan_pastoral"
+                  rows={2}
+                  defaultValue={editMember?.catatan_pastoral || ''}
                   placeholder="Opsional"
                   className="w-full px-3 py-2 rounded-xl bg-[#fbf2ea] border border-[#eae1d9] text-[#1f1b16] focus:outline-none focus:ring-1 focus:ring-[#785600]"
                 />
@@ -655,16 +919,17 @@ export default function PortalSensusPage() {
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#eae1d9] mt-2">
                 <button
                   type="button"
-                  onClick={() => setIsAddModalOpen(false)}
+                  onClick={closeModal}
                   className="px-4 py-2 rounded-xl text-[#665d52] hover:bg-[#f6ece4] font-semibold"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#785600] text-white font-bold hover:bg-[#5a4000] shadow-sm"
+                  disabled={saving}
+                  className="px-4 py-2 rounded-xl bg-[#785600] text-white font-bold hover:bg-[#5a4000] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Simpan Jemaat
+                  {saving ? 'Menyimpan...' : editMember ? 'Simpan Perubahan' : 'Simpan Jemaat'}
                 </button>
               </div>
             </form>

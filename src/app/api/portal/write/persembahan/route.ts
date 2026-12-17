@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gasPost } from '@/lib/portal/gas';
-import { requireWriteAccess, upstreamErrorResponse, configErrorResponse, badRequestResponse, forbiddenResponse, validateAmount, validateRequiredString } from '@/lib/portal/guard';
+import { requireWriteAccess, configErrorResponse, badRequestResponse, forbiddenResponse, mapGasError, validateAmount, validateRequiredString } from '@/lib/portal/guard';
+import { actorFromSession } from '@/lib/portal/actor';
 
 function isValidDate(dateStr: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
@@ -40,6 +41,17 @@ export async function POST(request: NextRequest) {
   const nominalValidation = validateAmount(data.nominal_rupiah, 'nominal_rupiah');
   if (!nominalValidation.ok) return nominalValidation.response;
 
+  const optionalStringFields = ['kategori', 'metode', 'bukti_url', 'catatan'] as const;
+  const optionalPayload: Record<string, string> = {};
+  for (const field of optionalStringFields) {
+    const value = data[field];
+    if (value === undefined || value === null || value === '') continue;
+    if (typeof value !== 'string') {
+      return badRequestResponse(`Field '${field}' harus berupa string.`);
+    }
+    optionalPayload[field] = value.trim();
+  }
+
   // F4: Guru can only write to their own kelas_asuhan
   if (access.session.role === 'Guru') {
     if (kelasValidation.value !== access.session.kelas_asuhan) {
@@ -51,15 +63,16 @@ export async function POST(request: NextRequest) {
     return badRequestResponse('tanggal_ibadah harus format YYYY-MM-DD dan tanggal valid.');
   }
 
+  const actor = actorFromSession(access.session);
   const result = await gasPost('submitPersembahan', {
     ...data,
+    ...optionalPayload,
     nominal_rupiah: nominalValidation.value,
+    actor,
   });
 
   if (!result.ok) {
-    if (result.kind === 'config') return configErrorResponse();
-    if (result.kind === 'network') return upstreamErrorResponse();
-    return NextResponse.json({ success: false, message: 'Gagal memproses permintaan.' }, { status: 400 });
+    return mapGasError(result);
   }
 
   return NextResponse.json({ success: true, data: result.data });

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { gasPost } from '@/lib/portal/gas';
-import { requireWriteAccess, upstreamErrorResponse, configErrorResponse, badRequestResponse, forbiddenResponse } from '@/lib/portal/guard';
+import { requireWriteAccess, configErrorResponse, badRequestResponse, forbiddenResponse, mapGasError } from '@/lib/portal/guard';
+import { actorFromSession } from '@/lib/portal/actor';
 
 function isValidDate(dateStr: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
@@ -44,12 +45,11 @@ export async function POST(request: NextRequest) {
     return badRequestResponse('tanggal_ibadah harus format YYYY-MM-DD dan tanggal valid.');
   }
 
-  const result = await gasPost('submitTamu', data);
+  const actor = actorFromSession(access.session);
+  const result = await gasPost('submitTamu', { ...data, actor });
 
   if (!result.ok) {
-    if (result.kind === 'config') return configErrorResponse();
-    if (result.kind === 'network') return upstreamErrorResponse();
-    return NextResponse.json({ success: false, message: 'Gagal memproses permintaan.' }, { status: 400 });
+    return mapGasError(result);
   }
 
   return NextResponse.json({ success: true, data: result.data });
